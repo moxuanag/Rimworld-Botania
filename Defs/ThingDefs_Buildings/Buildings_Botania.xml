@@ -120,7 +120,7 @@ The bit of light sealed in the coils turns and turns, until someone comes to col
       <li Class="Botania.CompProperties_ManaFluxfield">
         <basePowerConsumption>0</basePowerConsumption>
         <transmitsPower>true</transmitsPower>
-        <manaPerWatt>0.05</manaPerWatt>
+        <manaPerWatt>0.01</manaPerWatt>
       </li>
     </comps>
     <placeWorkers>
