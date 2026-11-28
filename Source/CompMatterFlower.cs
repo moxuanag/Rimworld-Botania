@@ -176,7 +176,7 @@ namespace Botania
                 return;
             }
             // M6.3：只在 Spawned 时运行，未选中也运行（CompTick 与选中状态无关）。
-            MatterFlowerOverlay.Tick(parent.Map, CenterCell, Props.particleIntervalTicks);
+            MatterFlowerOverlay.Tick(parent, parent.Map, CenterCell, Props.particleIntervalTicks);
         }
 
         // ================= M3 材料扫描 =================

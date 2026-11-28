@@ -65,7 +65,8 @@ namespace Botania
             public bool IsOrb;
         }
 
-        private static readonly List<Particle> Particles = new List<Particle>();
+        /// <summary>按花分桶：键 = 花本体 Thing，每朵花一份独立粒子表，跨花/跨图彻底隔离。</summary>
+        private static readonly Dictionary<Thing, List<Particle>> Buckets = new Dictionary<Thing, List<Particle>>();
 
         private static ThingDef moteDef;
         private static int lifeTicks = MaxLifeTicks;
@@ -90,24 +91,35 @@ namespace Botania
         }
 
         /// <summary>每 tick 由花的 CompTick 调用一次。</summary>
-        public static void Tick(Map map, IntVec3 center, int intervalTicks)
+        public static void Tick(Thing flower, Map map, IntVec3 center, int intervalTicks)
         {
             try
             {
+                // 花已销毁/无效：清掉本花的桶，绝不残留粒子。
+                if (flower == null || flower.DestroyedOrNull())
+                {
+                    PurgeBucket(flower);
+                    return;
+                }
                 if (map == null || !center.IsValid)
                 {
                     return;
                 }
+                if (!Buckets.TryGetValue(flower, out List<Particle> bucket))
+                {
+                    bucket = new List<Particle>();
+                    Buckets.Add(flower, bucket);
+                }
                 int now = GenTicks.TicksGame;
                 if (now % Mathf.Max(1, SpawnEveryTicks) == 0)
                 {
-                    SpawnStream(map, center, now);
+                    SpawnStream(map, center, now, bucket);
                 }
                 if (now % Mathf.Max(1, OrbRefreshTicks) == 0)
                 {
-                    SpawnOrb(map, center, now);
+                    SpawnOrb(map, center, now, bucket);
                 }
-                UpdateParticles(map, now);
+                UpdateParticles(map, now, bucket);
             }
             catch (Exception ex)
             {
@@ -115,8 +127,27 @@ namespace Botania
             }
         }
 
+        /// <summary>清掉某朵花的整桶粒子：销毁全部存活 mote，清空列表并移除字典键。</summary>
+        private static void PurgeBucket(Thing flower)
+        {
+            if (flower == null || !Buckets.TryGetValue(flower, out List<Particle> bucket))
+            {
+                return;
+            }
+            for (int i = 0; i < bucket.Count; i++)
+            {
+                Particle p = bucket[i];
+                if (p.Mote != null && !p.Mote.Destroyed)
+                {
+                    p.Mote.Destroy();
+                }
+            }
+            bucket.Clear();
+            Buckets.Remove(flower);
+        }
+
         /// <summary>汇聚流：随机方向生成 SpawnPerBatch 个粒子，直线冲向花心。</summary>
-        private static void SpawnStream(Map map, IntVec3 center, int now)
+        private static void SpawnStream(Map map, IntVec3 center, int now, List<Particle> bucket)
         {
             ThingDef def = ResolveMoteDef();
             if (def == null)
@@ -142,7 +173,7 @@ namespace Botania
                 // 让粒子飘到球的高度：DrawMote 会把 exactPosition.y 覆写为 altitude+yOffset，
                 // 所以高度只能靠 yOffset 表达（写 exactPosition.y 无效）。
                 mote.yOffset = OrbHeight;
-                Particles.Add(new Particle
+                bucket.Add(new Particle
                 {
                     Mote = mote,
                     Origin = origin,
@@ -151,7 +182,7 @@ namespace Botania
                     IsOrb = false
                 });
             }
-            TrimParticles();
+            TrimParticles(bucket);
         }
 
         /// <summary>
@@ -159,20 +190,20 @@ namespace Botania
         /// 球坐标体积均匀采样 → Y 方向按 OrbFlattenY 压扁 → 投影到斜上方俯视的平面。
         /// 不移动位置，只按 OrbRefreshTicks 重铺；重铺的随机分布 + 正弦呼吸产生「活球」质感。
         /// </summary>
-        private static void SpawnOrb(Map map, IntVec3 center, int now)
+        private static void SpawnOrb(Map map, IntVec3 center, int now, List<Particle> bucket)
         {
             ThingDef def = ResolveMoteDef();
             if (def == null)
             {
                 return;
             }
-            // 先清旧球体粒子：只清 IsOrb，不碰汇聚流。
-            for (int i = Particles.Count - 1; i >= 0; i--)
+            // 先清本桶旧球体粒子：只清 IsOrb，不碰汇聚流。
+            for (int i = bucket.Count - 1; i >= 0; i--)
             {
-                Particle old = Particles[i];
+                Particle old = bucket[i];
                 if (old.IsOrb)
                 {
-                    Particles.RemoveAt(i);
+                    bucket.RemoveAt(i);
                     if (old.Mote != null && !old.Mote.Destroyed)
                     {
                         old.Mote.Destroy();
@@ -209,7 +240,7 @@ namespace Botania
                 }
                 // DrawMote 每帧把 y 覆写为 altitude + yOffset，悬浮高度只能靠 yOffset 实现。
                 mote.yOffset = 0.35f;                              // 约 0.35 格高，飘在花萼上
-                Particles.Add(new Particle
+                bucket.Add(new Particle
                 {
                     Mote = mote,
                     Origin = pos,
@@ -218,7 +249,7 @@ namespace Botania
                     IsOrb = true
                 });
             }
-            TrimParticles();
+            TrimParticles(bucket);
         }
 
         /// <summary>生成并放置一个 mote；失败返回 null。</summary>
@@ -237,13 +268,13 @@ namespace Botania
             return mote;
         }
 
-        /// <summary>上限保护：从头部 FIFO 销毁，球体与流线统一按加入顺序处理。</summary>
-        private static void TrimParticles()
+        /// <summary>上限保护：从本桶头部 FIFO 销毁，球体与流线统一按加入顺序处理。</summary>
+        private static void TrimParticles(List<Particle> bucket)
         {
-            while (Particles.Count > MaxParticles)
+            while (bucket.Count > MaxParticles)
             {
-                Particle oldest = Particles[0];
-                Particles.RemoveAt(0);
+                Particle oldest = bucket[0];
+                bucket.RemoveAt(0);
                 if (oldest.Mote != null && !oldest.Mote.Destroyed)
                 {
                     oldest.Mote.Destroy();
@@ -251,15 +282,15 @@ namespace Botania
             }
         }
 
-        private static void UpdateParticles(Map map, int now)
+        private static void UpdateParticles(Map map, int now, List<Particle> bucket)
         {
-            for (int i = Particles.Count - 1; i >= 0; i--)
+            for (int i = bucket.Count - 1; i >= 0; i--)
             {
-                Particle p = Particles[i];
+                Particle p = bucket[i];
                 Mote mote = p.Mote;
                 if (mote == null || mote.Destroyed)
                 {
-                    Particles.RemoveAt(i);
+                    bucket.RemoveAt(i);
                     continue;
                 }
                 // 别的地图上的 mote 由那朵花自己推进，这里不碰。
@@ -276,7 +307,7 @@ namespace Botania
                 float progress = ageTicks / (float)lifeTicks;
                 if (ageTicks >= MaxLifeTicks || progress >= 1f)
                 {
-                    Particles.RemoveAt(i);
+                    bucket.RemoveAt(i);
                     mote.Destroy();
                     continue;
                 }
