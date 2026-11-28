@@ -228,6 +228,12 @@ namespace Botania
     /// 所有植物侧的通用动作（收获判定、割除后给产物、播种、催熟、数树）在
     /// <see cref="PlantMagicUtil"/> 里。
     /// </summary>
+    /// <remarks>
+    /// <c>[StaticConstructorOnStartup]</c>：本类有 <c>static Texture2D</c> 字段（按钮图标），
+    /// 引擎要求贴图资源必须在主线程加载，标了这个特性才会把静态初始化排到主线程
+    /// （否则启动日志会报 "probably needs a StaticConstructorOnStartup attribute"）。
+    /// </remarks>
+    [StaticConstructorOnStartup]
     public class CompFertilityFlower : CompManaDevice, IDynamicRingRadius
     {
         /// <summary>基础档产量系数（略低于小人手收，因为省了人力）。</summary>

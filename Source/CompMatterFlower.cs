@@ -65,6 +65,12 @@ namespace Botania
     ///     放不下 / 魔力不够都一分不扣。
     /// 表现（M6）交给 <see cref="MatterFlowerOverlay"/>。
     /// </summary>
+    /// <remarks>
+    /// <c>[StaticConstructorOnStartup]</c>：本类有 <c>static Texture2D</c> 字段（按钮图标），
+    /// 引擎要求贴图资源必须在主线程加载，标了这个特性才会把静态初始化排到主线程
+    /// （否则启动日志会报 "probably needs a StaticConstructorOnStartup attribute"）。
+    /// </remarks>
+    [StaticConstructorOnStartup]
     public class CompMatterFlower : CompManaDevice
     {
         // ---- M3.2 材料扫描的分类白/黑名单（按 ThingCategoryDef.defName 判定，不猜 defName）----
