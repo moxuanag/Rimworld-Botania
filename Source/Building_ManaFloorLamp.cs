@@ -88,6 +88,9 @@ namespace Botania
                 {
                     Log.ErrorOnce("Botania: Building_ManaFloorLamp.DrawColor failed: " + e, 0x4D46_4C50);
                 }
+                // 关键：glowColor 的 alpha 是 0（灯光颜色不用 alpha），
+                // 但 DrawColor 的 alpha 决定贴图透明度 —— 直接返回会让整块砖透明/消失。
+                result.a = 1f;
                 return result;
             }
         }
