@@ -6,6 +6,7 @@
        规格见 docs/魔力地灯规格.md F0-F9。 -->
   <ThingDef ParentName="LampBase">
     <defName>Botania_ManaFloorLamp</defName>
+    <thingClass>Botania.Building_ManaFloorLamp</thingClass>
     <label>mana floor lamp</label>
     <description>A glowing mana floor panel. It draws a trickle of mana from the network to stay lit, and goes dark when supply is cut off. Its colour follows the light by default, but the light-following can be turned off so a different colour can be chosen.</description>
     <size>(1,1)</size>
@@ -41,13 +42,6 @@
         <manaPerWork>1</manaPerWork>
         <workIntervalTicks>30000</workIntervalTicks>
         <retryIntervalTicks>300</retryIntervalTicks>
-      </li>
-      <li Class="Botania.CompProperties_ColorableOverlay">
-        <baseTexPath>Things/Building/Botania/ManaFloorLamp</baseTexPath>
-        <overlayTexPath>Things/Building/Botania/ManaFloorLamp</overlayTexPath>
-        <renderOrder>overlayOnTop</renderOrder>
-        <overlayAltitudeOffset>0.005</overlayAltitudeOffset>
-        <preferGlowColor>true</preferGlowColor>
       </li>
       <!-- 原版换色组件：注意 CompColorable **没有** CompProperties 类
            （decomp 实测无 CompProperties_Colorable），只能写 compClass 形式，
