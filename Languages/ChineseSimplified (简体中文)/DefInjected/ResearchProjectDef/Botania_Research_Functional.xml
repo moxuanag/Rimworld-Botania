@@ -4,7 +4,8 @@
   <!-- ============================================================
        功能花支线中文注入。
        与 Defs/ResearchProjectDefs/Botania_Research_Functional.xml 一一对应：
-       三个分类节点（基础 / 进阶 / 终极）+ 三朵具体功能花。
+       三个分类节点（基础 / 进阶 / 终极）+ 四朵具体功能花。
+       研究卡描述单段、无风味段（AGENTS §1.1 的例外）。
        ============================================================ -->
 
   <Botania_FunctionalI.label>基础功能花</Botania_FunctionalI.label>
@@ -14,7 +15,7 @@
   <Botania_FuncAdvanced.description>功能花的高价档位。它本身不挂物品，只开启电暴花与终极功能花的卡片。</Botania_FuncAdvanced.description>
 
   <Botania_FuncUltimate.label>终极功能花</Botania_FuncUltimate.label>
-  <Botania_FuncUltimate.description>功能花的终点档位。它本身不挂物品，眼下没有花挂在这张卡下面，是留好的挂点。</Botania_FuncUltimate.description>
+  <Botania_FuncUltimate.description>功能花的终点档位。它本身不挂物品，只开启造物花——终阶之下第一朵真花。</Botania_FuncUltimate.description>
 
   <Botania_BlightEaterStudy.label>噬草花</Botania_BlightEaterStudy.label>
   <Botania_BlightEaterStudy.description>专吃枯萎病作物的清扫花。解锁噬草花，把附近染病的作物整株吞下，换成魔力。</Botania_BlightEaterStudy.description>
@@ -27,5 +28,8 @@
 
   <Botania_StormBloomStudy.label>电暴花</Botania_StormBloomStudy.label>
   <Botania_StormBloomStudy.description>捡电网短路漏出来的电。解锁电暴花，导线短路时把放电换成魔力，缓存很小只能捞回前段。</Botania_StormBloomStudy.description>
+
+  <Botania_MatterFlowerStudy.label>造物花</Botania_MatterFlowerStudy.label>
+  <Botania_MatterFlowerStudy.description>一朵只凭魔力造出实物的花。解锁造物花：把一种材料指定给她，她照着造出来，代价用魔力结算。</Botania_MatterFlowerStudy.description>
 
 </LanguageData>

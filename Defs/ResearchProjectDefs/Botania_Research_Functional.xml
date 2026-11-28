@@ -2,10 +2,10 @@
 <Defs>
 
   <!-- ============================================================
-       功能花段（0.9.3 第十二次布局）：7 个节点，分类卡在 x=3.7。
+       功能花段（0.9.3 第十二次布局 + 未发布批次的造物花）：8 个节点，分类卡在 x=3.7。
 
        花之间横向 0.9（卡 3.7，花 4.6；最右列不再有节点，明心莲已移到 4.6）；
-       同档两行花纵向 0.6（2.8/3.4 与 4.2/4.8）；
+       同档两行花纵向 0.6（2.8/3.4 与 4.2/4.8 与 5.6/6.2）；
        基础末行到进阶 0.8（3.4 到 4.2），进阶到终阶 1.4（4.2 到 5.6）；
        分类卡在它那几行花正中（+0.3）。
 
@@ -16,6 +16,7 @@
          y=4.2  x=x=4.6  Botania_StormBloomStudy      电暴花
          y=4.8  x=x=4.6  Botania_ClearMindLotusStudy  明心莲（0.9.3 从 5.5/2.8 移来）
          y=5.9  x=x=3.7    Botania_FuncUltimate         终极功能花（分类卡）
+         y=5.6  x=x=4.6  Botania_MatterFlowerStudy    造物花（未发布批次新增，终阶花行A）
 
        前置结构（树上的可见线）：
          FunctionalI        <- Garden
@@ -23,6 +24,7 @@
          FuncAdvanced       <- FunctionalI（隐藏 Terrasteel）
          StormBloomStudy / ClearMindLotusStudy   <- FuncAdvanced
          FuncUltimate       <- FuncAdvanced（隐藏 Gaia）
+         MatterFlowerStudy  <- FuncUltimate（终阶第一朵真花，终阶不再空挂）
 
        描述里的数值一律来自 ThingDef 的 comps 字段与 Source/*.cs 的实现，
        完整推导见 docs/玩法指南.md。
@@ -116,7 +118,7 @@
   <ResearchProjectDef>
     <defName>Botania_FuncUltimate</defName>
     <label>ultimate functional flowers</label>
-    <description>The end tier of functional flowers. This card attaches no defs itself; nothing hangs under it yet and it is kept as a mount point.</description>
+    <description>The end tier of functional flowers. This card attaches no defs itself; it opens the matter flower, the first real flower to hang under it.</description>
     <baseCost>1200</baseCost>
     <techLevel>Industrial</techLevel>
     <tab>Botania</tab>
@@ -144,6 +146,21 @@
     </prerequisites>
     <researchViewX>4.60</researchViewX>
     <researchViewY>4.20</researchViewY>
+  </ResearchProjectDef>
+  <!-- ===== 造物花：终阶唯一真花，5×5、手动造物、造价含世界之魂（x=4.6, y=5.6） ===== -->
+
+  <ResearchProjectDef>
+    <defName>Botania_MatterFlowerStudy</defName>
+    <label>matter flower</label>
+    <description>A flower that makes goods out of nothing but mana. Unlocks the matter flower, which copies whatever material she is given and hands it back as real stock.</description>
+    <baseCost>5000</baseCost>
+    <techLevel>Ultra</techLevel>
+    <tab>Botania</tab>
+    <prerequisites>
+      <li>Botania_FuncUltimate</li>
+    </prerequisites>
+    <researchViewX>4.60</researchViewX>
+    <researchViewY>5.60</researchViewY>
   </ResearchProjectDef>
 
 </Defs>

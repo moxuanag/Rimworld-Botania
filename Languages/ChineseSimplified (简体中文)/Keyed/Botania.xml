@@ -368,4 +368,22 @@
   <Botania.Fertility.ZoneExtended>已补齐种植区（新增 {0} 格）</Botania.Fertility.ZoneExtended>
   <Botania.Fertility.ZoneSkipped>另有 {0} 格已被其它区域占用，未纳入。</Botania.Fertility.ZoneSkipped>
   <Botania.Fertility.ZoneNoCells>范围内没有可生成种植区的格子。</Botania.Fertility.ZoneNoCells>
+
+  <!-- 造物花（docs/造物花规格.md M8）：16 条，占位符与 C# 调用一一对应 -->
+  <Botania.Matter.SelectMaterial>选择材料：{0}</Botania.Matter.SelectMaterial>
+  <Botania.Matter.SelectMaterialDesc>挑一种材料，造物花会照它来造。</Botania.Matter.SelectMaterialDesc>
+  <Botania.Matter.NoMaterial>未选材料</Botania.Matter.NoMaterial>
+  <Botania.Matter.SetCount>设置数量（{0}）</Botania.Matter.SetCount>
+  <Botania.Matter.SetCountDesc>一次造多少个，最多 75 个。</Botania.Matter.SetCountDesc>
+  <Botania.Matter.CountTitle>生产数量</Botania.Matter.CountTitle>
+  <Botania.Matter.Produce>生产（{0} 魔力）</Botania.Matter.Produce>
+  <Botania.Matter.ProduceDesc>消耗魔力，按选定的数量造出材料。</Botania.Matter.ProduceDesc>
+  <Botania.Matter.NoMana>魔力不够，生产需要 {0} 魔力。</Botania.Matter.NoMana>
+  <Botania.Matter.NoSpace>附近放不下这么多材料。</Botania.Matter.NoSpace>
+  <Botania.Matter.InspectMaterial>当前材料：{0}</Botania.Matter.InspectMaterial>
+  <Botania.Matter.InspectCount>数量：{0}</Botania.Matter.InspectCount>
+  <Botania.Matter.InspectCost>本次消耗：{0} 魔力</Botania.Matter.InspectCost>
+  <Botania.Matter.StatMaterial>当前材料</Botania.Matter.StatMaterial>
+  <Botania.Matter.StatCount>生产数量</Botania.Matter.StatCount>
+  <Botania.Matter.StatCost>魔力公式</Botania.Matter.StatCost>
 </LanguageData>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- ============================================================
+       造物花（终极功能花，规格见 docs/造物花规格.md）：
+
+         消耗魔力手动造物，不产魔、不作用范围，所以**不挂** CompProperties_RadiusRing（M1.8）。
+         5×5（M1.1），小人可以从花上走过（PassThroughOnly / fillPercent 0.25）。
+         行为全部在 Source/CompMatterFlower.cs 的 CompProperties_MatterFlower 里：
+           manaMultiplier = 材料市值 × 数量 × 40 的「40」；
+           maxCount       = 数量滑块上限 75（固定，不随魔力浮动）；
+           particleIntervalTicks = 中央 3×3 的粒子间隔（15 tick）。
+
+         <MarketValue>100000</MarketValue> 是**用户特许手填**（M1.6），
+         刻意不按 §20 的成本法公式推算，CHANGELOG 与开发文档 §20 已注明这是例外。
+       ============================================================ -->
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>Botania_MatterFlower</defName>
+    <designatorDropdown>Botania_ManaFlowers</designatorDropdown>
+    <label>matter flower</label>
+    <description>A flower that makes things out of mana and nothing else. She began as an ordinary mystic flower, watching the colony's stores fill and empty, and she wondered what a thing is really made of. So she learned to copy the shape of whatever is laid before her, and to hand it back whole. As the magic runs deeper, she will learn to hand back more of it at once.
+
+She never asks how much you want, only how much you can afford.</description>
+    <thingClass>Building</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <graphicData>
+      <texPath>Things/Building/Botania/MatterFlower</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(5,5)</drawSize>
+      <shadowData>
+        <volume>(4.6,0.3,4.6)</volume>
+        <offset>(0,0,0)</offset>
+      </shadowData>
+    </graphicData>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.25</fillPercent>
+    <rotatable>false</rotatable>
+    <blockWind>false</blockWind>
+    <castEdgeShadows>false</castEdgeShadows>
+    <tickerType>Normal</tickerType>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <size>(5,5)</size>
+    <statBases>
+      <MaxHitPoints>300</MaxHitPoints>
+      <WorkToBuild>5000</WorkToBuild>
+      <Mass>40</Mass>
+      <Flammability>0.5</Flammability>
+      <Beauty>6</Beauty>
+      <MarketValue>100000</MarketValue>
+    </statBases>
+    <building>
+      <destroySound>BuildingDestroyed_Wood_Medium</destroySound>
+    </building>
+    <costList>
+      <Botania_GaiaWorldSoul>1</Botania_GaiaWorldSoul>
+      <Botania_TerrasteelIngot>35</Botania_TerrasteelIngot>
+      <Botania_ElementiumIngot>50</Botania_ElementiumIngot>
+      <Botania_Livingrock>32</Botania_Livingrock>
+    </costList>
+    <comps>
+      <!-- M3/M4/M5/M6：材料选择、数量 1~75、魔力 ×40、粒子间隔 15 tick -->
+      <li Class="Botania.CompProperties_MatterFlower">
+        <manaMultiplier>40</manaMultiplier>
+        <maxCount>75</maxCount>
+        <particleIntervalTicks>15</particleIntervalTicks>
+      </li>
+    </comps>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <designationCategory>Botania</designationCategory>
+    <thingCategories>
+      <li>BotaniaBuildings</li>
+    </thingCategories>
+    <researchPrerequisites>
+      <li>Botania_MatterFlowerStudy</li>
+    </researchPrerequisites>
+    <uiOrder>3210</uiOrder>
+  </ThingDef>
+
+</Defs>
