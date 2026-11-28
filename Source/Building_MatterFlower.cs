@@ -32,9 +32,10 @@ namespace Botania
 
         /// <summary>
         /// 平面偏移：贴图里花萼的圆心比贴图几何中心**偏上 16px**（448px 图 = 0.25 格），
-        /// 所以球要沿 +Z（北）挪 0.25 格才落在萼口正中；不挪的话球会压在花萼下缘。
+        /// 所以球要沿 +Z（北）挪才落在萼口正中。
+        /// 2026-11-28 用户实测：先 +0.25 仍偏低，按「再上移两倍该距离」加到 **0.75 格**（0.25 + 2×0.25）。
         /// </summary>
-        private const float OrbOffsetZ = 0.25f;
+        private const float OrbOffsetZ = 0.75f;
 
         /// <summary>球的基础直径（世界单位，格）。</summary>
         private const float OrbDiameter = 1.15f;

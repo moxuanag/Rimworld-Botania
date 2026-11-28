@@ -32,11 +32,11 @@ namespace Botania
         private const float OrbHeight = 0.35f;
 
         /// <summary>
-        /// 平面偏移：贴图里花萼圆心比几何中心偏上 16px（448px 图 = 0.25 格），
-        /// 粒子终点要跟能量球（Building_MatterFlower.OrbOffsetZ）保持一致，
-        /// 否则粒子会飘到球下方、看起来没汇进球里。
+        /// 平面偏移：贴图里花萼圆心比几何中心偏上，粒子终点要跟能量球
+        /// （Building_MatterFlower.OrbOffsetZ）保持一致，否则粒子会飘到球下方、看起来没汇进球里。
+        /// 2026-11-28：用户实测 +0.25 仍偏低，按要求再上移两倍该距离 → **0.75 格**。
         /// </summary>
-        private const float OrbOffsetZ = 0.25f;
+        private const float OrbOffsetZ = 0.75f;
         private const int MaxParticles = 140;
         private const int MaxLifeTicks = 160;   // 原 110，再放慢一档（约 2.7 秒从外圈飘到球心）
         private const int SpawnEveryTicks = 8;  // 原 5，数量减少 1/3
