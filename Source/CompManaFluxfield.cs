@@ -115,6 +115,20 @@ namespace Botania
             Settle();
         }
 
+        /// <summary>
+        /// 这台设备「是否打算用电」—— 用 <see cref="FlickUtility.WantsToBeOn"/> 读玩家的开关意图，
+        /// **不看 <see cref="CompPowerTrader.PowerOn"/>**。
+        /// 原因见 <see cref="Settle"/> 里关于死锁的注释：PowerOn 是果不是因。
+        /// </summary>
+        private static bool WantsToBeOn(CompPowerTrader comp)
+        {
+            if (comp == null || comp.parent == null)
+            {
+                return false;
+            }
+            return FlickUtility.WantsToBeOn(comp.parent);
+        }
+
         private void Settle()
         {
             // 1) 玩家关掉 → 不耗魔、输出 0（规格 P3.3）
@@ -130,6 +144,13 @@ namespace Botania
             }
 
             // 2) 统计电网总需求（规格 P2；绝不用 CurrentEnergyGainRate()，见 P1）
+            //
+            // ⚠ 关键：**不能**用 other.PowerOn 过滤（曾经这么写导致死锁）：
+            //   引擎里 PowerNet 靠 `num + num2 >= 0 - comp.EnergyOutputPerTick` 逐台把设备 PowerOn 打开
+            //   （decomp PowerNet.cs:238），所以「设备是否通电」取决于「电网里有没有电」。
+            //   如果通量场又按「只统计已通电设备」来算需求，就会：
+            //     没电源 → 设备 PowerOn=false → 需求 0 → 输出 0 → 还是没电源（死锁，电网永远起不来）。
+            //   因此这里只看「这台设备本身要不要用电」（额定消耗 > 0）以及「玩家有没有手动关掉它」。
             float demand = 0f;
             CompPower powerComp = parent.GetComp<CompPower>();
             PowerNet net = powerComp != null ? powerComp.PowerNet : null;
@@ -141,7 +162,8 @@ namespace Botania
                     CompPowerTrader other = comps[i];
                     if (other == null || other == this) continue;           // P2.3 排除自身
                     if (other.Props.PowerConsumption <= 0f) continue;       // P2.1 只要用电侧
-                    if (!other.PowerOn) continue;                           // P2.2 只要开着的
+                    // 玩家手动关掉的设备不占额度（用 Flickable 的「意图」判断，不看 PowerOn）
+                    if (!WantsToBeOn(other)) continue;
                     demand += other.Props.PowerConsumption;
                 }
             }
