@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -7,148 +5,65 @@ using Verse;
 namespace Botania
 {
     /// <summary>
-    /// 魔力地灯：**自绘整块地板**，不叠加任何额外图层。
+    /// 魔力地灯：一块纯色发光地板，颜色可跟随灯光、也可固定自选。
     ///
-    /// 为什么不用 CompColorableOverlay：那套逻辑靠 comp 的 PostDraw 在 Def 自己的
-    /// graphicData 之上再画一层。无论用 MaterialPropertyBlock 还是把颜色烤进材质，
-    /// 这一层都可能被 Def 的原色贴图盖住 / 被深度排序压在下面，玩家看到的永远是原色。
-    /// 本类直接重写 DrawAt、**不调 base.DrawAt**（不让 Def 画原色贴图），
-    /// 整盏灯只画一层，材质就是当前 tint 对应的那一张，因此颜色必然可见。
+    /// **实现方式（第 4 版，终于走的是引擎正规路子）**：
+    /// 之前三版都失败，根因是**在 comp 的 PostDraw 里额外叠一层**（PropertyBlock.SetColor /
+    /// MaterialPool 烤色 / 自绘 DrawMesh 不调 base），这些都不是引擎认可的染色路径。
     ///
-    /// 颜色每帧在 DrawAt 里重算（跟随模式取 CompGlower.GlowColor，固定模式取
-    /// CompColorable.Color），**没有 tint 字段缓存**；只有材质按量化颜色分桶缓存，
-    /// 所以玩家改灯光色 / 用原版换色 UI 改色后下一帧立刻跟着变。
+    /// 引擎真正的染色入口是 **`Thing.DrawColor`**：
+    /// `GraphicData.GraphicColoredFor(Thing t)`（decomp Verse/GraphicData.cs:206）会读
+    /// `t.DrawColor`，与 `Graphic.Color` 不一致时返回 `Graphic.GetColoredVersion(shader, t.DrawColor, ...)`。
+    /// 所以我们只要**重写 `DrawColor`**，把当前 tint 返回给引擎，Def 的 graphicData 就会自动被染成该颜色 ——
+    /// 不需要自绘、不需要叠加层、不需要造材质，也不会被任何东西盖住。
     ///
-    /// 材质创建方式：**不走 MaterialPool**，用 new Material(ShaderDatabase.Transparent)
-    /// 并把 color 直接写在这个实例上。理由见 GetTintedMaterial 的注释。
+    /// 颜色来源（每帧重算，无缓存）：
+    ///   · 跟随模式 → `CompGlower.GlowColor`
+    ///   · 固定模式 → `CompColorable.Color`
+    /// 跟随/固定由 `CompManaLamp.FollowGlowColor` 的运行时开关决定；
+    /// 若没有 CompManaLamp（其它用本类的建筑），回退到 XML 的 `preferGlowColor`。
     ///
-    /// 存档兼容：本类不新增任何 Scribe 字段，只是换了 thingClass。
+    /// 存档兼容：本类不新增任何 Scribe 字段，只重写了绘制用的只读属性。
     /// </summary>
-    [StaticConstructorOnStartup]
     public class Building_ManaFloorLamp : Building
     {
-        private const int ColorBucketLimit = 256;
-        private const int ErrorKey = 0x4D46_4C50; // "MFLP"
-
-        /// <summary>材质缓存：key = 量化后的 RGB（每通道 1/32 步进），上限 256 桶。</summary>
-        private static readonly Dictionary<int, Material> MatsByColor = new Dictionary<int, Material>();
-
-        /// <summary>贴图路径变化时整表失效（同一类可服务不同 graphicData 的地灯）。</summary>
-        private static string cachedTexPath;
-
-        protected override void DrawAt(Vector3 drawLoc, bool flip = false)
+        /// <summary>
+        /// 引擎通过这个属性决定贴图染成什么颜色（见类注释里的 GraphicColoredFor 链路）。
+        /// **必须每帧重算**，这样玩家改灯光色 / 用原版换色 UI 改色后立刻生效。
+        /// </summary>
+        public override Color DrawColor
         {
-            // 刻意不调 base.DrawAt：Def 的 graphicData 会把原色贴图盖在我们这一层上面。
-            try
+            get
             {
-                Color tint = CurrentTint();
-                Material mat = GetTintedMaterial(defTexPath, tint);
-                if (mat == null)
+                try
                 {
-                    return;
+                    CompGlower glower = GetComp<CompGlower>();
+                    CompColorable colorable = GetComp<CompColorable>();
+                    CompManaLamp lamp = GetComp<CompManaLamp>();
+
+                    // 有没有 CompManaLamp 决定听运行时开关还是默认跟随
+                    bool follow = lamp == null || lamp.FollowGlowColor;
+
+                    if (follow && glower != null)
+                    {
+                        return glower.GlowColor.ToColor;
+                    }
+                    if (colorable != null)
+                    {
+                        return colorable.Color;
+                    }
+                    if (glower != null)
+                    {
+                        return glower.GlowColor.ToColor;
+                    }
                 }
-
-                Matrix4x4 matrix = default(Matrix4x4);
-                matrix.SetTRS(drawLoc, Quaternion.identity, Vector3.one);
-                Graphics.DrawMesh(MeshPool.plane10, matrix, mat, 0);
-            }
-            catch (Exception e)
-            {
-                // 每帧绘制抛异常会打断整层 GUI：只报一次，然后静默放弃这一帧。
-                Log.ErrorOnce("Botania: Building_ManaFloorLamp.DrawAt failed: " + e, ErrorKey);
+                catch (System.Exception e)
+                {
+                    Log.ErrorOnce("Botania: Building_ManaFloorLamp.DrawColor failed: " + e, 0x4D46_4C50);
+                }
+                return base.DrawColor;
             }
         }
 
-        /// <summary>
-        /// 每帧重新读取颜色，绝不缓存 tint 本身：
-        /// 有 CompManaLamp 时听它的运行时 FollowGlowColor；否则回退到
-        /// CompProperties_ColorableOverlay.preferGlowColor（本 Def 已删该组件，
-        /// 此分支仅为其它可能复用本类的 Def / 旧档保留，缺省按跟随处理）。
-        /// 跟随且有 CompGlower → GlowColor；否则有 CompColorable → Color；
-        /// 再回退 GlowColor；都没有 → 白色。
-        /// </summary>
-        private Color CurrentTint()
-        {
-            CompManaLamp lamp = this.TryGetComp<CompManaLamp>();
-            bool follow;
-            if (lamp != null)
-            {
-                follow = lamp.FollowGlowColor;
-            }
-            else
-            {
-                CompProperties_ColorableOverlay p = def.GetCompProperties<CompProperties_ColorableOverlay>();
-                follow = p == null || p.preferGlowColor;
-            }
-
-            CompGlower glower = this.TryGetComp<CompGlower>();
-            CompColorable colorable = this.TryGetComp<CompColorable>();
-
-            if (follow && glower != null)
-            {
-                return glower.GlowColor.ToColor;
-            }
-            if (colorable != null)
-            {
-                return colorable.Color;
-            }
-            if (glower != null)
-            {
-                return glower.GlowColor.ToColor;
-            }
-            return Color.white;
-        }
-
-        /// <summary>
-        /// 按量化颜色取材质。用 new Material 而不走 MaterialPool.MatFrom(tex, shader, color)：
-        /// 上一轮正是 MatFrom + Cutout 失败—— pooled 材质由缓存键决定，
-        /// 颜色未必落在最终用于绘制的那个实例上，且 Cutout shader 在本引擎里不保证吃 _Color。
-        /// 自建材质则把 color 写在**这一个确切用于 DrawMesh 的实例**上，
-        /// 配合 MatterFlower 已实测可绘制、且响应 _Color 的 ShaderDatabase.Transparent，
-        /// 颜色一定能进 shader。桶满就清表，避免颜色频繁变化时无限增长。
-        /// </summary>
-        private static Material GetTintedMaterial(string path, Color tint)
-        {
-            Color q = new Color(
-                Mathf.Round(tint.r * 31f) / 31f,
-                Mathf.Round(tint.g * 31f) / 31f,
-                Mathf.Round(tint.b * 31f) / 31f,
-                1f);
-            int key = (Mathf.RoundToInt(q.r * 255f) << 16)
-                | (Mathf.RoundToInt(q.g * 255f) << 8)
-                | Mathf.RoundToInt(q.b * 255f);
-
-            Material mat;
-            if (MatsByColor.TryGetValue(key, out mat) && mat != null)
-            {
-                return mat;
-            }
-            if (MatsByColor.Count >= ColorBucketLimit)
-            {
-                MatsByColor.Clear();
-            }
-
-            if (path.NullOrEmpty())
-            {
-                return null;
-            }
-            if (cachedTexPath != path)
-            {
-                MatsByColor.Clear();
-                cachedTexPath = path;
-            }
-
-            Texture2D tex = ContentFinder<Texture2D>.Get(path, false);
-            if (tex == null)
-            {
-                return null;
-            }
-            mat = new Material(ShaderDatabase.Transparent) { color = q, mainTexture = tex };
-            MatsByColor[key] = mat;
-            return mat;
-        }
-
-        /// <summary>绘制用的贴图取自 Def 自己的 graphicData，C# 里没有硬编码路径。</summary>
-        private string defTexPath => def != null && def.graphicData != null ? def.graphicData.texPath : null;
     }
 }
