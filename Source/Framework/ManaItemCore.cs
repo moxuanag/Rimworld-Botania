@@ -181,12 +181,6 @@ namespace Botania
             nextUseTick = Find.TickManager.TicksGame + Math.Max(0, props.cooldownTicks);
         }
 
-        /// <summary>开发调试：把下一次可用时刻清零（相当于「清除冷却」）。</summary>
-        public void DebugSkipCooldown()
-        {
-            nextUseTick = 0;
-        }
-
         /// <summary>
         /// 尝试支付 amount 点魔力。**凑够才扣**——魔力不足时一点不抽，也不改任何源，
         /// 避免把池子抽干却干不成活（旧版 Fluxfield / 修复器踩过这个坑）。

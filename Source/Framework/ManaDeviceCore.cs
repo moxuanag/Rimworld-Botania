@@ -142,15 +142,6 @@ namespace Botania
         /// <summary>上一次结算是否付得起魔力。断魔时为 false。</summary>
         public bool HasMana { get; private set; } = true;
 
-        /// <summary>
-        /// 开发调试：把下一次结算时刻清零（相当于「清除冷却」）。
-        /// 基类<b>不再</b>显示通用调试按钮；需要时由子类在它自己的专用调试按钮里调用本方法。
-        /// </summary>
-        public void DebugSkipCooldown()
-        {
-            nextWorkTick = 0;
-        }
-
         /// <summary>由外部（组合式设备）直接设定当前是否有魔力，例如玩家手动关灯。</summary>
         public void SetHasMana(bool value)
         {

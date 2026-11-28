@@ -19,9 +19,6 @@ namespace Botania
         /// <summary>M4.4 一次最多造多少个（固定 75，不随魔力动态调整）。</summary>
         public int maxCount = 75;
 
-        /// <summary>M6.1 每多少 tick 生成一对汇聚 mote。</summary>
-        public int particleIntervalTicks = 15;
-
         public CompProperties_MatterFlower()
         {
             compClass = typeof(CompMatterFlower);
@@ -47,10 +44,6 @@ namespace Botania
             if (maxCount <= 0)
             {
                 yield return "maxCount must be greater than 0.";
-            }
-            if (particleIntervalTicks <= 0)
-            {
-                yield return "particleIntervalTicks must be greater than 0.";
             }
         }
     }
@@ -176,7 +169,7 @@ namespace Botania
                 return;
             }
             // M6.3：只在 Spawned 时运行，未选中也运行（CompTick 与选中状态无关）。
-            MatterFlowerOverlay.Tick(parent, parent.Map, CenterCell, Props.particleIntervalTicks);
+            MatterFlowerOverlay.Tick(parent, parent.Map, CenterCell);
         }
 
         // ================= M3 材料扫描 =================

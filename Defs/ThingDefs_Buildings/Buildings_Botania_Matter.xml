@@ -5,11 +5,10 @@
        造物花（终极功能花，规格见 docs/造物花规格.md）：
 
          消耗魔力手动造物，不产魔、不作用范围，所以**不挂** CompProperties_RadiusRing（M1.8）。
-         5×5（M1.1），小人可以从花上走过（PassThroughOnly / fillPercent 0.25）。
+         7×7（M1.1），小人可以从花上走过（PassThroughOnly / fillPercent 0.25）。
          行为全部在 Source/CompMatterFlower.cs 的 CompProperties_MatterFlower 里：
-           manaMultiplier = 材料市值 × 数量 × 40 的「40」；
+           manaMultiplier = 材料市值 × 数量 × 80 的「80」；
            maxCount       = 数量滑块上限 75（固定，不随魔力浮动）；
-           particleIntervalTicks = 中央 3×3 的粒子间隔（15 tick）。
 
          <MarketValue>100000</MarketValue> 是**用户特许手填**（M1.6），
          刻意不按 §20 的成本法公式推算，CHANGELOG 与开发文档 §20 已注明这是例外。
@@ -61,11 +60,10 @@ She never asks how much you want, only how much you can afford.</description>
       <Botania_Livingrock>32</Botania_Livingrock>
     </costList>
     <comps>
-      <!-- M3/M4/M5/M6：材料选择、数量 1~75、魔力 ×40、粒子间隔 15 tick -->
+      <!-- M3/M4/M5/M6：材料选择、数量 1~75、魔力 ×80（固定常量，XML 不再暴露） -->
       <li Class="Botania.CompProperties_MatterFlower">
         <manaMultiplier>80</manaMultiplier>
         <maxCount>75</maxCount>
-        <particleIntervalTicks>15</particleIntervalTicks>
       </li>
     </comps>
     <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>

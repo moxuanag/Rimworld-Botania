@@ -10,6 +10,7 @@
     <size>(1,1)</size>
     <passability>PassThroughOnly</passability>
     <altitudeLayer>Floor</altitudeLayer>
+    <designationCategory>Botania</designationCategory>
     <fillPercent>0</fillPercent>
     <graphicData>
       <texPath>Things/Building/Botania/ManaFloorLamp</texPath>

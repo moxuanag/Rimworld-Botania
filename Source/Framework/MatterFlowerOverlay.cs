@@ -91,7 +91,7 @@ namespace Botania
         }
 
         /// <summary>每 tick 由花的 CompTick 调用一次。</summary>
-        public static void Tick(Thing flower, Map map, IntVec3 center, int intervalTicks)
+        public static void Tick(Thing flower, Map map, IntVec3 center)
         {
             try
             {
@@ -239,7 +239,7 @@ namespace Botania
                     continue;
                 }
                 // DrawMote 每帧把 y 覆写为 altitude + yOffset，悬浮高度只能靠 yOffset 实现。
-                mote.yOffset = 0.35f;                              // 约 0.35 格高，飘在花萼上
+                mote.yOffset = OrbHeight;                              // 约 0.35 格高，飘在花萼上
                 bucket.Add(new Particle
                 {
                     Mote = mote,
@@ -305,7 +305,7 @@ namespace Botania
                 }
                 float ageTicks = now - p.StartTick;
                 float progress = ageTicks / (float)lifeTicks;
-                if (ageTicks >= MaxLifeTicks || progress >= 1f)
+                if (progress >= 1f)
                 {
                     bucket.RemoveAt(i);
                     mote.Destroy();

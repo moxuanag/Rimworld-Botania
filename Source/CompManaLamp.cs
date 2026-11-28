@@ -48,9 +48,6 @@ namespace Botania
     {
         private CompGlower glower;
 
-        /// <summary>灯现在是否亮着（= 上次结算付得起魔力）。</summary>
-        public bool Lit => Core.HasMana;
-
         public override void PostSpawnSetup(bool respawningAfterLoad)
         {
             base.PostSpawnSetup(respawningAfterLoad);
