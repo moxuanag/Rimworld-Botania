@@ -51,6 +51,10 @@ A shallow stone bowl that holds very little - but enough to give the first flowe
         <balanceWithAdjacentPools>true</balanceWithAdjacentPools>
         <networkRadius>4</networkRadius>
       </li>
+      <!-- 选中时常驻环 + 放置蓝图时预览环，半径与 networkRadius 一致 -->
+      <li Class="Botania.CompProperties_RadiusRing">
+        <radius>4</radius>
+      </li>
     </comps>
     <placeWorkers>
       <li>Botania.PlaceWorker_RadiusFromComp</li>

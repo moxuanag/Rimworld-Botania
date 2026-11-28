@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using Verse;
 
@@ -76,11 +77,15 @@ namespace Botania
     /// 不用 Building 子类：那会把「加第 4 盏灯」变成写 C#，违反规格 L5。
     ///
     /// 颜色每帧在 PostDraw 内从 parent 重新读取（跟随模式取 CompGlower.GlowColor，
-    /// 固定模式取 CompColorable.Color，都没有用白色），**绝不缓存到字段**，
+    /// 固定模式取 CompColorable.Color，都没有用白色），**绝不缓存 tint 本身**，
     /// 因此玩家用原版颜色按钮改灯光色后下一帧地板自动跟着变。
     /// 地灯的跟随/固定由玩家 Gizmo 开关（CompManaLamp.FollowGlowColor）决定；
     /// 没有 ManaLamp 的建筑由 XML 的 preferGlowColor 决定。
-    /// 颜色通过 **MaterialPropertyBlock** 注入到共享材质，绝不修改 MaterialPool 里的共享实例。
+    ///
+    /// 染色方式：把颜色**烤进材质**（MaterialPool.MatFrom(tex, shader, color)），
+    /// 按「量化后的颜色」做材质缓存；MaterialPropertyBlock.SetColor 仅保留作辅助手段，
+    /// 在本引擎的 Cutout shader 上它不生效，因此**不能**作为唯一染色途径。
+    /// 颜色每帧重新计算并查桶：灯光换色时取到不同颜色的材质，地板立即跟着变。
     ///
     /// 整段绘制 try/catch + Log.ErrorOnce，异常绝不冒到 GUI 层。
     /// </summary>
@@ -91,10 +96,13 @@ namespace Botania
 
         private static readonly MaterialPropertyBlock PropertyBlock = new MaterialPropertyBlock();
 
-        // 变色层贴图懒加载 + 缓存；路径来自 CompProperties，代码里没有硬编码。
+        // 变色层材质缓存：颜色直接烤进材质（MaterialPool.MatFrom 的 color 参数），
+        // 按量化后的颜色分桶；桶数上限 256，超过就清空重来。
+        // 路径来自 CompProperties，代码里没有硬编码；路径变化时整表失效。
         // 固定层通常由 Def 的 graphicData 负责画；baseOnTop 时再用 baseTexPath 补画一次。
-        private Material overlayMat;
-        private string resolvedOverlayPath;
+        private const int ColorBucketLimit = 256;
+        private readonly Dictionary<int, Material> overlayMatsByColor = new Dictionary<int, Material>();
+        private string resolvedOverlayPath2;
 
         private CompProperties_ColorableOverlay Props => (CompProperties_ColorableOverlay)props;
 
@@ -115,13 +123,7 @@ namespace Botania
                     return;
                 }
 
-                Material overlay = GetOverlayMaterial(p.overlayTexPath);
-                if (overlay == null)
-                {
-                    return;
-                }
-
-                // 颜色来源（四分支，每帧在 PostDraw 内重新读取，绝不缓存）：
+                // 颜色来源（四分支，每帧在 PostDraw 内重新读取，绝不缓存 tint）：
                 // 1) 跟随模式（prefer）且有 CompGlower → GlowColor；
                 // 2) 否则有 CompColorable → Color；
                 // 3) 否则有 CompGlower → GlowColor；
@@ -149,6 +151,15 @@ namespace Botania
                 {
                     tint = Color.white;
                 }
+                // 颜色烤进材质：按每帧算出的 tint 量化分桶取材质（不缓存 tint 本身）。
+                Material overlay = GetOverlayMaterial(p.overlayTexPath, tint);
+                if (overlay == null)
+                {
+                    return;
+                }
+
+                // PropertyBlock 仅作辅助：本引擎 Cutout shader 上它不生效，
+                // 真正让颜色生效的是上面 MatFrom 时烤进材质的颜色。
                 PropertyBlock.SetColor(ShaderPropertyIDs.Color, tint);
 
                 float offset = Mathf.Abs(p.overlayAltitudeOffset);
@@ -195,19 +206,48 @@ namespace Botania
             }
         }
 
-        private Material GetOverlayMaterial(string path)
+        /// <summary>
+        /// 取「变色层」材质。颜色直接烤进材质（MaterialPool.MatFrom 的 color 参数），
+        /// 因为本引擎 Cutout shader 上 MaterialPropertyBlock.SetColor 不生效。
+        /// tint 每帧重算、绝不缓存；颜色先量化（每通道 1/32 步进）后作 key，
+        /// 桶数有限，超过上限就整表清空重来。
+        /// </summary>
+        private Material GetOverlayMaterial(string path, Color tint)
         {
-            if (overlayMat == null || resolvedOverlayPath != path)
+            if (overlayMatsByColor == null)
             {
+                return null;
+            }
+            if (resolvedOverlayPath2 != path)
+            {
+                overlayMatsByColor.Clear();
+                resolvedOverlayPath2 = path;
+            }
+
+            // 量化颜色：每通道 1/32 步进，避免每帧生成新材质。
+            Color q = new Color(
+                Mathf.Round(tint.r * 31f) / 31f,
+                Mathf.Round(tint.g * 31f) / 31f,
+                Mathf.Round(tint.b * 31f) / 31f,
+                tint.a);
+            int key = (Mathf.RoundToInt(q.r * 255f) << 16) | (Mathf.RoundToInt(q.g * 255f) << 8) | Mathf.RoundToInt(q.b * 255f);
+
+            Material mat;
+            if (!overlayMatsByColor.TryGetValue(key, out mat) || mat == null)
+            {
+                if (overlayMatsByColor.Count >= ColorBucketLimit)
+                {
+                    overlayMatsByColor.Clear();
+                }
                 Texture2D tex = ContentFinder<Texture2D>.Get(path, false);
                 if (tex == null)
                 {
                     return null;
                 }
-                resolvedOverlayPath = path;
-                overlayMat = MaterialPool.MatFrom(tex, ShaderDatabase.Cutout, Color.white);
+                mat = MaterialPool.MatFrom(tex, ShaderDatabase.Cutout, q);
+                overlayMatsByColor[key] = mat;
             }
-            return overlayMat;
+            return mat;
         }
 
         // baseOnTop 补画固定层用的材质；路径来自 CompProperties.baseTexPath，无硬编码。
