@@ -22,20 +22,26 @@ namespace Botania
     /// </summary>
     public static class MatterFlowerOverlay
     {
+        private const string MatterMoteDefName = "Botania_Mote_MatterMote";
         private const string BlueMoteDefName = "Mote_SparkThrownFastBlue";
         private const string FallbackMoteDefName = "Botania_Mote_TurretManaSpark";
 
         private const float SpawnRadius = 2.5f;
         private const float MoteScale = 1.3f;
         private const int MaxParticles = 140;
-        private const int MaxLifeTicks = 35;
-        private const int SpawnEveryTicks = 2;
+        private const int MaxLifeTicks = 110;   // 原 35，让汇聚明显放慢（约 1.8 秒从外圈飘到中心）
+        private const int SpawnEveryTicks = 5;  // 原 2，降低生成频率，避免同屏粒子爆到上限
         private const int SpawnPerBatch = 2;
-        private const float OrbRadius = 0.6f;
-        private const int OrbCount = 25;
-        private const int OrbRefreshTicks = 8;
-        private const float OrbPulseMin = 0.45f;
-        private const float OrbPulseMax = 0.75f;
+        private const float OrbRadius = 1.0f;   // 原 0.6 → 球更大，占据花心
+        private const int OrbCount = 60;        // 原 25 → 更多粒子才堆得出球体感
+        private const int OrbRefreshTicks = 6;  // 原 8
+        private const float OrbPulseMin = 0.88f; // 呼吸幅度收窄（球是实心的，别忽大忽小太夸张）
+        private const float OrbPulseMax = 1.0f;
+        private const float OrbFlattenY = 0.72f; // 关键：Y 方向压扁，模拟从斜上方看球体的透视
+
+        // 注意：本引擎 Mote.DrawMote 每帧把 exactPosition.y 覆写为 altitude + yOffset，
+        // 所以高度偏移只能写 mote.yOffset（见 MakeMote）；球体自身的 sy 用世界 XZ 的
+        // "屏幕纵向"近似：压扁后放进 Z 分量，做出从斜上方看扁球的透视感。
 
         // 越靠中心越亮：起点色 → 终点色。
         private static readonly Color FlowStartColor = new Color(0.45f, 0.65f, 1.0f);
@@ -134,7 +140,11 @@ namespace Botania
             TrimParticles();
         }
 
-        /// <summary>中央魔力球：清掉旧球体粒子，按正弦呼吸半径重铺 OrbCount 个固定粒子。</summary>
+        /// <summary>
+        /// 中央魔力球：用「多层球」透视错觉铺一颗悬浮的实心球。
+        /// 球坐标体积均匀采样 → Y 方向按 OrbFlattenY 压扁 → 投影到斜上方俯视的平面。
+        /// 不移动位置，只按 OrbRefreshTicks 重铺；重铺的随机分布 + 正弦呼吸产生「活球」质感。
+        /// </summary>
         private static void SpawnOrb(Map map, IntVec3 center, int now)
         {
             ThingDef def = ResolveMoteDef();
@@ -160,22 +170,31 @@ namespace Botania
                 OrbPulseMin,
                 OrbPulseMax,
                 0.5f + 0.5f * Mathf.Sin(now * 0.08f));
-            float radius = OrbRadius * pulse;
+            float r = OrbRadius * pulse;
             Vector3 target = center.ToVector3Shifted();
+
             for (int i = 0; i < OrbCount; i++)
             {
-                // 球内均匀随机散布（对 sqrt 取样，避免全挤在中心）。
-                float angle = Rand.Range(0f, Mathf.PI * 2f);
-                float r = Mathf.Sqrt(Rand.Value) * radius;
-                Vector3 pos = target + new Vector3(Mathf.Sin(angle) * r, 0f, Mathf.Cos(angle) * r);
-                // 球体粒子略微抬高，与流线形成层次，也保证不被地面盖住。
-                pos.y += 0.02f;
+                // 均匀球体内部采样（避免只堆在表面）。
+                float u = Rand.Value;
+                float rr = r * Mathf.Pow(u, 1f / 3f);            // 体积均匀：半径的立方与体积成正比
+                float theta = Rand.Range(0f, 2f * Mathf.PI);      // 方位角 0..2PI
+                float phi = Mathf.Acos(Rand.Range(-1f, 1f));     // 极角 0..PI
+                float sx = rr * Mathf.Sin(phi) * Mathf.Cos(theta);
+                float sz = rr * Mathf.Sin(phi) * Mathf.Sin(theta);
+                float sy = rr * Mathf.Cos(phi) * OrbFlattenY;    // Y 压扁 → 透视球
 
-                Mote mote = MakeMote(def, map, center, pos, MoteScale * 0.85f);
+                // 本引擎 XZ 是地面平面、Y 是高度，但 exactPosition.y 会被 DrawMote 覆写，
+                // 所以把压扁后的 sy 折进屏幕纵向（Z 分量）当作扁球投影；悬浮高度走 mote.yOffset。
+                Vector3 pos = target + new Vector3(sx, 0f, sz + sy * 0.35f);
+
+                Mote mote = MakeMote(def, map, center, pos, MoteScale * 0.9f);
                 if (mote == null)
                 {
                     continue;
                 }
+                // DrawMote 每帧把 y 覆写为 altitude + yOffset，悬浮高度只能靠 yOffset 实现。
+                mote.yOffset = 0.35f;                              // 约 0.35 格高，飘在花萼上
                 Particles.Add(new Particle
                 {
                     Mote = mote,
@@ -281,7 +300,12 @@ namespace Botania
                 return defMissing ? null : moteDef;
             }
             defResolved = true;
-            moteDef = DefDatabase<ThingDef>.GetNamedSilentFail(BlueMoteDefName);
+            // 首选模组自带的长寿命 mote（2.5 秒），否则回退原版短寿命火花（0.2 秒）。
+            moteDef = DefDatabase<ThingDef>.GetNamedSilentFail(MatterMoteDefName);
+            if (moteDef == null)
+            {
+                moteDef = DefDatabase<ThingDef>.GetNamedSilentFail(BlueMoteDefName);
+            }
             if (moteDef == null)
             {
                 moteDef = DefDatabase<ThingDef>.GetNamedSilentFail(FallbackMoteDefName);
@@ -290,7 +314,7 @@ namespace Botania
             {
                 defMissing = true;
                 Log.ErrorOnce(
-                    "[Botania] 造物花：找不到可用的 mote def（" + BlueMoteDefName + " / " + FallbackMoteDefName + "），粒子动画已停用。",
+                    "[Botania] 造物花：找不到可用的 mote def（" + MatterMoteDefName + " / " + BlueMoteDefName + " / " + FallbackMoteDefName + "），粒子动画已停用。",
                     ErrorKey);
                 return null;
             }

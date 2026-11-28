@@ -27,7 +27,7 @@ She never asks how much you want, only how much you can afford.</description>
     <graphicData>
       <texPath>Things/Building/Botania/MatterFlower</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(5,5)</drawSize>
+      <drawSize>(7,7)</drawSize>
       <shadowData>
         <volume>(4.6,0.3,4.6)</volume>
         <offset>(0,0,0)</offset>

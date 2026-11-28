@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- 造物花专用魔力微光：
+       复用原版 SparkThrownBlue 贴图（不新增图片），但把寿命拉长到 2.5 秒，
+       让「从四周向花心汇聚」的粒子真的能飘完整个过程。
+       原版 Mote_SparkThrownFastBlue 只有 0.2 秒，用它会导致粒子一闪就没。 -->
+  <ThingDef ParentName="MoteBase">
+    <defName>Botania_Mote_MatterMote</defName>
+    <graphicData>
+      <texPath>Things/Mote/SparkThrownBlue</texPath>
+    </graphicData>
+    <altitudeLayer>Projectile</altitudeLayer>
+    <mote>
+      <fadeInTime>0.25</fadeInTime>
+      <solidTime>2.0</solidTime>
+      <fadeOutTime>0.25</fadeOutTime>
+      <collide>false</collide>
+    </mote>
+  </ThingDef>
+
+</Defs>
