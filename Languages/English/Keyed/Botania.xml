@@ -389,6 +389,4 @@
   <Botania.Matter.StatMaterial>material</Botania.Matter.StatMaterial>
   <Botania.Matter.StatCount>quantity</Botania.Matter.StatCount>
   <Botania.Matter.StatCost>mana formula</Botania.Matter.StatCost>
-  <Botania.FloorLamp.FollowGlow>Follow light colour</Botania.FloorLamp.FollowGlow>
-  <Botania.FloorLamp.FollowGlowDesc>The floor takes the light's colour; turn it off to pick your own.</Botania.FloorLamp.FollowGlowDesc>
 </LanguageData>

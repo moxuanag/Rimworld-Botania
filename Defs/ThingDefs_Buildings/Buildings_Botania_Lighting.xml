@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-  <!-- 魔力地灯：贴地的纯色发光地板，耗魔与断魔熄灭沿用 Botania.CompProperties_ManaLamp。
-       默认跟随灯光颜色；关闭跟随时可用原版 CompColorable 换色 UI 自选颜色。
-       规格见 docs/魔力地灯规格.md F0-F9。 -->
+  <!-- 魔力地灯：贴地的发光地板，耗魔与断魔熄灭沿用 Botania.CompProperties_ManaLamp。
+       光照颜色可用原版颜色按钮切换（CompGlower.colorPickerEnabled）。 -->
   <ThingDef ParentName="LampBase">
     <defName>Botania_ManaFloorLamp</defName>
-    <thingClass>Botania.Building_ManaFloorLamp</thingClass>
     <label>mana floor lamp</label>
-    <description>A glowing mana floor panel. It draws a trickle of mana from the network to stay lit, and goes dark when supply is cut off. Its colour follows the light by default, but the light-following can be turned off so a different colour can be chosen.</description>
+    <description>A glowing mana floor panel. It draws a trickle of mana from the network to stay lit, and goes dark when supply is cut off. Its light can be recoloured after the coloured lighting research is complete.</description>
     <size>(1,1)</size>
     <passability>PassThroughOnly</passability>
     <altitudeLayer>Floor</altitudeLayer>
@@ -42,13 +40,6 @@
         <manaPerWork>1</manaPerWork>
         <workIntervalTicks>30000</workIntervalTicks>
         <retryIntervalTicks>300</retryIntervalTicks>
-      </li>
-      <!-- 原版换色组件：注意 CompColorable **没有** CompProperties 类
-           （decomp 实测无 CompProperties_Colorable），只能写 compClass 形式，
-           写成 <li Class="CompProperties_Colorable"/> 会让整个 Def 加载失败：
-           "Could not find type named CompProperties_Colorable"。 -->
-      <li>
-        <compClass>CompColorable</compClass>
       </li>
     </comps>
   </ThingDef>
