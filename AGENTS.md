@@ -123,21 +123,23 @@
 
 > 目标：子代理一律用**免费模型**，把付费额度只留给主代理。
 
-- **默认路由**：`our-free-model` / `deepseek-v4.1-flash-free`（配置在 `cordis.patch.yml` 的 `preset-standard → tool-subagent → agentOptions`）。
-- **派单时显式写 provider/model**，不要依赖默认值；**禁止省略**导致继承主代理模型。
-- **降级顺序（严格按序，失败换下一个）**：
+- **默认路由（2026-11-28 用户定，最高优先级）**：`workbuddy` / `hy4flash-free`
+  （显示名「**Hy4 flash · x0.00**」，当前 x0.00 白名单/免费通道）。
+  派单时**必须显式写** `provider="workbuddy", model="hy4flash-free"`，不要省略、不要依赖默认值。
+- 降级顺序（严格按序，失败换下一个）：
 
 | # | provider | model | 说明 |
 |---|---|---|---|
-| 1 | `our-free-model` | `deepseek-v4.1-flash-free` | 默认；1M 上下文，thinking 可调 |
-| 2 | `our-free-model` | `big-pickle` | 支持图像 |
-| 3 | `our-free-model` | `mimo-v2.6-flash-free` | 1M 上下文 |
-| 4 | `our-free-model` | `nemotron-3.5-super-vl-free` | 视觉任务优先 |
-| 5 | `our-free-model` | `iceman-free` | 128K |
-| 6 | `our-free-model` | `beam-free` | 1M |
-| 7 | `kanan` | `[稳定]Deepseek-v4.1-flash` | **仅当前 6 个全部不可用时** |
+| 1 | `workbuddy` | `hy4flash-free` | **默认；2026-11-28 起所有新子代理都用它** |
+| 2 | `our-free-model` | `deepseek-v4.1-flash-free` | 默认备选；1M 上下文，thinking 可调 |
+| 3 | `our-free-model` | `big-pickle` | 支持图像 |
+| 4 | `our-free-model` | `mimo-v2.6-flash-free` | 1M 上下文 |
+| 5 | `our-free-model` | `nemotron-3.5-super-vl-free` | 视觉任务优先 |
+| 6 | `our-free-model` | `iceman-free` | 128K |
+| 7 | `our-free-model` | `beam-free` | 1M |
+| 8 | `kanan` | `[稳定]Deepseek-v4.1-flash` | 仅当前 7 个全部不可用时 |
 
-- **禁止**：用主代理自身的模型跑子代理（太贵）；在免费通道还能用时切到 kanan。
+- **禁止**：用主代理自身的模型跑子代理（太贵）；免费通道还能用时切到 kanan。
 - 每次派单失败都要**换下一个模型重试**，不要同一个模型连试三次。
 - 报告里写清这次子代理用的是哪个模型（失败过几次、最后落在哪个）。
 
