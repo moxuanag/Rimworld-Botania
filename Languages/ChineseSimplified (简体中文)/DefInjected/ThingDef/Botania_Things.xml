@@ -193,6 +193,14 @@
   <Botania_ManaLamp.label>魔力灯</Botania_ManaLamp.label>
   <Botania_ManaLamp.description>魔力灯是一盏喝魔力而不是电的灯，玻璃罩里浮着一团安静的光。魔力断供，它就暗下去；魔力回来，它自己又亮起来。研究过彩色照明后，还能改灯光颜色。\n\n玻璃罩里的光浮着不动，像一小片被收起来的傍晚。</Botania_ManaLamp.description>
 
+  <!-- 魔力照明三盏灯（规格 docs/魔力照明规格.md；建筑用原版说明文风格） -->
+  <Botania_ManaStreetLamp.label>魔力路灯</Botania_ManaStreetLamp.label>
+  <Botania_ManaStreetLamp.description>一盏立在路边的魔力路灯。它从魔力网络里抽取极少的魔力维持光亮，断供就会熄灭，魔力回来又会自行亮起。</Botania_ManaStreetLamp.description>
+  <Botania_ManaWallLamp.label>魔力壁灯</Botania_ManaWallLamp.label>
+  <Botania_ManaWallLamp.description>一盏贴墙装着的魔力壁灯。它把魔力化作沿墙铺开的柔光，断供就会熄灭，魔力回来又会自行亮起。</Botania_ManaWallLamp.description>
+  <Botania_ManaFloorLamp.label>魔力地灯</Botania_ManaFloorLamp.label>
+  <Botania_ManaFloorLamp.description>一盏嵌在地面上的魔力地灯。铁皮边框圈住底下会变色的光，它从魔力网络里抽取魔力维持光亮，断供就会熄灭，魔力回来又会自行亮起。</Botania_ManaFloorLamp.description>
+
   <Botania_LifeOrchid.label>启命英</Botania_LifeOrchid.label>
   <Botania_LifeOrchid.description>她喜欢玩弄生命。铺开一片血肉，再埋下种子，那片床就会自己活起来：有的冒出来，有的塌下去。静止的东西她不感兴趣，她只为变化付账。\n\n它不种植被，只养一小片会出生也会死掉的细胞。</Botania_LifeOrchid.description>
 
