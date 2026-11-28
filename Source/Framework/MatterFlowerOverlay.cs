@@ -30,6 +30,13 @@ namespace Botania
         private const float MoteScale = 1.3f;
         /// <summary>实体能量球的球心抬高（格）；粒子终点也抬到这个高度，才叫「汇入球心」。</summary>
         private const float OrbHeight = 0.35f;
+
+        /// <summary>
+        /// 平面偏移：贴图里花萼圆心比几何中心偏上 16px（448px 图 = 0.25 格），
+        /// 粒子终点要跟能量球（Building_MatterFlower.OrbOffsetZ）保持一致，
+        /// 否则粒子会飘到球下方、看起来没汇进球里。
+        /// </summary>
+        private const float OrbOffsetZ = 0.25f;
         private const int MaxParticles = 140;
         private const int MaxLifeTicks = 160;   // 原 110，再放慢一档（约 2.7 秒从外圈飘到球心）
         private const int SpawnEveryTicks = 8;  // 原 5，数量减少 1/3
@@ -118,7 +125,7 @@ namespace Botania
             }
             // 终点抬到球心高度（与 Building_MatterFlower 一致）。y 分量只用于插值起点，
             // 真正绘制高度由 mote.yOffset 决定（DrawMote 每帧覆写 exactPosition.y）。
-            Vector3 target = center.ToVector3Shifted() + Vector3.up * OrbHeight;
+            Vector3 target = center.ToVector3Shifted() + Vector3.up * OrbHeight + new Vector3(0f, 0f, OrbOffsetZ);
             for (int i = 0; i < SpawnPerBatch; i++)
             {
                 float angle = Rand.Range(0f, Mathf.PI * 2f);
@@ -178,7 +185,7 @@ namespace Botania
                 OrbPulseMax,
                 0.5f + 0.5f * Mathf.Sin(now * 0.08f));
             float r = OrbRadius * pulse;
-            Vector3 target = center.ToVector3Shifted();
+            Vector3 target = center.ToVector3Shifted() + new Vector3(0f, 0f, OrbOffsetZ);
 
             for (int i = 0; i < OrbCount; i++)
             {

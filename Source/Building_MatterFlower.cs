@@ -30,8 +30,14 @@ namespace Botania
         /// <summary>球心相对花心的抬高（世界单位，格）。</summary>
         private const float OrbHeight = 0.35f;
 
+        /// <summary>
+        /// 平面偏移：贴图里花萼的圆心比贴图几何中心**偏上 16px**（448px 图 = 0.25 格），
+        /// 所以球要沿 +Z（北）挪 0.25 格才落在萼口正中；不挪的话球会压在花萼下缘。
+        /// </summary>
+        private const float OrbOffsetZ = 0.25f;
+
         /// <summary>球的基础直径（世界单位，格）。</summary>
-        private const float OrbDiameter = 1.4f;
+        private const float OrbDiameter = 1.15f;
 
         /// <summary>呼吸周期（秒）。</summary>
         private const float PulsePeriod = 2.4f;
@@ -52,6 +58,7 @@ namespace Botania
                 // TrueCenter 才是 7×7 建筑的正中心（drawLoc 是 Position 的 shifted 值，偏左后角）。
                 Vector3 center = this.TrueCenter();
                 center.y += OrbHeight;
+                center.z += OrbOffsetZ;   // 对齐贴图里偏上 0.25 格的花萼圆心
 
                 // 呼吸：0.85~1.15，透明度 0.75~1.0，两者同相。
                 float now = Time.realtimeSinceStartup;
