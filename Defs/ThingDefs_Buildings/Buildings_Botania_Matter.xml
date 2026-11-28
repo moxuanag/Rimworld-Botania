@@ -42,7 +42,7 @@ She never asks how much you want, only how much you can afford.</description>
     <castEdgeShadows>false</castEdgeShadows>
     <tickerType>Normal</tickerType>
     <minifiedDef>MinifiedThing</minifiedDef>
-    <size>(5,5)</size>
+    <size>(7,7)</size>
     <statBases>
       <MaxHitPoints>300</MaxHitPoints>
       <WorkToBuild>5000</WorkToBuild>
@@ -63,7 +63,7 @@ She never asks how much you want, only how much you can afford.</description>
     <comps>
       <!-- M3/M4/M5/M6：材料选择、数量 1~75、魔力 ×40、粒子间隔 15 tick -->
       <li Class="Botania.CompProperties_MatterFlower">
-        <manaMultiplier>40</manaMultiplier>
+        <manaMultiplier>80</manaMultiplier>
         <maxCount>75</maxCount>
         <particleIntervalTicks>15</particleIntervalTicks>
       </li>

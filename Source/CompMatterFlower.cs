@@ -14,7 +14,7 @@ namespace Botania
     public class CompProperties_MatterFlower : CompProperties_ManaDevice
     {
         /// <summary>M5.2 价格系数：消耗魔力 = 材料市值 × 数量 × 本值。</summary>
-        public float manaMultiplier = 40f;
+        public float manaMultiplier = 80f;
 
         /// <summary>M4.4 一次最多造多少个（固定 75，不随魔力动态调整）。</summary>
         public int maxCount = 75;

@@ -1,64 +1,66 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using UnityEngine;
 using Verse;
 
 namespace Botania
 {
     /// <summary>
-    /// 造物花的「中央 3×3 汇聚」表现（规格 M6）。
+    /// 造物花的「汇聚流 + 中央魔力球」表现（规格 M6）。
     ///
-    /// 做什么：每 <c>particleIntervalTicks</c> tick 在中央 3×3 的**外缘**（半径 1.5 格）
-    /// 按当前旋转角生成 2 个蓝色魔力 mote，然后由花的 <c>CompTick</c> 逐 tick 把
-    /// <c>Mote.exactPosition</c> 从外缘插值到中心格 —— 也就是「向内汇聚」。
+    /// 汇聚流：每 SpawnEveryTicks tick 在 SpawnRadius 处随机方向生成 SpawnPerBatch 个 mote，
+    /// 逐 tick 把 exactPosition 从起点直线插值到花心 —— 四面八方向中心汇聚。
+    /// 中央球：每 OrbRefreshTicks tick 在花心 OrbRadius×pulse 内重铺 OrbCount 个粒子，
+    /// 位置固定不移动，只随 refresh 重新铺，pulse 用正弦缓慢呼吸。
     ///
-    /// 为什么不用 mote 自带的 velocity：本引擎的 <c>MoteThrown.TimeInterval</c> 只在
-    /// IntVec3 变化时才推进位置，而花的中心 3×3 会「Filled」判定（花自己是建筑），
-    /// 走 velocity 会被 WallHit 打断；直接把 <c>exactPosition</c> 插值更稳、也更好看
-    /// （<c>Mote.DrawMote</c> 就是按 exactPosition 画的，见 decomp/Verse/Mote.cs:242）。
+    /// 不用 mote 自带的 velocity：本引擎的 MoteThrown.TimeInterval 只在 IntVec3 变化时
+    /// 推进位置，花心是建筑会走 WallHit 打断；直接改 exactPosition 更稳
+    /// （Mote.DrawMote 按 exactPosition 绘制，见 decomp/Verse/Mote.cs:242）。
     ///
-    /// 复用现有贴图：仓库里的 mote（TurretManaSpark/GaiaSpark）都是绿白色，没有蓝色；
-    /// 这里优先用原版现成的蓝色 SparkThrownBlue，取不到才退回仓库的 TurretManaSpark。
-    /// **不新增任何贴图 / Def**。
-    ///
-    /// 失败兜底（M6.2）：整段 try/catch + <see cref="Log.ErrorOnce"/> 只报一次，
-    /// 动画出问题也绝不会打断 GUI。
+    /// 失败兜底（M6.2）：整段 try/catch + Log.ErrorOnce 只报一次，动画异常绝不影响 GUI。
     /// </summary>
     public static class MatterFlowerOverlay
     {
-        /// <summary>蓝色魔力 mote（原版 Core 自带，贴图 Things/Mote/SparkThrownBlue）。</summary>
         private const string BlueMoteDefName = "Mote_SparkThrownFastBlue";
-
-        /// <summary>兜底 mote：仓库自带的绿白魔力微光，保证不会「完全没有动画」。</summary>
         private const string FallbackMoteDefName = "Botania_Mote_TurretManaSpark";
 
-        /// <summary>生成半径（格）：中央 3×3 的外缘，中心到边缘 1.5 格。</summary>
-        private const float SpawnRadius = 1.5f;
+        private const float SpawnRadius = 2.5f;
+        private const float MoteScale = 1.3f;
+        private const int MaxParticles = 140;
+        private const int MaxLifeTicks = 35;
+        private const int SpawnEveryTicks = 2;
+        private const int SpawnPerBatch = 2;
+        private const float OrbRadius = 0.6f;
+        private const int OrbCount = 25;
+        private const int OrbRefreshTicks = 8;
+        private const float OrbPulseMin = 0.45f;
+        private const float OrbPulseMax = 0.75f;
 
-        /// <summary>单个 mote 的绘制大小（原版 mote 默认 1，缩小一点更精致）。</summary>
-        private const float MoteScale = 0.55f;
+        // 越靠中心越亮：起点色 → 终点色。
+        private static readonly Color FlowStartColor = new Color(0.45f, 0.65f, 1.0f);
+        private static readonly Color FlowEndColor = new Color(0.85f, 0.95f, 1.0f);
 
-        /// <summary>同时在场的 mote 上限（防止异常情况下无限堆积）。</summary>
-        private const int MaxParticles = 96;
-
-        /// <summary>插值寿命的硬上限（tick）；实际寿命还会按 mote def 的 Lifespan 收窄。</summary>
-        private const int MaxLifeTicks = 40;
-
-        private sealed class Particle
+        private struct Particle
         {
             public Mote Mote;
             public Vector3 Origin;
             public Vector3 Target;
             public int StartTick;
+            public bool IsOrb;
         }
 
         private static readonly List<Particle> Particles = new List<Particle>();
 
         private static ThingDef moteDef;
-        private static int lifeTicks = 12;
+        private static int lifeTicks = MaxLifeTicks;
         private static bool defResolved;
         private static bool defMissing;
         private static int errorOnceKey;
+
+        // 有些引擎提供 color 字段，本引擎实测只有 instanceColor；两者都没有就跳过着色。
+        private static FieldInfo moteColorField;
+        private static bool colorFieldResolved;
 
         private static int ErrorKey
         {
@@ -72,12 +74,7 @@ namespace Botania
             }
         }
 
-        /// <summary>
-        /// 每 tick 由花的 <c>CompTick</c> 调用一次（M6.1 / M6.3）。
-        /// </summary>
-        /// <param name="map">花所在地图</param>
-        /// <param name="center">花中央格（5×5 的中点）</param>
-        /// <param name="intervalTicks">每多少 tick 生成一对 mote</param>
+        /// <summary>每 tick 由花的 CompTick 调用一次。</summary>
         public static void Tick(Map map, IntVec3 center, int intervalTicks)
         {
             try
@@ -87,10 +84,13 @@ namespace Botania
                     return;
                 }
                 int now = GenTicks.TicksGame;
-                int interval = Mathf.Max(1, intervalTicks);
-                if (now % interval == 0)
+                if (now % Mathf.Max(1, SpawnEveryTicks) == 0)
                 {
-                    SpawnPair(map, center, now);
+                    SpawnStream(map, center, now);
+                }
+                if (now % Mathf.Max(1, OrbRefreshTicks) == 0)
+                {
+                    SpawnOrb(map, center, now);
                 }
                 UpdateParticles(map, now);
             }
@@ -100,7 +100,8 @@ namespace Botania
             }
         }
 
-        private static void SpawnPair(Map map, IntVec3 center, int now)
+        /// <summary>汇聚流：随机方向生成 SpawnPerBatch 个粒子，直线冲向花心。</summary>
+        private static void SpawnStream(Map map, IntVec3 center, int now)
         {
             ThingDef def = ResolveMoteDef();
             if (def == null)
@@ -108,39 +109,109 @@ namespace Botania
                 return;
             }
             Vector3 target = center.ToVector3Shifted();
-            // 旋转角随时间慢慢转，一对 mote 各取对径，看起来像绕花心转着往下吸。
-            float angleBase = now * 0.9f * Mathf.Deg2Rad;
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < SpawnPerBatch; i++)
             {
-                float angle = angleBase + i * Mathf.PI;
+                float angle = Rand.Range(0f, Mathf.PI * 2f);
                 Vector3 dir = new Vector3(Mathf.Sin(angle), 0f, Mathf.Cos(angle));
-                Vector3 origin = target + dir * SpawnRadius;
+                // 半径加一点随机抖动，避免粒子起点太整齐。
+                float radius = SpawnRadius + Rand.Range(-0.3f, 0.3f);
+                Vector3 origin = target + dir * radius;
 
-                Thing thing = ThingMaker.MakeThing(def, null);
-                Mote mote = thing as Mote;
+                Mote mote = MakeMote(def, map, center, origin, MoteScale);
                 if (mote == null)
                 {
-                    return;
+                    continue;
                 }
-                mote.exactPosition = origin;
-                mote.Scale = MoteScale;
-                // 生成格用中心格：exactPosition 才是绘制位置，Position 只影响剔除，
-                // 用中心格可避免花贴着地图边缘时生成到界外。
-                GenSpawn.Spawn(mote, center, map, WipeMode.Vanish);
                 Particles.Add(new Particle
                 {
                     Mote = mote,
                     Origin = origin,
                     Target = target,
-                    StartTick = now
+                    StartTick = now,
+                    IsOrb = false
                 });
             }
-            // 上限保护：真出问题（例如某帧反复触发）也不至于越堆越多。
+            TrimParticles();
+        }
+
+        /// <summary>中央魔力球：清掉旧球体粒子，按正弦呼吸半径重铺 OrbCount 个固定粒子。</summary>
+        private static void SpawnOrb(Map map, IntVec3 center, int now)
+        {
+            ThingDef def = ResolveMoteDef();
+            if (def == null)
+            {
+                return;
+            }
+            // 先清旧球体粒子：只清 IsOrb，不碰汇聚流。
+            for (int i = Particles.Count - 1; i >= 0; i--)
+            {
+                Particle old = Particles[i];
+                if (old.IsOrb)
+                {
+                    Particles.RemoveAt(i);
+                    if (old.Mote != null && !old.Mote.Destroyed)
+                    {
+                        old.Mote.Destroy();
+                    }
+                }
+            }
+
+            float pulse = Mathf.Lerp(
+                OrbPulseMin,
+                OrbPulseMax,
+                0.5f + 0.5f * Mathf.Sin(now * 0.08f));
+            float radius = OrbRadius * pulse;
+            Vector3 target = center.ToVector3Shifted();
+            for (int i = 0; i < OrbCount; i++)
+            {
+                // 球内均匀随机散布（对 sqrt 取样，避免全挤在中心）。
+                float angle = Rand.Range(0f, Mathf.PI * 2f);
+                float r = Mathf.Sqrt(Rand.Value) * radius;
+                Vector3 pos = target + new Vector3(Mathf.Sin(angle) * r, 0f, Mathf.Cos(angle) * r);
+                // 球体粒子略微抬高，与流线形成层次，也保证不被地面盖住。
+                pos.y += 0.02f;
+
+                Mote mote = MakeMote(def, map, center, pos, MoteScale * 0.85f);
+                if (mote == null)
+                {
+                    continue;
+                }
+                Particles.Add(new Particle
+                {
+                    Mote = mote,
+                    Origin = pos,
+                    Target = target,
+                    StartTick = now,
+                    IsOrb = true
+                });
+            }
+            TrimParticles();
+        }
+
+        /// <summary>生成并放置一个 mote；失败返回 null。</summary>
+        private static Mote MakeMote(ThingDef def, Map map, IntVec3 spawnCell, Vector3 pos, float scale)
+        {
+            Thing thing = ThingMaker.MakeThing(def, null);
+            Mote mote = thing as Mote;
+            if (mote == null)
+            {
+                return null;
+            }
+            mote.exactPosition = pos;
+            mote.Scale = scale;
+            // 生成格用中心格：exactPosition 才是绘制位置，避免花贴着地图边缘时生成到界外。
+            GenSpawn.Spawn(mote, spawnCell, map, WipeMode.Vanish);
+            return mote;
+        }
+
+        /// <summary>上限保护：从头部 FIFO 销毁，球体与流线统一按加入顺序处理。</summary>
+        private static void TrimParticles()
+        {
             while (Particles.Count > MaxParticles)
             {
                 Particle oldest = Particles[0];
                 Particles.RemoveAt(0);
-                if (oldest?.Mote != null && !oldest.Mote.Destroyed)
+                if (oldest.Mote != null && !oldest.Mote.Destroyed)
                 {
                     oldest.Mote.Destroy();
                 }
@@ -163,17 +234,44 @@ namespace Botania
                 {
                     continue;
                 }
-                float progress = (now - p.StartTick) / (float)lifeTicks;
-                if (progress >= 1f)
+                // 球体粒子不插值位置，也不按寿命销毁（由 SpawnOrb 统一刷新）。
+                if (p.IsOrb)
+                {
+                    continue;
+                }
+                float ageTicks = now - p.StartTick;
+                float progress = ageTicks / (float)lifeTicks;
+                if (ageTicks >= MaxLifeTicks || progress >= 1f)
                 {
                     Particles.RemoveAt(i);
                     mote.Destroy();
                     continue;
                 }
-                // 先快后慢（越靠近中心越缓），并在最后一帧落到格心。
+                // 直线插值（先快后慢，越靠近中心越缓），末帧精确落到格心。
                 float t = 1f - (1f - progress) * (1f - progress);
                 mote.exactPosition = Vector3.Lerp(p.Origin, p.Target, t);
+                ApplyFlowColor(mote, progress);
             }
+        }
+
+        /// <summary>
+        /// 按进度把颜色从冷蓝插到近白（越靠中心越亮）。
+        /// 本引擎 Mote 实测只有 instanceColor、没有 color，用反射兼容两种字段名；都没有就跳过。
+        /// </summary>
+        private static void ApplyFlowColor(Mote mote, float progress)
+        {
+            if (!colorFieldResolved)
+            {
+                colorFieldResolved = true;
+                Type t = typeof(Mote);
+                moteColorField = t.GetField("color", BindingFlags.Public | BindingFlags.Instance)
+                    ?? t.GetField("instanceColor", BindingFlags.Public | BindingFlags.Instance);
+            }
+            if (moteColorField == null)
+            {
+                return;
+            }
+            moteColorField.SetValue(mote, Color.Lerp(FlowStartColor, FlowEndColor, progress));
         }
 
         private static ThingDef ResolveMoteDef()
@@ -197,6 +295,7 @@ namespace Botania
                 return null;
             }
             // 插值寿命跟 mote def 的 Lifespan 对齐，免得「我们还在推它、它已经自己消失了」。
+            // 但汇聚流最长 MaxLifeTicks，球体不按此寿命销毁。
             float lifespanSecs = moteDef.mote != null ? moteDef.mote.Lifespan : 0.2f;
             lifeTicks = Mathf.Clamp(Mathf.CeilToInt(lifespanSecs * 60f), 6, MaxLifeTicks);
             return moteDef;
