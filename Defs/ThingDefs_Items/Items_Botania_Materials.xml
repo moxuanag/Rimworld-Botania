@@ -33,10 +33,10 @@
   <!-- 魔力尘：花瓣研磨而来，是魔力钢锭等高级材料的中间产物 -->
   <ThingDef ParentName="Botania_MaterialBase">
     <defName>Botania_ManaPowder</defName>
-    <label>mana powder</label>
-    <description>Mana powder is petals ground into a fine dust that holds mana in a stable form and can be pressed into metal. It is the stuff of manasteel, and it goes into the cost of many functional and turret flowers. It is not a building material.
+    <label>魔力尘</label>
+    <description>魔力尘是花瓣磨成的细粉，魔力在里头存得很稳，也能被压进金属。它既是魔力钢锭的原料，也进许多功能花与炮塔花的造价。它不能当建材。
 
-The fine dust glows very faintly in your palm, like a piece of dusk ground up and put away.</description>
+细粉在掌心发着极淡的光，像把一段黄昏磨碎了收起来。</description>
     <graphicData>
       <texPath>Things/Item/Resource/Botania/ManaPowder</texPath>
       <graphicClass>Graphic_StackCount</graphicClass>
@@ -53,10 +53,10 @@ The fine dust glows very faintly in your palm, like a piece of dusk ground up an
   <!-- 魔力钢锭：可当作建材（金属类）使用 -->
   <ThingDef ParentName="Botania_MaterialBase">
     <defName>Botania_ManasteelIngot</defName>
-    <label>manasteel ingot</label>
-    <description>Manasteel is steel infused with mana powder: lighter and stronger than plain steel, and it hums faintly under the hand. It can be used as a building material, and what it builds is airtight. Armour and blades made from it beat plain steel as well, and most flowers and devices want it.
+    <label>魔力钢锭</label>
+    <description>魔力钢锭是掺了魔力尘的钢，比普通钢更轻也更结实，摸上去会轻轻嗡鸣。它能当选材盖房，盖出来的建筑还是气密的；用它打的甲和刃同样胜过普通钢。许多花与设备都要用它。
 
-Tap it and there is a faint hum, as if the metal held a note it never finished singing.</description>
+敲它一下会有一声极轻的嗡鸣，像金属里面藏着没唱完的音。</description>
     <graphicData>
       <texPath>Things/Item/Resource/Botania/ManasteelIngot</texPath>
       <graphicClass>Graphic_StackCount</graphicClass>
@@ -102,10 +102,10 @@ Tap it and there is a faint hum, as if the metal held a note it never finished s
   <!-- 活木：可当作建材（木质类）使用，也能当燃料烧 -->
   <ThingDef ParentName="Botania_MaterialBase">
     <defName>Botania_Livingwood</defName>
-    <label>livingwood</label>
-    <description>Livingwood is timber that is still growing, warm to the touch and slow to burn. It serves as both building material and fuel, and the endoflame and the furnace orchid will both eat it; what is built from it stands up far better than plain wood.
+    <label>活木</label>
+    <description>活木是还能继续生长的木材，摸着温，烧得慢。它既能盖房也能当燃料，火红莲与炉心蕙都吃得下它；盖出来的东西比普通木头结实得多。
 
-Wood that still remembers being a tree - it does not wait to be sawn, it simply grows into the shape you want.</description>
+仍记得自己曾是树木的木材——它不等着被锯开，只是慢慢长成你要的形状。</description>
     <graphicData>
       <texPath>Things/Item/Resource/Botania/Livingwood</texPath>
       <graphicClass>Graphic_StackCount</graphicClass>
@@ -153,10 +153,10 @@ Wood that still remembers being a tree - it does not wait to be sawn, it simply 
   <!-- 活石：石类建材，白雏菊把石砖转化而来，也可用配方合成 -->
   <ThingDef ParentName="Botania_MaterialBase">
     <defName>Botania_Livingrock</defName>
-    <label>livingrock</label>
-    <description>Stone for building and nothing else - it will not burn. What is raised from it lasts far longer than plain blocks, and a pure daisy can teach cut stone to become it; the elven gate trades it for elven quartz.
+    <label>活石</label>
+    <description>活石是一种石质建材，比普通石砖结实得多，而且不能当燃料烧。白雏菊能把切好的石砖教成它，精灵门则拿它去换精灵石英。
 
-A thin skin of life has grown over the stone: warmer than granite, and more like something still breathing.</description>
+石头上长了一层薄薄的活气，比花岗岩更暖，也更像还在呼吸。</description>
     <graphicData>
       <texPath>Things/Item/Resource/Botania/Livingrock</texPath>
       <graphicClass>Graphic_StackCount</graphicClass>

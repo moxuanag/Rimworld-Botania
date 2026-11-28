@@ -8,9 +8,9 @@
 
   <RecipeDef>
     <defName>Botania_MakeManaPowder</defName>
-    <label>grind mana powder</label>
-    <description>Grind petals into mana powder, the base material of all Botania crafting.</description>
-    <jobString>Grinding mana powder.</jobString>
+    <label>研磨魔力尘</label>
+    <description>把花瓣研磨成魔力尘。这是一切植物魔法制作的基础材料。</description>
+    <jobString>正在研磨魔力尘。</jobString>
     <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
     <workAmount>1200</workAmount>
     <allowMixingIngredients>true</allowMixingIngredients>
@@ -45,9 +45,9 @@
   <!-- 活石：白雏菊也能自动转化，这个配方是不方便建花时的替代手段 -->
 
   <RecipeDef>
-    <defName>Botania_MakeManasteel</defName>    <label>forge manasteel</label>
-    <description>Fold mana powder into molten steel. The result is lighter than steel and holds an enchantment that never fades.</description>
-    <jobString>Forging manasteel.</jobString>
+    <defName>Botania_MakeManasteel</defName>    <label>锻造魔力钢</label>
+    <description>把魔力尘熔入钢水。成品比钢更轻，并带着永不消退的附魔。</description>
+    <jobString>正在锻造魔力钢。</jobString>
     <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
     <soundWorking>Recipe_Machining</soundWorking>
     <workAmount>2400</workAmount>
@@ -93,8 +93,8 @@
   <!-- 染色：白花瓣 + 原版染料 → 橙色花瓣（0.9.2 起野外只有白色神秘花） -->
   <RecipeDef>
     <defName>Botania_DyePetal_Orange</defName>
-    <label>dye orange petals</label>
-    <description>Soak white mystic petals in dye to coax a different colour out of them.</description>
+    <label>染出橙色花瓣</label>
+    <description>把白色神秘花瓣浸进染料，染出橙色花瓣。</description>
     <jobString>Dyeing petals.</jobString>
     <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
     <workAmount>600</workAmount>
@@ -129,8 +129,8 @@
   <!-- 染色：白花瓣 + 原版染料 → 黄色花瓣（0.9.2 起野外只有白色神秘花） -->
   <RecipeDef>
     <defName>Botania_DyePetal_Yellow</defName>
-    <label>dye yellow petals</label>
-    <description>Soak white mystic petals in dye to coax a different colour out of them.</description>
+    <label>染出黄色花瓣</label>
+    <description>把白色神秘花瓣浸进染料，染出黄色花瓣。</description>
     <jobString>Dyeing petals.</jobString>
     <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
     <workAmount>600</workAmount>
@@ -165,8 +165,8 @@
   <!-- 染色：白花瓣 + 原版染料 → 青色花瓣（0.9.2 起野外只有白色神秘花） -->
   <RecipeDef>
     <defName>Botania_DyePetal_Cyan</defName>
-    <label>dye cyan petals</label>
-    <description>Soak white mystic petals in dye to coax a different colour out of them.</description>
+    <label>染出青色花瓣</label>
+    <description>把白色神秘花瓣浸进染料，染出青色花瓣。</description>
     <jobString>Dyeing petals.</jobString>
     <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
     <workAmount>600</workAmount>
@@ -201,8 +201,8 @@
   <!-- 染色：白花瓣 + 原版染料 → 紫色花瓣（0.9.2 起野外只有白色神秘花） -->
   <RecipeDef>
     <defName>Botania_DyePetal_Purple</defName>
-    <label>dye purple petals</label>
-    <description>Soak white mystic petals in dye to coax a different colour out of them.</description>
+    <label>染出紫色花瓣</label>
+    <description>把白色神秘花瓣浸进染料，染出紫色花瓣。</description>
     <jobString>Dyeing petals.</jobString>
     <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
     <workAmount>600</workAmount>
@@ -237,8 +237,8 @@
   <!-- 染色：白花瓣 + 原版染料 → 绿色花瓣（0.9.2 起野外只有白色神秘花） -->
   <RecipeDef>
     <defName>Botania_DyePetal_Green</defName>
-    <label>dye green petals</label>
-    <description>Soak white mystic petals in dye to coax a different colour out of them.</description>
+    <label>染出绿色花瓣</label>
+    <description>把白色神秘花瓣浸进染料，染出绿色花瓣。</description>
     <jobString>Dyeing petals.</jobString>
     <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
     <workAmount>600</workAmount>
@@ -273,8 +273,8 @@
   <!-- 染色：白花瓣 + 原版染料 → 红色花瓣（0.9.2 起野外只有白色神秘花） -->
   <RecipeDef>
     <defName>Botania_DyePetal_Red</defName>
-    <label>dye red petals</label>
-    <description>Soak white mystic petals in dye to coax a different colour out of them.</description>
+    <label>染出红色花瓣</label>
+    <description>把白色神秘花瓣浸进染料，染出红色花瓣。</description>
     <jobString>Dyeing petals.</jobString>
     <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
     <workAmount>600</workAmount>
@@ -309,8 +309,8 @@
   <!-- 染色：白花瓣 + 原版染料 → 黑色花瓣（0.9.2 起野外只有白色神秘花） -->
   <RecipeDef>
     <defName>Botania_DyePetal_Black</defName>
-    <label>dye black petals</label>
-    <description>Soak white mystic petals in dye to coax a different colour out of them.</description>
+    <label>染出黑色花瓣</label>
+    <description>把白色神秘花瓣浸进染料，染出黑色花瓣。</description>
     <jobString>Dyeing petals.</jobString>
     <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
     <workAmount>600</workAmount>

@@ -6,7 +6,7 @@
        Designator_Build.Order => uiOrder，下拉按钮取组内第一个 def 的 uiOrder）。 -->
   <DesignationCategoryDef>
     <defName>Botania</defName>
-    <label>botania</label>
+    <label>植物魔法</label>
     <order>245</order>
   </DesignationCategoryDef>
 
@@ -20,31 +20,31 @@
 
   <DesignatorDropdownGroupDef>
     <defName>Botania_ProduceBuildings</defName>
-    <label>production buildings</label>
+    <label>生产建筑</label>
     <iconSource>Placed</iconSource>
   </DesignatorDropdownGroupDef>
 
   <DesignatorDropdownGroupDef>
     <defName>Botania_Buildings</defName>
-    <label>buildings</label>
+    <label>建筑</label>
     <iconSource>Placed</iconSource>
   </DesignatorDropdownGroupDef>
 
   <DesignatorDropdownGroupDef>
     <defName>Botania_ManaFlowers</defName>
-    <label>mana flowers</label>
+    <label>产魔花</label>
     <iconSource>Placed</iconSource>
   </DesignatorDropdownGroupDef>
 
   <DesignatorDropdownGroupDef>
     <defName>Botania_FunctionFlowers</defName>
-    <label>functional flowers</label>
+    <label>功能花</label>
     <iconSource>Placed</iconSource>
   </DesignatorDropdownGroupDef>
 
   <DesignatorDropdownGroupDef>
     <defName>Botania_DefenseFlowers</defName>
-    <label>defense flowers</label>
+    <label>防御花</label>
     <iconSource>Placed</iconSource>
   </DesignatorDropdownGroupDef>
 

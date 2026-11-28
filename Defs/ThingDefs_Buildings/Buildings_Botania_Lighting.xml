@@ -5,8 +5,8 @@
        光照颜色可用原版颜色按钮切换（CompGlower.colorPickerEnabled）。 -->
   <ThingDef ParentName="LampBase">
     <defName>Botania_ManaFloorLamp</defName>
-    <label>mana floor lamp</label>
-    <description>A glowing mana floor panel. It draws a trickle of mana from the network to stay lit, and goes dark when supply is cut off. Its light can be recoloured after the coloured lighting research is complete.</description>
+    <label>魔力地灯</label>
+    <description>一块会发光的魔力地板。它从魔力网络里抽取极少的魔力维持光亮，断供就会熄灭。默认跟随灯光的颜色，也可以关掉跟随、自己指定颜色。</description>
     <size>(1,1)</size>
     <passability>PassThroughOnly</passability>
     <altitudeLayer>Floor</altitudeLayer>

@@ -4,7 +4,7 @@
   <!-- 开发者菜单新增一页「植物魔法」，里面的工具见 DebugActions_BotaniaGear -->
   <DebugTabMenuDef>
     <defName>Botania</defName>
-    <label>plant magic</label>
+    <label>植物魔法</label>
     <menuClass>LudeonTK.DebugTabMenu_Actions</menuClass>
     <displayOrder>70</displayOrder>
   </DebugTabMenuDef>

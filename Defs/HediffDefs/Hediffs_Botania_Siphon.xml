@@ -10,8 +10,8 @@
 
   <HediffDef>
     <defName>Botania_MindSiphoned</defName>
-    <label>thought siphoned</label>
-    <description>Something nearby is drinking the ideas out of this person's head. Learning is slower, and it is quietly infuriating.</description>
+    <label>灵思被引</label>
+    <description>附近有什么东西正在把这个人脑子里的念头抽走。学得更慢，而且莫名烦躁。</description>
     <hediffClass>HediffWithComps</hediffClass>
     <isBad>true</isBad>
     <everCurableByItem>false</everCurableByItem>

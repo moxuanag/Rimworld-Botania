@@ -17,10 +17,10 @@
   -->
   <ThingDef ParentName="AnimalThingBase">
     <defName>Botania_GaiaWorldSoul</defName>
-    <label>gaia world-soul</label>
-    <description>The gaia world-soul is a mass of root, stone and green light that learned to wear a shape. Its shell drinks a blow before you feel it land, and when the shell goes it lies still for a while - that is the only time it can be hurt.
+    <label>盖亚·世界之魂</label>
+    <description>盖亚·世界之魂是一团根、石与绿光，学会了穿上一副形状。外壳先替它吃下打击，壳碎了它才躺下不动，那时才打得疼它。
 
-It moves the way weather moves: very slowly, and then all at once.</description>
+它移动的方式像天气：先是很慢，然后突然全部涌上来。</description>
     <thingClass>Botania.Pawn_GaiaBoss</thingClass>
 
     <!-- 近战只有 1 点钝伤的「轻触」；威胁全部来自技能 -->
@@ -75,7 +75,7 @@ It moves the way weather moves: very slowly, and then all at once.</description>
 
   <PawnKindDef ParentName="AnimalKindBase">
     <defName>Botania_GaiaWorldSoul</defName>
-    <label>gaia world-soul</label>
+    <label>盖亚·世界之魂</label>
     <race>Botania_GaiaWorldSoul</race>
     <combatPower>900</combatPower>
     <!-- Boss 只会被打死，不会痛晕倒地 -->

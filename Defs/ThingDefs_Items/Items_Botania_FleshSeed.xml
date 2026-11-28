@@ -11,10 +11,10 @@
 
   <ThingDef ParentName="ResourceBase">
     <defName>Botania_FleshSeed</defName>
-    <label>flesh seed</label>
-    <description>Fuel for the life orchid. Each seed buys a stretch of generations on the bed of flesh; when it is spent, the colony of cells dries up.
+    <label>血肉之种</label>
+    <description>血肉之种是给启命英用的燃料。每枚种子能买下肉床上一段世代，用完之后那一片细胞就干枯了。
 
-Hold it and it twitches once, as if to remind you that it is still alive.</description>
+捏在手里会自己抽动一下，像在提醒你它还活着。</description>
     <graphicData>
       <texPath>Things/Item/Botania/FleshSeed</texPath>
       <graphicClass>Graphic_Single</graphicClass>

@@ -10,10 +10,10 @@
   <!-- 梦木：活木的高阶版，木质建材 -->
   <ThingDef ParentName="Botania_MaterialBase">
     <defName>Botania_Dreamwood</defName>
-    <label>dreamwood</label>
-    <description>Livingwood steeped in mana until it darkened to a deep violet. It is lighter than it looks and keeps growing along its own grain, so carpenters say it remembers the shape you want. Only an elven gate can make it, and it can be used as a building material.
+    <label>梦木</label>
+    <description>梦木是被魔力浸到发暗的活木，颜色沉成深紫。它比看上去轻，会顺着自己的纹理继续长，所以木匠说它「记得」你要的形状。它只能由精灵门转化而来，能当选材。
 
-The grain runs so dark it turns violet; touching it is like touching a dream that has not woken yet.</description>
+木纹深得发紫，摸上去像摸到一段还没醒的梦。</description>
     <graphicData>
       <texPath>Things/Item/Resource/Botania/Dreamwood</texPath>
       <graphicClass>Graphic_StackCount</graphicClass>
@@ -61,10 +61,10 @@ The grain runs so dark it turns violet; touching it is like touching a dream tha
   <!-- 精灵石英：精灵门的透镜与魔力设施的高级部件，不做建材 -->
   <ThingDef ParentName="Botania_MaterialBase">
     <defName>Botania_ElvenQuartz</defName>
-    <label>elven quartz</label>
-    <description>Crystal that is grown rather than mined, too brittle to build with. Elven gates focus their lenses through it, finer mana devices will not work without a piece, and even terrasteel will not form without it near.
+    <label>精灵石英</label>
+    <description>精灵石英是一种长出来的晶体材料，脆得不能当建材。精灵门靠它聚焦，精细的魔力设备少了它就做不成，连泰拉钢的成形也要它在旁边。
 
-Light is shut inside and walks slowly, like a current that will not quite fall.</description>
+光被关在里面慢慢走，像一道迟迟不肯落下的电流。</description>
     <graphicData>
       <texPath>Things/Item/Resource/Botania/ElvenQuartz</texPath>
       <graphicClass>Graphic_StackCount</graphicClass>
@@ -81,10 +81,10 @@ Light is shut inside and walks slowly, like a current that will not quite fall.<
   <!-- 精灵之尘：元素锭的必要成分 -->
   <ThingDef ParentName="Botania_MaterialBase">
     <defName>Botania_PixieDust</defName>
-    <label>pixie dust</label>
-    <description>The one part of elementium that cannot be replaced by steel. The elven gate condenses it out of petals, and it is what gives the alloy its pink.
+    <label>精灵之尘</label>
+    <description>精灵之尘是元素锭少不了的成分，也是那炉合金里唯一换不掉的东西。它由精灵门从花瓣里凝出，给元素锭染上那种粉色。
 
-The pink dust clings to whatever it touches and will not leave; however you sweep, a little is always left.</description>
+粉色的粉尘沾上什么就赖着不走，怎么扫都还剩一点。</description>
     <graphicData>
       <texPath>Things/Item/Resource/Botania/PixieDust</texPath>
       <graphicClass>Graphic_StackCount</graphicClass>
@@ -101,10 +101,10 @@ The pink dust clings to whatever it touches and will not leave; however you swee
   <!-- 元素锭：元素装备的唯一主料，金属建材 -->
   <ThingDef ParentName="Botania_MaterialBase">
     <defName>Botania_ElementiumIngot</defName>
-    <label>elementium ingot</label>
-    <description>Manasteel folded with pixie dust until the whole bar flushes pink. It springs back when pressed, which makes it excellent armour and a fair blade, and it can be built with directly.
+    <label>元素锭</label>
+    <description>元素锭是把精灵之尘折进魔力钢里锻成的粉红金属。它压紧了会弹回来，因此做护甲极好、做刃也不差，还能直接当建材。
 
-Steel looks dead beside it: this metal springs back, like a spring pressed shut and let go.</description>
+钢在它旁边显得死板：这块金属会弹回来，像压紧又松开的弹簧。</description>
     <graphicData>
       <texPath>Things/Item/Resource/Botania/ElementiumIngot</texPath>
       <graphicClass>Graphic_StackCount</graphicClass>
@@ -155,10 +155,10 @@ Steel looks dead beside it: this metal springs back, like a spring pressed shut 
        ============================================================ -->
   <ThingDef>
     <defName>Botania_GaiaSpirit</defName>
-    <label>gaia spirit blueprint</label>
-    <description>A sheet of parchment covered in a diagram no living hand drew: an unfinished rite, and the shape of something that was never completed. Study it at a research bench to work out what the guardians of the old groves were made of.
+    <label>盖亚之魂蓝图</label>
+    <description>盖亚之魂蓝图是一张没有活人的手能画得出来的图，画的是一个没画完的仪式。拿到研究台前研究，就能弄清旧日林地里的守卫是用什么做成的。
 
-The pattern on the page does not look like any living hand drew it: a ring of four rays, and part of it still unfinished.</description>
+纸上的图样不像活人的手画出来的：一圈四芒，还有一半没画完。</description>
     <thingClass>ThingWithComps</thingClass>
     <category>Item</category>
     <drawerType>MapMeshOnly</drawerType>

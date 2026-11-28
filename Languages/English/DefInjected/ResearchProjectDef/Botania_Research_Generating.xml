@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <Botania_BitterBloomStudy.description>A generating flower that settles its account with others' labor. Unlocks the bitter bloom; it makes mana only while someone nearby works, and the worker pays the price.</Botania_BitterBloomStudy.description>
+  <Botania_BitterBloomStudy.label>bitter bloom</Botania_BitterBloomStudy.label>
+  <Botania_EndoflameStudy.description>A generating flower that eats fuel instead of light. Unlocks the endoflame; wood, livingwood and chemfuel all feed it, and it stops rather than burn fuel if it is not in the network.</Botania_EndoflameStudy.description>
+  <Botania_EndoflameStudy.label>endoflame</Botania_EndoflameStudy.label>
+  <Botania_GenAdvanced.description>The higher tier of generating flowers. It grants no item of its own; it opens the arcanae rose and ultimate generating flower cards.</Botania_GenAdvanced.description>
+  <Botania_GenAdvanced.label>advanced generating flowers</Botania_GenAdvanced.label>
+  <Botania_GenBasic.description>Generating flowers are the colony's source of mana. This node grants no item of its own; it opens the endoflame, bitter bloom, daybloom and nightshade cards.</Botania_GenBasic.description>
+  <Botania_GenBasic.label>basic generating flowers</Botania_GenBasic.label>
+  <Botania_GenUltimate.description>The last tier of generating flowers. It grants no item of its own; it opens the furnace orchid and life orchid cards.</Botania_GenUltimate.description>
+  <Botania_GenUltimate.label>ultimate generating flowers</Botania_GenUltimate.label>
+  <Botania_GeneratingII.description>Turns the heat of a sealed room into mana. Unlocks the furnace orchid; it burns fuel in a roofed, sufficiently hot enclosure and damages itself if it gets too hot.</Botania_GeneratingII.description>
+  <Botania_GeneratingII.label>furnace orchid</Botania_GeneratingII.label>
+  <Botania_LifeOrchidStudy.description>Treats the game of life as a scoreboard. Unlocks the life orchid; it keeps cells that are born and die on a flesh bed, paying only for change.</Botania_LifeOrchidStudy.description>
+  <Botania_LifeOrchidStudy.label>life orchid</Botania_LifeOrchidStudy.label>
+  <Botania_NightshadeStudy.description>The daybloom's counterpart by night. Unlocks the nightshade; it makes mana only in darkness and yields less than the daybloom.</Botania_NightshadeStudy.description>
+  <Botania_NightshadeStudy.label>nightshade</Botania_NightshadeStudy.label>
+  <Botania_PassiveGenerating.description>A passive flower that makes mana from sunlight alone. Unlocks the daybloom; it burns no fuel and takes no worker, but stops at night, in eclipses or under ash.</Botania_PassiveGenerating.description>
+  <Botania_PassiveGenerating.label>daybloom</Botania_PassiveGenerating.label>
+  <Botania_RosaArcanaStudy.description>Draws on the act of still learning to make mana. Unlocks the arcanae rose; the more people in range are still learning, the more mana it makes.</Botania_RosaArcanaStudy.description>
+  <Botania_RosaArcanaStudy.label>arcanae rose</Botania_RosaArcanaStudy.label>
+</LanguageData>

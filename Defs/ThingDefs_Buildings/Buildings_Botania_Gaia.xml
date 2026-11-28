@@ -12,10 +12,10 @@
 
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_GaiaShard</defName>
-    <label>gaia shard</label>
-    <description>A slab of living crystal that fell out of the sky and buried itself in the ground - an event, not something to build or claim. It hums low; break it, and the gaia portal opens where it lay.
+    <label>盖亚碎块</label>
+    <description>盖亚碎块是从天上掉下来、扎进地里的一块事件物，既不能建造也不能认领。它会低声震着，把它打碎，盖亚传送门就在原地打开。
 
-A living crystal buried in the earth, shuddering at a low frequency, its rhythm like a heartbeat.</description>
+一块埋进土里的活晶体，低频地震着，节奏像心跳。</description>
     <thingClass>Building</thingClass>
     <graphicData>
       <texPath>Things/Building/Botania/GaiaShard</texPath>
@@ -46,10 +46,10 @@ A living crystal buried in the earth, shuddering at a low frequency, its rhythm 
 
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_GaiaPortal</defName>
-    <label>gaia portal</label>
-    <description>A ring of torn space with green light crawling around its rim. Things come through it in waves, and they keep coming until the other side has spent what it meant to spend. It cannot be harmed; the only way to close the ritual is to give up on it.
+    <label>盖亚传送门</label>
+    <description>盖亚传送门是一圈被撕开的空间，边缘有绿光在爬。东西从里面一波一波地出来，直到另一侧把打算花掉的都花完为止。伤不到它，唯一能结束仪式的办法就是认输。
 
-Green light crawls around the rim, patiently, as if counting how much more there is to send through.</description>
+边缘有绿光在爬，爬得很有耐心，像在数还有多少东西可以送过来。</description>
     <thingClass>Building</thingClass>
     <graphicData>
       <texPath>Things/Building/Botania/GaiaPortal</texPath>
@@ -97,10 +97,10 @@ Green light crawls around the rim, patiently, as if counting how much more there
   -->
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_WorldSeedNursery</defName>
-    <label>world-seed nursery</label>
-    <description>A pod of living seed matter set in a ring of stone. Terrasteel left in its field comes out changed: the same shape, but grown through. Put terrasteel armour or a terrasteel helmet in the field and it is reborn as Gaia gear. Colonists standing in the field have their worn gear converted first.
+    <label>世界之种苗圃</label>
+    <description>世界之种苗圃是一枚嵌在石环里的活种荚，把泰拉钢装备以同样的形状重新长一遍：泰拉甲长成盖亚甲，泰拉盔长成盖亚盔。站在范围内的殖民者，身上穿着的会先被转化。
 
-The thing inside the pod stirs gently, as if remembering on someone's behalf how to grow.</description>
+种荚里那东西一直轻轻地动，像替谁记得怎么长大。</description>
     <thingClass>Building</thingClass>
     <graphicData>
       <texPath>Things/Building/Botania/GaiaNursery</texPath>

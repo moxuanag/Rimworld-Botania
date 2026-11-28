@@ -11,10 +11,10 @@
   <!-- 泰拉钢锭：终局主料 -->
   <ThingDef ParentName="Botania_MaterialBase">
     <defName>Botania_TerrasteelIngot</defName>
-    <label>terrasteel ingot</label>
-    <description>The main material of the late game: manasteel fed elven quartz inside the agglomeration platform until it becomes terrasteel. It is no building material, and the late gear and the great flowers are all waiting on it.
+    <label>泰拉钢锭</label>
+    <description>泰拉钢锭是植物魔法终局的主料，由魔力钢在凝聚台里被精灵石英喂成。它本身不能当建材，终局的装备与那几座大花都等着它。
 
-This metal has begun to put out roots: green-gold, warm to the touch, heavier than it looks.</description>
+这块金属开始长根，绿金色，摸着是温的，比看上去重。</description>
     <graphicData>
       <texPath>Things/Item/Resource/Botania/TerrasteelIngot</texPath>
       <graphicClass>Graphic_StackCount</graphicClass>
@@ -31,10 +31,10 @@ This metal has begun to put out roots: green-gold, warm to the touch, heavier th
   <!-- 泰拉刃：30 伤害 / 45% 穿透 / 2.0 秒；装备后获得「剑气」技能 -->
   <ThingDef ParentName="BaseMeleeWeapon_Sharp_Quality">
     <defName>Botania_TerraBlade</defName>
-    <label>terrasteel blade</label>
-    <description>A close-quarters blade for the late game: a terrasteel edge on a livingwood grip. Swung, it makes the air in front of you move with it - at the price of mana drawn from a source nearby.
+    <label>泰拉刃</label>
+    <description>泰拉刃是终局的近战武器，活木柄上装着泰拉钢的刃。挥动时能让身前的空气跟着走，代价是要从附近的魔力源抽取魔力。
 
-The edge itself is ordinary; the strange part is that the metal remembers the arc of the swing.</description>
+刃口本身很普通，稀奇的是金属记住了挥动的弧度。</description>
     <possessionCount>1</possessionCount>
     <graphicData>
       <texPath>Things/Item/Equipment/WeaponMelee/Botania/TerrasteelSword</texPath>
@@ -115,10 +115,10 @@ The edge itself is ordinary; the strange part is that the metal remembers the ar
        代价不变：质量 11、移速 -0.10、需要工艺 8。 -->
   <ThingDef ParentName="ApparelBase">
     <defName>Botania_TerrasteelArmor</defName>
-    <label>terrasteel armor</label>
-    <description>A suit of terrasteel plate covering the whole body. It stops a blade almost completely, a hammer still finds a way through, and it weighs on the wearer's step.
+    <label>泰拉甲</label>
+    <description>泰拉甲是一套泰拉钢板甲，覆盖全身。它几乎能把刀刃完全挡住，锤子却还是找得到路进来，穿着也会拖慢脚步。
 
-The scratches grow back on their own, until after a while you cannot tell which place took the blade.</description>
+划痕会自己长回去，久了就分不清哪一处挨过刀。</description>
     <techLevel>Ultra</techLevel>
     <graphicData>
       <texPath>Things/Pawn/Humanlike/Apparel/Botania_TerrasteelArmor/Botania_TerrasteelArmor</texPath>
@@ -185,10 +185,10 @@ The scratches grow back on their own, until after a while you cannot tell which 
        头盔不加移速惩罚。 -->
   <ThingDef ParentName="ApparelBase">
     <defName>Botania_TerrasteelHelmet</defName>
-    <label>terrasteel helmet</label>
-    <description>A full helm of terrasteel with a visor of elven quartz. It turns a blade very well, and it does not shut the wearer's view away.
+    <label>泰拉头盔</label>
+    <description>泰拉头盔是一顶覆住整张脸的泰拉钢盔，面甲是一片精灵石英。它挡刀极稳，戴着却不会闷住视线。
 
-The metal closes over the face by itself, leaving a gap just wide enough to see the world through.</description>
+金属会自己合拢，留出的那道缝刚好够看清世界。</description>
     <techLevel>Ultra</techLevel>
     <graphicData>
       <texPath>Things/Pawn/Humanlike/Apparel/Botania_TerrasteelHelmet/Botania_TerrasteelHelmet</texPath>

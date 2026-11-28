@@ -1,55 +1,24 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-  <name>植物魔法 Botania</name>
+  <name>[GZ]RimBotania</name>
   <author>GZ</author>
   <packageId>gz.botania</packageId>
-  <modVersion>0.9.4</modVersion>
+  <modVersion>0.9.5</modVersion>
   <url>https://github.com/moxuanag/Rimworld-Botania</url>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <description>将《我的世界》的植物魔法（Botania）移植到环世界。
+  <description>把《我的世界》的植物魔法（Botania）移植进环世界。一套独立于电网的魔力能量体系：采集神秘花、研磨魔力尘、锻造魔力钢，建起魔力池与产魔花，用中继塔把网络延伸出去，再用魔力驱动灯、修复器、通量场与功能花。
 
-首版内容：
-· 魔力（Mana）资源系统：自成一体的能量，不接入原版电力网。
-· 神秘花：白、橙、黄、绿、青、紫、红、黑共 8 色，野生生长于温带、寒带、热带、沼泽、荒漠与苔原，研究后可播种；采集得到同色花瓣，只要不伤根就会重新生长。
-· 花瓣与魔力材料：16 色花瓣研磨成魔力尘，再与钢铁、木材合成魔力钢锭与活木（两者都可作建材）。
-· 活石：白雏菊把石砖转化而来，石类建材，比花岗岩更耐打。
-· 白雏菊：把紧挨着的原木转成活木、石砖转成活石，每 5 秒转化一次、消耗 20 魔力；不消耗人力，可随时关闭。
-· 魔力池：储存魔力，可与相邻魔力池均分，并由功能花注入；选中时显示供给范围。
-· 火红莲：消耗木头、活木或化合燃料，把燃料缓慢转化为魔力送入附近的魔力池；附近没有池子时不空烧燃料。
-· 太阳花：不烧任何燃料，白天按 8 点/秒往附近魔力池注魔；有寿命，约 15 天自行枯萎。
-· 夜颠茄：夜行版，夜里按 4 点/秒注魔，同样 15 天枯萎。
-· 魔力通量场：把附近魔力池中的魔力转化为普通电力，抽不到魔力时停转。
-· 魔力中继塔：不储魔，只把魔力网络的覆盖范围往外延伸 11 格；没有连上池子的塔＝废铁。
-· 建筑恢复器：消耗魔力，把半径 8 格内自己阵营建筑的耐久慢慢补回去。
-· 装备修复器：消耗魔力，把半径 6 格内地上武器、工具与服装的耐久补回去。
-· 森林法杖：远程武器，杖内储 500 点魔力，射出 11 伤害的魔力弹，约 2.7 秒一发（预热 1.0 + 冷却 1.70）、每发耗 100 魔力；魔力不足时就近向魔力池汲取。征召后技能栏另有「绽花」「就地转化」两个法术（照原版灵能技能实现）；点技能后圆圈跟着鼠标走，左键落点生效，6 格内才点得下去；征召按钮旁有魔力条，样式参考原版精神力。
-· 森林法杖·狙击型／爆破型：「法杖改型」研究后用一把基础法杖改造，不可逆。狙击型 30 伤害、穿透 2.4、射程 32.9，精度 65/85/85/75；爆破型子弹 50 伤害，落点炸开十字，中心加四个正交格各 10 点，误伤不挑敌我，射程 12.9。
-· 简易魔力池：活木活石拼的小容器，储量 2000，是第一个能用的魔力容器。
-· 荆棘花：半径 10 内减速并扎刺，没魔力时只是绊人。
-· 炉心蕙：只在封闭有屋顶的房间里产魔，产量随室温升高，超过 150°C 开始掉血。
-· 电暴花：电网短路时把储能按比例收进自己的缓冲，需要 Harmony 补丁配合。
-· 阿卡纳蔷薇：抽取半径 8 内小人的学习潜力换魔力，被抽者学习变慢、心情下降。
-· 精灵之门（0.7.0）：三件套拼出能走人的门洞，四种精灵材料只能由它造出；门开/门关随时切换。
-· 元素装备（0.7.0）：元素钢剑、元素甲、元素头盔，命中带元素伤害；数值对齐原版同级装备。
-· 泰拉钢（0.7.0）：泰拉凝聚台（四角基座 + 输入材料，凝聚泰拉钢锭）、泰拉刃与「剑气」技能
-  （48 格长、三格宽、伤害 30→10、纯冷却不耗魔力）。
+内容包括 36 项研究与 84 种物品与建筑：8 色神秘花、产能 / 功能 / 防御三大花系、精灵之门、元素装备、泰拉钢与盖亚终局线。
 
+依赖：需要 Harmony。
 
-研究线：神秘花卉 → 魔力（花药台）→ 三条花支线（产能花 / 功能花 / 防御花，每朵花一个独立研究项目），
-外加花圃工艺、魔力钢→魔力存储→魔力灌注→精灵之门、魔力网络→法杖改型，终点是泰拉钢与盖亚。
+A RimWorld port of Botania from Minecraft. An independent mana energy system, separate from the power grid: gather mystic flowers, grind petals into mana powder, forge manasteel, build mana pools and producing flowers, extend the network with relay towers, and drive lamps, menders, fluxfields and functional flowers with mana.
 
-玩法闭环：采花 → 研磨魔力尘 → 锻造魔力钢 → 建造魔力池与火红莲 → 用中继塔把魔力送向远处 → 用魔力通量场把魔力变回电力。
+Includes 36 research projects and 84 items and buildings: 8 colors of mystic flowers, three flower lines (producing, functional, defensive), the Alfheim Gate, elemental gear, terrasteel, and the Gaia endgame.
 
-全部为新增 Def 与自定义 Comp，仅以补丁方式向生物群系追加野生植物，不改动任何原版 Def 的既有数值。
-
-依赖：0.6.0 起需要 Harmony（brrainz.harmony）。电暴花靠一个 Harmony 补丁监听原版的电网短路事件，把短路瞬间的储能按比例分给附近的花；缺少 Harmony 时补丁不会挂上，电暴花收不到能量。
-—— 致谢与权利归属 ——
-  原作 Botania 及其名称、设定归 Vazkii 所有（botaniamod.net）；本项目为非官方移植，与原作者无关。
-  部分穿着图基于 RimWorld 原版美术修改，版权归 Ludeon Studios，不在本项目授权范围内。
-  详见仓库 LICENSE 文件。
-  </description>
+Requires Harmony.</description>
   <loadAfter>
     <li>Ludeon.RimWorld</li>
     <li>brrainz.harmony</li>

@@ -16,7 +16,7 @@
        同时显式写出 hediff，避免本引擎「自定义 DamageDef 必须带 hediff」的坑。 -->
   <DamageDef>
     <defName>Botania_HeavyManaBomb</defName>
-    <label>summoned meteor</label>
+    <label>重型魔力战斗部</label>
     <workerClass>DamageWorker_AddInjury</workerClass>
     <externalViolence>true</externalViolence>
     <isExplosive>true</isExplosive>
@@ -51,7 +51,7 @@
        这里的 projectile 只保留命中判定所需的字段。 -->
   <ThingDef ParentName="BaseBullet">
     <defName>Botania_Bullet_HeavyManaShell</defName>
-    <label>summoned meteor</label>
+    <label>召唤陨石</label>
     <graphicData>
       <texPath>Things/Projectile/Botania/ManaMeteor</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -75,7 +75,7 @@
        观感（下落弧线、投影、落地扬尘、震屏）全部由原版 Skyfaller 负责。 -->
   <ThingDef ParentName="SkyfallerBase">
     <defName>Botania_MeteorIncoming</defName>
-    <label>summoned meteor (incoming)</label>
+    <label>召唤陨石（坠落中）</label>
     <size>(2, 2)</size>
     <graphicData>
       <texPath>Things/Skyfaller/Botania/Meteor</texPath>

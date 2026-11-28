@@ -12,10 +12,10 @@
   <!-- 元素剑：26 伤害 / 35% 穿透 / 2.0 秒 -->
   <ThingDef ParentName="BaseMeleeWeapon_Sharp_Quality">
     <defName>Botania_ElementiumSword</defName>
-    <label>elementium sword</label>
-    <description>A close-quarters blade of elementium, keen and slow to lose its edge. It carries no trick of its own; the edge is the whole of it.
+    <label>元素剑</label>
+    <description>元素剑是元素锭打成的近战武器，刃口锋利而且不容易钝。它没有任何附带技能，全靠这把刃本身。
 
-The pink blade lifts very light, and comes down heavier than it looks.</description>
+粉色的刃举起来很轻，落下时却不像那么轻。</description>
     <possessionCount>1</possessionCount>
     <graphicData>
       <texPath>Things/Item/Equipment/WeaponMelee/Botania/ElementiumSword</texPath>
@@ -83,10 +83,10 @@ The pink blade lifts very light, and comes down heavier than it looks.</descript
   <!-- 元素甲：锐器 104% / 钝器 42% / 热能 49%（躯干 + 四肢），披挂外观由 apparel/wornGraphicPath 提供 -->
   <ThingDef ParentName="ApparelBase">
     <defName>Botania_ElementiumArmor</defName>
-    <label>elementium armor</label>
-    <description>A full suit of elementium plate over a livingwood frame, covering the torso and limbs. It shrugs off cuts far better than it does a hammer, and it costs the wearer a little speed.
+    <label>元素甲</label>
+    <description>元素甲是一整套元素锭甲片，蒙在活木骨架上，盖住躯干与四肢。它挡切割远胜于挡钝器，穿上也会拖慢一点脚步。
 
-It bends first when struck, then slowly springs back to its shape, as though nothing had happened.</description>
+挨打时先弯下去，再慢慢弹回原来的形状，像什么都没发生。</description>
     <techLevel>Spacer</techLevel>
     <graphicData>
       <texPath>Things/Pawn/Humanlike/Apparel/Botania_ElementiumArmor/Botania_ElementiumArmor</texPath>
@@ -151,10 +151,10 @@ It bends first when struck, then slowly springs back to its shape, as though not
   <!-- 元素头盔：锐器 62% / 钝器 25% / 热能 29% -->
   <ThingDef ParentName="ApparelBase">
     <defName>Botania_ElementiumHelmet</defName>
-    <label>elementium helmet</label>
-    <description>A helm of elementium covering the whole head, with a visor of quartz. It is lighter than it looks, and it barely gets in the way of seeing.
+    <label>元素头盔</label>
+    <description>元素头盔是一顶覆住整个头部的元素锭盔，面罩是一片石英。它比看上去轻，戴上也不怎么妨碍视线。
 
-A blade across it does not ring the way a steel helm does - only a muffled, dull note.</description>
+刀刃划过时不像钢盔那样嗡响，只有一声闷闷的钝音。</description>
     <techLevel>Spacer</techLevel>
     <graphicData>
       <texPath>Things/Pawn/Humanlike/Apparel/Botania_ElementiumHelmet/Botania_ElementiumHelmet</texPath>

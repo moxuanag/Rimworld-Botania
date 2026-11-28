@@ -13,10 +13,10 @@
   <!-- 盖亚甲：锐器 144% / 钝器 60% / 热能 72% -->
   <ThingDef ParentName="ApparelBase">
     <defName>Botania_GaiaArmor</defName>
-    <label>gaia armor</label>
-    <description>Gaia armour is grown from a gaia spirit rather than forged, covering the whole body, and thicker and heavier than terrasteel. Nothing made of ordinary matter cuts through it, and there is no recipe: only the nursery can grow a terrasteel suit into one.
+    <label>盖亚甲</label>
+    <description>盖亚甲是从盖亚之魂里长出来的全身甲，比泰拉甲更厚更重。寻常材料的刃切不开它，而且它没有配方，只能用苗圃把泰拉甲转化过来。
 
-This armour remembers every blow it has taken, and the places it was struck thicken by themselves.</description>
+这身甲会记住挨过的每一击，被打中的地方自己变厚一层。</description>
     <techLevel>Ultra</techLevel>
     <graphicData>
       <texPath>Things/Pawn/Humanlike/Apparel/Botania_GaiaArmor/Botania_GaiaArmor</texPath>
@@ -81,10 +81,10 @@ This armour remembers every blow it has taken, and the places it was struck thic
   <!-- 盖亚头盔：锐器 86% / 钝器 36% / 热能 43%（甲盔比例 0.6，与另两套一致） -->
   <ThingDef ParentName="ApparelBase">
     <defName>Botania_GaiaHelmet</defName>
-    <label>gaia helmet</label>
-    <description>A helm of gaia plate crowned with living petals that never wilt. It takes a great deal of punishment for the face; it has no recipe either, and comes only from the nursery.
+    <label>盖亚头盔</label>
+    <description>盖亚头盔是一顶冠着永不凋谢活花瓣的盖亚甲盔。它能替脸挡下很多东西；它同样没有配方，只能由苗圃转化泰拉盔得来。
 
-It shuts by itself when danger comes near, and opens again once the shooting stops, like breathing.</description>
+危险靠近时它自己合上，枪声停了再张开，像在呼吸。</description>
     <techLevel>Ultra</techLevel>
     <graphicData>
       <texPath>Things/Pawn/Humanlike/Apparel/Botania_GaiaHelmet/Botania_GaiaHelmet</texPath>
@@ -141,10 +141,10 @@ It shuts by itself when danger comes near, and opens again once the shooting sto
   <!-- 盖亚核心：Boss 死亡后由尸体分解而成，用于建造「世界之种苗圃」 -->
   <ThingDef ParentName="ResourceBase">
     <defName>Botania_GaiaCore</defName>
-    <label>gaia core</label>
-    <description>A part that serves one bench and no other: no recipe besides the nursery asks for it. It is also the one thing without which no grove can be planted.
+    <label>盖亚核心</label>
+    <description>盖亚核心是一件只肯用在苗圃上的零件，别的配方都不要它。它也是种出一片林地唯一缺不得的东西。
 
-What the heart of the world left behind when it cooled, and now it can be carried away - roots still twitching inside.</description>
+世界之心冷却以后留下的东西，如今能被搬走，里面还有根在一抽一抽。</description>
     <graphicData>
       <texPath>Things/Item/Resource/Botania/GaiaCore/GaiaCore</texPath>
       <graphicClass>Graphic_Single</graphicClass>

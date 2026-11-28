@@ -11,10 +11,10 @@
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_BlightEater</defName>
     <designatorDropdown>Botania_ManaFlowers</designatorDropdown>
-    <label>blight eater</label>
-    <description>She feeds on sickness. She follows the smell of rot, swallows a blighted crop whole and wrings mana out of the rotten part. Healthy plants she never touches.
+    <label>噬草花</label>
+    <description>她以病为食。闻到腐坏的味道就找过去，把染了枯萎病的作物整株吞下，从烂掉的部分里榨出魔力。健康的植株她一概不碰。
 
-It only cares for sick plants; when the field is clean it is just another tuft of grass.</description>
+它只对病株感兴趣，田里干净的时候就像一株普通的草。</description>
     <thingClass>Building</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <graphicData>
@@ -80,10 +80,10 @@ It only cares for sick plants; when the field is clean it is just another tuft o
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_BitterBloom</defName>
     <designatorDropdown>Botania_ManaFlowers</designatorDropdown>
-    <label>bitter bloom</label>
-    <description>She lives off other people's labour. When someone works nearby, she takes a little of their craft and gives back soreness and irritation. Idlers cannot feed her.
+    <label>苦丽花</label>
+    <description>她靠别人的辛苦过活。有人在附近干活，她就从那人的手艺里分走一点，回敬的是酸痛和烦躁。闲着的人喂不饱她。
 
-It is not an ugly flower, but anyone working beside it will sigh for no reason at all.</description>
+花开得不算难看，可在它旁边干活的人总会莫名其妙地叹气。</description>
     <thingClass>Building</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <graphicData>

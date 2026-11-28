@@ -20,10 +20,10 @@
   <!-- 荆棘钟花的五连射炮管 -->
   <ThingDef ParentName="BaseWeaponTurret">
     <defName>Botania_Gun_Thornbell</defName>
-    <label>thornbell barrels</label>
-    <description>The thorn barrels of a thornbell flower. Not a weapon to hold in the hand - it exists only so the flower knows what to shoot, and it sets that flower's reach, the rhythm of its burst, and how well it groups at each range.
+    <label>荆棘钟花炮管</label>
+    <description>荆棘钟花炮管是这朵花的射击定义，不是能拿在手上的武器：它规定了这朵花能打多远、连发的节奏，以及各档距离上的准头。它只存在于花的定义里，不会掉在地上。
 
-Five thorn tubes stretch one way, and whoever holds them needs no hands.</description>
+五根荆棘管子朝一个方向伸着，谁握它都不需要手。</description>
     <graphicData>
       <texPath>Things/Building/Botania/Thornbell_Top</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -57,10 +57,10 @@ Five thorn tubes stretch one way, and whoever holds them needs no hands.</descri
   <!-- 爆萼花的炮筒（高抛高爆弹） -->
   <ThingDef ParentName="BaseWeaponTurret">
     <defName>Botania_Gun_Blastcalyx</defName>
-    <label>blastcalyx barrel</label>
-    <description>The single wide barrel of a blastcalyx flower. Not a weapon to hold in the hand - it exists only so the flower knows how to lob captured mana up and over walls as a high-explosive bloom, and how far it can reach and how far it may stray.
+    <label>爆萼花炮筒</label>
+    <description>爆萼花炮筒是这朵花的抛射定义，不是能拿在手上的武器：它规定了越过墙体抛射的射程、落点偏差与各档准头。它只存在于花的定义里，不会掉在地上。
 
-One thick barrel pointed at the sky, with a compressed lump of light stuffed inside.</description>
+一根粗筒朝着天，里面塞着一团压缩好的光。</description>
     <graphicData>
       <texPath>Things/Building/Botania/Blastcalyx_Top</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -105,10 +105,10 @@ One thick barrel pointed at the sky, with a compressed lump of light stuffed ins
        弹药 = 反物质弹头的一半（275 伤害 / 7.45 半径），由 DamageDefs_Botania_HeavyShell.xml 定义。 -->
   <ThingDef ParentName="BaseWeaponTurret">
     <defName>Botania_Gun_AncientStarfall</defName>
-    <label>ancient starfall maw</label>
-    <description>The maw of the ancient starfall bloom, not a thing anyone can carry. It drops a summoned meteor across a wall onto the target, and its aim strays.
+    <label>远古陨击花花喉</label>
+    <description>远古陨击花花喉是这门重炮的部件，拿不到手里。它把召唤来的陨石越过墙投向目标，落点偏差不算小。
 
-It fires no shell; it only calls down what is already up there.</description>
+它不发射炮弹，只是把天上的东西叫下来。</description>
     <graphicData>
       <texPath>Things/Building/Botania/AncientStarfall_Top</texPath>
       <graphicClass>Graphic_Single</graphicClass>

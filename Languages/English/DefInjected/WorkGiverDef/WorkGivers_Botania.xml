@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
+  <BotaniaDeliverToTerraAltar.gerund>delivering to</BotaniaDeliverToTerraAltar.gerund>
+  <BotaniaDeliverToTerraAltar.label>deliver to terrasteel altar</BotaniaDeliverToTerraAltar.label>
+  <BotaniaDeliverToTerraAltar.verb>deliver to</BotaniaDeliverToTerraAltar.verb>
+  <BotaniaInvestigateGaiaPortal.gerund>investigating</BotaniaInvestigateGaiaPortal.gerund>
   <BotaniaInvestigateGaiaPortal.label>investigate gaia portal</BotaniaInvestigateGaiaPortal.label>
   <BotaniaInvestigateGaiaPortal.verb>investigate</BotaniaInvestigateGaiaPortal.verb>
-  <BotaniaInvestigateGaiaPortal.gerund>investigating</BotaniaInvestigateGaiaPortal.gerund>
 </LanguageData>

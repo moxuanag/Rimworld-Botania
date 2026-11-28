@@ -65,10 +65,10 @@
     <defName>Botania_Thornbell</defName>
     <designatorDropdown>Botania_DefenseFlowers</designatorDropdown>
     <designationCategory>Botania</designationCategory>
-    <label>thornbell</label>
-    <description>She was not made to bloom, but to fire. When something hostile comes close she spits a short string of venom at it. No one has to stand beside her and nothing has to be loaded; when the mana runs dry she falls silent, asleep rather than broken.
+    <label>荆棘钟花</label>
+    <description>她生来不是为了开花，是为了发射。有敌意的东西靠近，她就吐出一串短促的毒刺；不用人守着，也不用装弹。魔力一干，她就沉默下来，只是睡着了，不是坏了。
 
-It grew its petals into barrels, and the whole flower rocks back a little when it fires.</description>
+它把花瓣长成了炮管，开火时整朵花都在轻轻后坐。</description>
     <statBases>
       <MarketValue>618</MarketValue>
     </statBases>
@@ -114,10 +114,10 @@ It grew its petals into barrels, and the whole flower rocks back a little when i
     <defName>Botania_Blastcalyx</defName>
     <designatorDropdown>Botania_DefenseFlowers</designatorDropdown>
     <designationCategory>Botania</designationCategory>
-    <label>blastcalyx</label>
-    <description>She cannot reach anything that comes right up to her, so someone always has to watch over her. The works far away are hers: she gathers herself and sends it over.
+    <label>爆萼花</label>
+    <description>她够不到贴到近前的东西，所以总得有人在旁边替她看着。远处的工事交给她，她会把力道攒足，再远远送过去。
 
-It presses mana in its calyx until the petals shake, then throws the whole lump over the wall.</description>
+它把魔力在花萼里压到花瓣发抖，然后整团丢过墙去。</description>
     <graphicData>
       <texPath>Things/Building/Botania/Blastcalyx_Base</texPath>
       <drawSize>(2,2)</drawSize>
@@ -171,10 +171,10 @@ It presses mana in its calyx until the petals shake, then throws the whole lump 
     <defName>Botania_AncientStarfall</defName>
     <designatorDropdown>Botania_DefenseFlowers</designatorDropdown>
     <designationCategory>Botania</designationCategory>
-    <label>ancient starfall bloom</label>
-    <description>She is an old siege flower, grown around compressed mana. She cannot guard what stands beside her, but everything the colony can see is inside her reach. Not much is left where her shell lands.
+    <label>远古陨击花</label>
+    <description>她是一朵古老的攻城花，围着压缩的魔力长起来。身边她护不住，但殖民地里看得见的地方，都在她的射程之内。落点附近不会留下什么。
 
-It opens its throat to the sky and waits for a meteor to fall into the frame by itself.</description>
+它朝天空张开喉咙，等一枚陨石自己落进取景框里。</description>
     <graphicData>
       <texPath>Things/Building/Botania/AncientStarfall_Base</texPath>
       <drawSize>(5,5)</drawSize>

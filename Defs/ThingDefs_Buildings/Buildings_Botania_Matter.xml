@@ -17,10 +17,10 @@
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_MatterFlower</defName>
     <designatorDropdown>Botania_ManaFlowers</designatorDropdown>
-    <label>matter flower</label>
-    <description>A flower that makes things out of mana and nothing else. She began as an ordinary mystic flower, watching the colony's stores fill and empty, and she wondered what a thing is really made of. So she learned to copy the shape of whatever is laid before her, and to hand it back whole. As the magic runs deeper, she will learn to hand back more of it at once.
+    <label>造物花</label>
+    <description>一朵只凭魔力造物的花。她原是林间一朵普通的神秘花，看惯了仓库里的东西堆满又搬空，便好奇一件东西到底是由什么做成的。于是她学会了照着摆到面前的东西临摹出形状，再把它完整地交回来。随着对魔法的不断深入，她会一次交回更多。
 
-She never asks how much you want, only how much you can afford.</description>
+她从不问你要多少，只问你付得起多少。</description>
     <thingClass>Botania.Building_MatterFlower</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <graphicData>

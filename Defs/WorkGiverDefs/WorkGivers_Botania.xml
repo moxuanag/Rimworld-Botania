@@ -8,7 +8,7 @@
   -->
   <WorkGiverDef>
     <defName>BotaniaDeliverToTerraAltar</defName>
-    <label>deliver materials to terra altar</label>
+    <label>给泰拉凝聚台送料</label>
     <giverClass>Botania.WorkGiver_TerraAltarDeliver</giverClass>
     <workType>Hauling</workType>
     <priorityInType>8</priorityInType>
@@ -28,7 +28,7 @@
   -->
   <WorkGiverDef>
     <defName>BotaniaInvestigateGaiaPortal</defName>
-    <label>investigate gaia portal</label>
+    <label>调查盖亚传送门</label>
     <giverClass>Botania.WorkGiver_GaiaInvestigation</giverClass>
     <workType>Research</workType>
     <priorityInType>10</priorityInType>

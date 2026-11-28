@@ -15,10 +15,10 @@
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_LifeOrchid</defName>
     <designatorDropdown>Botania_ManaFlowers</designatorDropdown>
-    <label>life orchid</label>
-    <description>She likes to play with life. Lay down flesh, plant a seed, and the bed comes alive: some of it rises, some of it collapses. Still things bore her - she only pays for change.
+    <label>启命英</label>
+    <description>她喜欢玩弄生命。铺开一片血肉，再埋下种子，那片床就会自己活起来：有的冒出来，有的塌下去。静止的东西她不感兴趣，她只为变化付账。
 
-It grows no plants, only a small patch of cells that are born and that die.</description>
+它不种植被，只养一小片会出生也会死掉的细胞。</description>
     <thingClass>Building</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <graphicData>

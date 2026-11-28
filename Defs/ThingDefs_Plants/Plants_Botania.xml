@@ -43,10 +43,10 @@
 
   <ThingDef ParentName="Botania_MysticFlowerBase">
     <defName>Botania_MysticFlower_White</defName>
-    <label>mystic flower (white)</label>
-    <description>She is the first one anyone named. A wild flower, and white petals can only be taken from her; she cannot be sown and only grows where she chooses.
+    <label>神秘花（白）</label>
+    <description>她是最早被叫出名字的那一朵。野生的花，白色花瓣只能从她身上采；她不能播种，只肯自己长出来。
 
-A small cluster of white in a place nobody tends, and the whole patch nods when the wind passes.</description>
+一小簇白，长在没人打理的地方，风一过就整片点头。</description>
     <statBases>
       <MarketValue>3</MarketValue>
     </statBases>
@@ -62,10 +62,10 @@ A small cluster of white in a place nobody tends, and the whole patch nods when 
 
   <ThingDef ParentName="Botania_MysticFlowerBase">
     <defName>Botania_MysticFlower_Orange</defName>
-    <label>mystic flower (orange)</label>
-    <description>She does not much care where she comes up. A wild flower, and orange petals can only be taken from her; she cannot be sown and only grows where she chooses.
+    <label>神秘花（橙）</label>
+    <description>她不怎么在乎自己开在哪儿。野生的花，橙色花瓣只能从她身上采；她不能播种，只肯自己长出来。
 
-Its colour was mixed rather than grown, so it looks more like a sample card than a real flower.</description>
+颜色是被调出来的，所以它更像一张样卡，而不是一株真花。</description>
     <statBases>
       <MarketValue>3</MarketValue>
     </statBases>
@@ -83,10 +83,10 @@ Its colour was mixed rather than grown, so it looks more like a sample card than
 
   <ThingDef ParentName="Botania_MysticFlowerBase">
     <defName>Botania_MysticFlower_Yellow</defName>
-    <label>mystic flower (yellow)</label>
-    <description>She opens first and closes last. A wild flower, and yellow petals can only be taken from her; she cannot be sown and only grows where she chooses.
+    <label>神秘花（黄）</label>
+    <description>她总是开得最早，收得最晚。野生的花，黄色花瓣只能从她身上采；她不能播种，只肯自己长出来。
 
-A clean, decisive yellow, as if someone had cut a thin shape out of the sunlight.</description>
+黄得干净利落，像有人把阳光剪成了一片薄薄的形状。</description>
     <statBases>
       <MarketValue>3</MarketValue>
     </statBases>
@@ -106,10 +106,10 @@ A clean, decisive yellow, as if someone had cut a thin shape out of the sunlight
 
   <ThingDef ParentName="Botania_MysticFlowerBase">
     <defName>Botania_MysticFlower_Cyan</defName>
-    <label>mystic flower (cyan)</label>
-    <description>She grows on the shaded side and perks up on grey days. A wild flower, and cyan petals can only be taken from her; she cannot be sown and only grows where she chooses.
+    <label>神秘花（青）</label>
+    <description>她开在背阴的那一侧，越是阴天越精神。野生的花，青色花瓣只能从她身上采；她不能播种，只肯自己长出来。
 
-Cool to look at, like the bit of sky still hanging on the leaves after the rain stops.</description>
+青得发凉，像雨停之后还挂在叶子上的那一点天色。</description>
     <statBases>
       <MarketValue>3</MarketValue>
     </statBases>
@@ -125,10 +125,10 @@ Cool to look at, like the bit of sky still hanging on the leaves after the rain 
 
   <ThingDef ParentName="Botania_MysticFlowerBase">
     <defName>Botania_MysticFlower_Purple</defName>
-    <label>mystic flower (purple)</label>
-    <description>She opens slowly, slowly enough that she looks broken. A wild flower, and purple petals can only be taken from her; she cannot be sown and only grows where she chooses.
+    <label>神秘花（紫）</label>
+    <description>她开得很慢，慢得让人以为她坏了。野生的花，紫色花瓣只能从她身上采；她不能播种，只肯自己长出来。
 
-Too deep for its own good, as if a scrap of night had been sewn into the flower.</description>
+紫得太沉，像是把一小块夜色缝进了花里。</description>
     <statBases>
       <MarketValue>3</MarketValue>
     </statBases>
@@ -146,10 +146,10 @@ Too deep for its own good, as if a scrap of night had been sewn into the flower.
 
   <ThingDef ParentName="Botania_MysticFlowerBase">
     <defName>Botania_MysticFlower_Green</defName>
-    <label>mystic flower (green)</label>
-    <description>She is the one seen most often by the roadside. A wild flower, and green petals can only be taken from her; she cannot be sown and only grows where she chooses.
+    <label>神秘花（绿）</label>
+    <description>她是路边最常见的一朵。野生的花，绿色花瓣只能从她身上采；她不能播种，只肯自己长出来。
 
-A little wild, and now at last it is really growing in the soil.</description>
+绿得有点野，如今总算真的长在土里了。</description>
     <statBases>
       <MarketValue>3</MarketValue>
     </statBases>
@@ -165,10 +165,10 @@ A little wild, and now at last it is really growing in the soil.</description>
 
   <ThingDef ParentName="Botania_MysticFlowerBase">
     <defName>Botania_MysticFlower_Red</defName>
-    <label>mystic flower (red)</label>
-    <description>She is the loudest thing in bloom, visible from far off. A wild flower, and red petals can only be taken from her; she cannot be sown and only grows where she chooses.
+    <label>神秘花（红）</label>
+    <description>她开的时候最扎眼，隔着老远就能看见。野生的花，红色花瓣只能从她身上采；她不能播种，只肯自己长出来。
 
-Red like a sentence left unfinished, caught on the edge of the petal.</description>
+红得像一句没说完的话，卡在花瓣边上。</description>
     <statBases>
       <MarketValue>3</MarketValue>
     </statBases>
@@ -184,10 +184,10 @@ Red like a sentence left unfinished, caught on the edge of the petal.</descripti
 
   <ThingDef ParentName="Botania_MysticFlowerBase">
     <defName>Botania_MysticFlower_Black</defName>
-    <label>mystic flower (black)</label>
-    <description>She keeps out of the light, deep in the woods. A wild flower, and black petals can only be taken from her; she cannot be sown and only grows where she chooses.
+    <label>神秘花（黑）</label>
+    <description>她最不爱见光，总挑林子的深处。野生的花，黑色花瓣只能从她身上采；她不能播种，只肯自己长出来。
 
-So black that its edges shine; look long enough and you will think it is slowly closing.</description>
+黑到边缘发亮，看久了会以为它在慢慢收拢。</description>
     <statBases>
       <MarketValue>3</MarketValue>
     </statBases>
@@ -210,10 +210,10 @@ So black that its edges shine; look long enough and you will think it is slowly 
        ============================================================ -->
   <ThingDef ParentName="Botania_MysticFlowerBase">
     <defName>Botania_MysticFlower_WhiteGarden</defName>
-    <label>cultivated white mystic flower</label>
-    <description>She is the one brought in from the wild. Plant her seed in soil and she comes up with the season, no longer waiting for someone to wander past.
+    <label>高产白神秘花</label>
+    <description>她是从野地里被请回来的那一朵。有人把她的种子埋进土里，她就照着时节长起来，不再等着谁碰巧路过她。
 
-A flower used to being waited on, she opens more evenly than the ones in the wild - and she is greedier.</description>
+被人伺候惯了的花，开得比野地里那些更整齐，也更贪心。</description>
     <statBases>
       <MarketValue>3</MarketValue>
     </statBases>

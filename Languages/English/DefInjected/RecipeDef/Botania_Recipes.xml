@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <Botania_DyePetal_Black.description>Steep white mystic petals in dye to make black petals.</Botania_DyePetal_Black.description>
+  <Botania_DyePetal_Black.jobString>Dyeing petals.</Botania_DyePetal_Black.jobString>
+  <Botania_DyePetal_Black.label>dye black petals</Botania_DyePetal_Black.label>
+  <Botania_DyePetal_Cyan.description>Steep white mystic petals in dye to make cyan petals.</Botania_DyePetal_Cyan.description>
+  <Botania_DyePetal_Cyan.jobString>Dyeing petals.</Botania_DyePetal_Cyan.jobString>
+  <Botania_DyePetal_Cyan.label>dye cyan petals</Botania_DyePetal_Cyan.label>
+  <Botania_DyePetal_Green.description>Steep white mystic petals in dye to make green petals.</Botania_DyePetal_Green.description>
+  <Botania_DyePetal_Green.jobString>Dyeing petals.</Botania_DyePetal_Green.jobString>
+  <Botania_DyePetal_Green.label>dye green petals</Botania_DyePetal_Green.label>
+  <Botania_DyePetal_Orange.description>Steep white mystic petals in dye to make orange petals.</Botania_DyePetal_Orange.description>
+  <Botania_DyePetal_Orange.jobString>Dyeing petals.</Botania_DyePetal_Orange.jobString>
+  <Botania_DyePetal_Orange.label>dye orange petals</Botania_DyePetal_Orange.label>
+  <Botania_DyePetal_Purple.description>Steep white mystic petals in dye to make purple petals.</Botania_DyePetal_Purple.description>
+  <Botania_DyePetal_Purple.jobString>Dyeing petals.</Botania_DyePetal_Purple.jobString>
+  <Botania_DyePetal_Purple.label>dye purple petals</Botania_DyePetal_Purple.label>
+  <Botania_DyePetal_Red.description>Steep white mystic petals in dye to make red petals.</Botania_DyePetal_Red.description>
+  <Botania_DyePetal_Red.jobString>Dyeing petals.</Botania_DyePetal_Red.jobString>
+  <Botania_DyePetal_Red.label>dye red petals</Botania_DyePetal_Red.label>
+  <Botania_DyePetal_Yellow.description>Steep white mystic petals in dye to make yellow petals.</Botania_DyePetal_Yellow.description>
+  <Botania_DyePetal_Yellow.jobString>Dyeing petals.</Botania_DyePetal_Yellow.jobString>
+  <Botania_DyePetal_Yellow.label>dye yellow petals</Botania_DyePetal_Yellow.label>
+  <Botania_MakeFleshSeed.description>Press twisted meat until something in it starts to grow. The result is a seed the life orchid can burn as fuel.</Botania_MakeFleshSeed.description>
+  <Botania_MakeFleshSeed.jobString>Rendering flesh seed.</Botania_MakeFleshSeed.jobString>
+  <Botania_MakeFleshSeed.label>render flesh seed</Botania_MakeFleshSeed.label>
+  <Botania_MakeManaPowder.description>Grind petals into mana powder, the base material of all floral crafting.</Botania_MakeManaPowder.description>
+  <Botania_MakeManaPowder.jobString>Grinding mana powder.</Botania_MakeManaPowder.jobString>
+  <Botania_MakeManaPowder.label>grind mana powder</Botania_MakeManaPowder.label>
+  <Botania_MakeManasteel.description>Melt mana powder into molten steel. The result is lighter than steel and carries an enchantment that never fades.</Botania_MakeManasteel.description>
+  <Botania_MakeManasteel.jobString>Forging manasteel.</Botania_MakeManasteel.jobString>
+  <Botania_MakeManasteel.label>forge manasteel</Botania_MakeManasteel.label>
+</LanguageData>

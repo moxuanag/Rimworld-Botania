@@ -12,8 +12,8 @@
        注意：abilityClass 里的类名不能改，存档按类名保存 Ability 实例。 -->
   <AbilityDef>
     <defName>Botania_SpellBloom</defName>
-    <label>bloom</label>
-    <description>Pour mana into the plants around the chosen spot and force them to grow. Costs 20 mana per plant.</description>
+    <label>绽花</label>
+    <description>把魔力灌进选定位置周围的植物，催它们立刻长一截。每株消耗 20 点魔力。</description>
     <iconPath>UI/Icons/Botania/Bloom</iconPath>
     <abilityClass>Botania.Ability_WandBloom</abilityClass>
     <hotKey>Misc11</hotKey>
@@ -42,8 +42,8 @@
 
   <AbilityDef>
     <defName>Botania_SpellConvert</defName>
-    <label>transmute in place</label>
-    <description>Teach the wood and stone around the chosen spot to live. Costs 20 mana per stack.</description>
+    <label>就地转化</label>
+    <description>教会选定位置附近的木头与石砖“活着”：原木变活木，石砖变活石。每堆消耗 20 点魔力。</description>
     <iconPath>UI/Icons/Botania/Transfer</iconPath>
     <abilityClass>Botania.Ability_WandConvert</abilityClass>
     <hotKey>Misc12</hotKey>
@@ -75,8 +75,8 @@
        每道剑气抽 400 魔力（8 格内最近的、余量 ≥400 的魔力池），付不起则按钮置灰、不出剑。 -->
   <AbilityDef>
     <defName>Botania_TerraWave</defName>
-    <label>terrasteel wave</label>
-    <description>Swing the blade and let the metal remember the arc. A line of force runs forty-eight cells in front of you, three cells wide, cutting for 30 at the first step and fading to 10 at the far end. Cooldown 8 seconds; each wave spends 400 mana, drawn from the mana network it stands in.</description>
+    <label>泰拉剑气</label>
+    <description>挥刃，让金属记住这道弧。身前 48 格、三格宽扫出一道力线，最近一步 30 点切割，最远递减到 10 点。冷却 8 秒；每道剑气耗 400 魔力，从所在魔力网络中抽取。</description>
     <iconPath>UI/Icons/Botania/TerraWave</iconPath>
     <abilityClass>Botania.Ability_TerraWave</abilityClass>
     <cooldownTicksRange>480</cooldownTicksRange>

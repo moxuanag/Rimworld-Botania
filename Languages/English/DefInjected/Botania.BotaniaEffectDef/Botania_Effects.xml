@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <BotaniaEffect_AutoHarvest.description>Mana spirit-hands gather every mature crop in range, leaving the harvest beside the device.</BotaniaEffect_AutoHarvest.description>
+  <BotaniaEffect_AutoHarvest.label>harvesting pulse</BotaniaEffect_AutoHarvest.label>
+  <BotaniaEffect_CleanFilth.description>Mana washes the ground clean, dissolving every patch of filth in range.</BotaniaEffect_CleanFilth.description>
+  <BotaniaEffect_CleanFilth.label>purifying pulse</BotaniaEffect_CleanFilth.label>
+  <BotaniaEffect_GrowthBoost.description>A pulse of mana pushes every plant in range further along in its growth.</BotaniaEffect_GrowthBoost.description>
+  <BotaniaEffect_GrowthBoost.label>growth surge</BotaniaEffect_GrowthBoost.label>
+</LanguageData>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <Botania_BlightEaterStudy.description>A cleanup flower that feeds on blighted crops. Unlocks the blight eater, swallowing whole diseased plants nearby and turning them into mana.</Botania_BlightEaterStudy.description>
+  <Botania_BlightEaterStudy.label>blight eater</Botania_BlightEaterStudy.label>
+  <Botania_ClearMindLotusStudy.description>A lotus that quiets mental noise. Unlocks the clear mind lotus, buying off psychic interference for each person in range at no cost when there is none.</Botania_ClearMindLotusStudy.description>
+  <Botania_ClearMindLotusStudy.label>clear mind lotus</Botania_ClearMindLotusStudy.label>
+  <Botania_FertilityFlowerStudy.description>Let a flower do the farming. Unlocks the fertility flower: it sows the crop you choose and harvests it within range, leaving the yield at its feet.</Botania_FertilityFlowerStudy.description>
+  <Botania_FertilityFlowerStudy.label>fertility flower</Botania_FertilityFlowerStudy.label>
+  <Botania_FuncAdvanced.description>The costlier tier of functional flowers. It grants no item of its own; it opens the storm bloom and ultimate functional flower cards.</Botania_FuncAdvanced.description>
+  <Botania_FuncAdvanced.label>advanced functional flowers</Botania_FuncAdvanced.label>
+  <Botania_FuncUltimate.description>The final tier of functional flowers. It grants no item of its own; it opens the matter flower, the first true flower below the final tier.</Botania_FuncUltimate.description>
+  <Botania_FuncUltimate.label>ultimate functional flowers</Botania_FuncUltimate.label>
+  <Botania_FunctionalI.description>Functional flowers trade mana for labor rather than making it. This node grants no item of its own; it opens the blight eater and fertility flower cards.</Botania_FunctionalI.description>
+  <Botania_FunctionalI.label>basic functional flowers</Botania_FunctionalI.label>
+  <Botania_MatterFlowerStudy.description>A flower that makes real things from mana alone. Unlocks the matter flower: name a material for her and she makes it, with the cost settled in mana.</Botania_MatterFlowerStudy.description>
+  <Botania_MatterFlowerStudy.label>matter flower</Botania_MatterFlowerStudy.label>
+  <Botania_StormBloomStudy.description>Catches the power that leaks from short-circuited grids. Unlocks the storm bloom, turning discharge into mana when wires short; its small buffer only saves the first part.</Botania_StormBloomStudy.description>
+  <Botania_StormBloomStudy.label>storm bloom</Botania_StormBloomStudy.label>
+</LanguageData>

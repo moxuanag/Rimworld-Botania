@@ -43,8 +43,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_Flowers</defName>
-    <label>mystic botany</label>
-    <description>Learn the wild mystic flowers and how to plant them again. Unlocks the cultivated white mystic flower.</description>
+    <label>神秘花卉</label>
+    <description>认识野生的神秘花，并学会把它们重新种回土里。解锁高产白神秘花。</description>
     <baseCost>300</baseCost>
     <techLevel>Neolithic</techLevel>
     <tab>Botania</tab>
@@ -56,8 +56,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_Garden</defName>
-    <label>garden craft</label>
-    <description>Establish the basis of flower craft. Unlocks the petal apothecary, the simple mana pool, the pure daisy and the wand of the forest, plus recipes for grinding mana powder and dyeing petals.</description>
+    <label>花圃工艺</label>
+    <description>建立花卉工艺的基础。解锁花药台、简易魔力池、白雏菊与森林法杖，以及研磨魔力尘和染出各色花瓣的配方。</description>
     <baseCost>600</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>Botania</tab>
@@ -72,8 +72,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_Manasteel</defName>
-    <label>manasteel</label>
-    <description>Fold mana dust into steel. Unlocks the recipe for forging manasteel, the frame of every advanced mana structure.</description>
+    <label>魔力钢</label>
+    <description>把魔力尘熔进钢铁。解锁锻造魔力钢的配方，高级魔力结构都以它为骨架。</description>
     <baseCost>1500</baseCost>
     <techLevel>Industrial</techLevel>
     <tab>Botania</tab>
@@ -88,8 +88,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_ManaStorage</defName>
-    <label>mana grid</label>
-    <description>Gather scattered mana into a reserve. Unlocks the mana pool and the mana relay tower, which chains a pool's supply range outward.</description>
+    <label>魔力网络</label>
+    <description>把散落的魔力收成储备。解锁魔力池与魔力中继塔，中继塔把池子的供给范围接力延伸出去。</description>
     <baseCost>2000</baseCost>
     <techLevel>Industrial</techLevel>
     <tab>Botania</tab>
@@ -104,8 +104,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_ManaGrid</defName>
-    <label>mana application</label>
-    <description>Put mana to work on ordinary powered machines. Unlocks the mana fluxfield, which draws on the mana network covering its own tile and turns it into electric power.</description>
+    <label>魔力应用</label>
+    <description>让魔力去驱动普通电力设备。解锁魔力通量场，它从覆盖自身的魔力网络抽魔，换成电力。</description>
     <baseCost>1200</baseCost>
     <techLevel>Industrial</techLevel>
     <tab>Botania</tab>
@@ -120,8 +120,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_ManaLampStudy</defName>
-    <label>mana furniture</label>
-    <description>Furniture that lights with mana instead of power. Unlocks the mana lamp, which needs no conduit or fuel, goes dark when the supply runs dry and relights when mana returns.</description>
+    <label>魔力家具</label>
+    <description>用魔力发光的家具，不需要电线与燃料。解锁魔力灯，断供即灭，魔力回来再亮。</description>
     <baseCost>800</baseCost>
     <techLevel>Industrial</techLevel>
     <tab>Botania</tab>
@@ -136,8 +136,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_Mending</defName>
-    <label>mana repairer</label>
-    <description>Mend with mana instead of parts. Unlocks the structure repairer and the item repairer, which restore built structures and worn gear.</description>
+    <label>魔力修复器</label>
+    <description>用魔力代替零件修补东西。解锁建筑恢复器与装备修复器，分别修补建筑结构与磨损的装备。</description>
     <baseCost>1400</baseCost>
     <techLevel>Industrial</techLevel>
     <tab>Botania</tab>
@@ -152,8 +152,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_WandForms</defName>
-    <label>wands</label>
-    <description>Reforge the wand of the forest into specialised forms. Unlocks the sniper and blast wands; neither keeps the wand's plant magic.</description>
+    <label>法杖</label>
+    <description>把森林法杖改铸成专用形态。解锁森林法杖的狙击型与爆破型，两者都不保留法杖原有的植物法术。</description>
     <baseCost>2000</baseCost>
     <techLevel>Industrial</techLevel>
     <tab>Botania</tab>
@@ -168,8 +168,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_Infusion</defName>
-    <label>elven</label>
-    <description>Trade through an elven gate for the tier above manasteel. Unlocks the gate lintel and both pillars, plus the elementium sword, armour and helmet.</description>
+    <label>精灵</label>
+    <description>用精灵之门换取更高档的材料。解锁精灵门的门楣与左右立柱，以及元素剑、元素甲与元素头盔。</description>
     <baseCost>3000</baseCost>
     <techLevel>Spacer</techLevel>
     <tab>Botania</tab>
@@ -184,8 +184,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_Terrasteel</defName>
-    <label>terrasteel</label>
-    <description>Draw growing metal through a ring of pedestals. Unlocks the terrasteel altar and the pedestals, plus the terra blade, terrasteel armour and helmet.</description>
+    <label>泰拉</label>
+    <description>在基座环绕的台上凝聚会生长的金属。解锁泰拉凝聚台与凝聚基座，以及泰拉刃、泰拉甲与泰拉头盔。</description>
     <baseCost>4000</baseCost>
     <techLevel>Spacer</techLevel>
     <tab>Botania</tab>
@@ -200,8 +200,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_Gaia</defName>
-    <label>gaia</label>
-    <description>What the gaia spirit teaches. It takes a techprint as well as research points. Unlocks the world seed nursery, gaia armour and the gaia helmet.</description>
+    <label>盖亚</label>
+    <description>盖亚之魂教的东西，光靠研究点打不开，还得拿到蓝图。解锁世界之种苗圃、盖亚甲与盖亚头盔。</description>
     <baseCost>5000</baseCost>
     <techLevel>Ultra</techLevel>
     <tab>Botania</tab>

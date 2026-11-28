@@ -11,10 +11,10 @@
 
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_AlfheimGateLintel</defName>
-    <label>elf gate lintel</label>
-    <description>The top beam of an elven gate. Only when a pillar stands under each end does the gate open: leave livingwood, livingrock or petals in the doorway and it will draw mana from a nearby pool and turn them into things that do not exist on this world. Without mana, or with a pillar missing, it does nothing.
+    <label>精灵门上梁</label>
+    <description>精灵门上梁是一道横梁，两端都立起立柱，门才打开。把活木、活石或花瓣留在门洞里，它就从附近的魔力池抽魔，换成这个世界没有的东西。没有魔力或缺柱子，它就不干活。
 
-The air in the doorway is cool, as if a wind from the other side were always blowing through.</description>
+门洞里的空气是凉的，像另一端有风一直吹过来。</description>
     <thingClass>Building</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <graphicData>
@@ -134,10 +134,10 @@ The air in the doorway is cool, as if a wind from the other side were always blo
   <!-- 左柱：内侧（右边）有石英镶边，右柱靠贴图镜像，两根柱子的 Def 不同，不能混用 -->
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_AlfheimGatePillarLeft</defName>
-    <label>elf gate pillar (left)</label>
-    <description>A livingwood pillar banded in manasteel, with a strip of elven quartz set into the side that faces the doorway. Two of these and a lintel across the top make a gate, and left and right will not stand in for each other.
+    <label>精灵门立柱（左）</label>
+    <description>精灵门立柱（左）是一根箍着魔力钢带的活木柱，朝门洞的一侧嵌着一条精灵石英。两根柱子加一道上梁才成门，左右不能混用。
 
-The grain climbs up the pillar, and the quartz looks like a water line pressed inside it.</description>
+木纹顺着柱身往上涨，那道石英像被压在里面的水线。</description>
     <thingClass>Building</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <graphicData>
@@ -187,10 +187,10 @@ The grain climbs up the pillar, and the quartz looks like a water line pressed i
 
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_AlfheimGatePillarRight</defName>
-    <label>elf gate pillar (right)</label>
-    <description>The mirror of the left pillar: livingwood banded in manasteel, elven quartz set into the side that faces the doorway. Two pillars and a lintel make a gate, and left and right cannot be swapped.
+    <label>精灵门立柱（右）</label>
+    <description>精灵门立柱（右）是左柱的镜像，同样是箍魔力钢带的活木柱，朝门洞一侧嵌着精灵石英。两根加一道上梁才成门，左右不能互换。
 
-Stand facing each other long enough, and the gap between them becomes a road of its own.</description>
+两根柱子对着站久了，中间空出来的地方就自己成了路。</description>
     <thingClass>Building</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <graphicData>

@@ -32,8 +32,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_DefenseFlowers</defName>
-    <label>basic defense flowers</label>
-    <description>Defense flowers fight for the colony. This card attaches no defs itself; it opens the thorn flower and thornbell cards.</description>
+    <label>基础防御花</label>
+    <description>防御花替殖民地打仗。它本身不挂物品，只开启荆棘花与荆棘钟花的卡片。</description>
     <baseCost>200</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>Botania</tab>
@@ -48,8 +48,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_DefAdvanced</defName>
-    <label>advanced defense flowers</label>
-    <description>The advanced tier of defense flowers. This card attaches no defs itself; it opens the blastcalyx and ancient defense flowers cards.</description>
+    <label>进阶防御花</label>
+    <description>防御花的进阶档位。它本身不挂物品，只开启爆萼花与远古防御花的卡片。</description>
     <baseCost>1000</baseCost>
     <techLevel>Industrial</techLevel>
     <tab>Botania</tab>
@@ -67,8 +67,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_ThornFlowerStudy</defName>
-    <label>thorn flower</label>
-    <description>A flower that entangles what comes close and then cuts it. Unlocks the thorn flower; the slow is free and only the cutting is billed to the network.</description>
+    <label>荆棘花</label>
+    <description>把敌人缠在原地再慢慢扎。解锁荆棘花，减速不收费，真正扎出血的那一下才从网络扣账。</description>
     <baseCost>1000</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>Botania</tab>
@@ -83,8 +83,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_DefenseI</defName>
-    <label>thornbell</label>
-    <description>A compact burst turret grown as a flower. Unlocks the thornbell, which fires needles at hostiles in line of sight and spends mana instead of ammunition.</description>
+    <label>荆棘钟花</label>
+    <description>紧凑的连发炮塔花。解锁荆棘钟花，用魔力代替弹药与炮手，向视线内的敌人泼出针刺。</description>
     <baseCost>1500</baseCost>
     <techLevel>Industrial</techLevel>
     <tab>Botania</tab>
@@ -99,8 +99,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_DefAncient</defName>
-    <label>ancient defense flowers</label>
-    <description>The ancient tier of defense flowers. This card attaches no defs itself; it opens the ancient starfall bloom card.</description>
+    <label>远古防御花</label>
+    <description>防御花的远古档位。它本身不挂物品，只开启远古陨击花的卡片。</description>
     <baseCost>1500</baseCost>
     <techLevel>Spacer</techLevel>
     <tab>Botania</tab>
@@ -118,8 +118,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_DefenseII</defName>
-    <label>blastcalyx</label>
-    <description>A cannon flower that lobs a shell over walls without line of sight. Unlocks the blastcalyx, which cannot engage targets under thick mountain roof.</description>
+    <label>爆萼花</label>
+    <description>越墙抛射的高爆炮塔花。解锁爆萼花，把魔力压成高爆种子抛过墙，打不到厚岩顶下的目标。</description>
     <baseCost>2500</baseCost>
     <techLevel>Industrial</techLevel>
     <tab>Botania</tab>
@@ -134,8 +134,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_DefenseIII</defName>
-    <label>ancient starfall bloom</label>
-    <description>A siege flower whose meteor reaches across the map. Unlocks the ancient starfall bloom, which ignores walls and line of sight and must stand in the open.</description>
+    <label>远古陨击花</label>
+    <description>射程覆盖全图的攻城花。解锁远古陨击花，每次开火召唤陨石，无视墙体与视线，自己必须露天。</description>
     <baseCost>4000</baseCost>
     <techLevel>Ultra</techLevel>
     <tab>Botania</tab>
