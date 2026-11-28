@@ -86,7 +86,7 @@ namespace Botania
         private static readonly MaterialPropertyBlock PropertyBlock = new MaterialPropertyBlock();
 
         // 变色层贴图懒加载 + 缓存；路径来自 CompProperties，代码里没有硬编码。
-        // 固定层由 Def 的 graphicData 负责画（baseTexPath 仅作配置说明/未来扩展保留）。
+        // 固定层通常由 Def 的 graphicData 负责画；baseOnTop 时再用 baseTexPath 补画一次。
         private Material overlayMat;
         private string resolvedOverlayPath;
 
@@ -135,23 +135,38 @@ namespace Botania
                 float size = Mathf.Max(0.01f, p.overlayDrawSize);
                 Vector3 scale = new Vector3(size, 1f, size);
 
+                Matrix4x4 matrix = default(Matrix4x4);
+
                 if (!p.OverlayOnTop)
                 {
-                    // 地灯：发光方块在下，铁皮框（Def graphicData 画的固定层）在上。
-                    // 把变色层压低一点，让上层框子的镂空处露出方块。
-                    loc.y -= offset;
+                    // 方案 A（baseOnTop / 地灯）：不依赖深度测试。先用抬高的 y 画发光方块，
+                    // 再用 graphicData 的贴图在原深度补画一次固定层（铁皮框画两次）。
+                    // 视觉顺序：框(Def先画) → 方块(抬高) → 框(补画)，方块从镂空处露出、边缘被框遮住。
+                    // 不写死地灯：任何 renderOrder=baseOnTop 的灯都走这条路。
+                    Material baseMat = GetBaseMaterial(p.baseTexPath);
+                    Vector3 overlayLoc = loc;
+                    overlayLoc.y += offset;
+                    matrix.SetTRS(overlayLoc, Quaternion.identity, scale);
+                    Graphics.DrawMesh(MeshPool.plane10, matrix, overlay, 0, null, 0, PropertyBlock);
+
+                    // 固定层始终补画：baseTexPath 缺失/贴图未找到时也能保住方框。
+                    matrix.SetTRS(loc, Quaternion.identity, scale);
+                    if (baseMat != null)
+                    {
+                        Graphics.DrawMesh(MeshPool.plane10, matrix, baseMat, 0, null, 0);
+                    }
+                    else if (parent.Graphic != null)
+                    {
+                        parent.Graphic.Draw(loc, parent.Rotation, parent);
+                    }
                 }
                 else
                 {
-                    // 路灯 / 壁灯：灯头/灯罩盖在柱身/外壳上。
+                    // 路灯 / 壁灯：灯头/灯罩盖在柱身/外壳上。绘制路径与改动前完全一致。
                     loc.y += offset;
+                    matrix.SetTRS(loc, Quaternion.identity, scale);
+                    Graphics.DrawMesh(MeshPool.plane10, matrix, overlay, 0, null, 0, PropertyBlock);
                 }
-
-                Matrix4x4 matrix = default(Matrix4x4);
-                matrix.SetTRS(loc, Quaternion.identity, scale);
-                Graphics.DrawMesh(MeshPool.plane10, matrix, overlay, 0, null, 0, PropertyBlock);
-                // baseOnTop：固定层（铁皮框）由 Def graphicData 先画，且发光层已压低 y，
-                // 深度测试会让镂空处露出方块、框体遮住方块边缘 —— 无需二次重绘固定层。
             }
             catch (Exception e)
             {
@@ -172,6 +187,29 @@ namespace Botania
                 overlayMat = MaterialPool.MatFrom(tex, ShaderDatabase.Cutout, Color.white);
             }
             return overlayMat;
+        }
+
+        // baseOnTop 补画固定层用的材质；路径来自 CompProperties.baseTexPath，无硬编码。
+        private Material baseMat;
+        private string resolvedBasePath;
+
+        private Material GetBaseMaterial(string path)
+        {
+            if (path.NullOrEmpty())
+            {
+                return null;
+            }
+            if (baseMat == null || resolvedBasePath != path)
+            {
+                Texture2D tex = ContentFinder<Texture2D>.Get(path, false);
+                if (tex == null)
+                {
+                    return null;
+                }
+                resolvedBasePath = path;
+                baseMat = MaterialPool.MatFrom(tex, ShaderDatabase.Cutout, Color.white);
+            }
+            return baseMat;
         }
     }
 }

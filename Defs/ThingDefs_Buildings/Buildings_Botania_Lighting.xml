@@ -12,6 +12,7 @@
     <description>A mana street lamp that stands by the roadside. It draws a trickle of mana from the network to keep its light burning; cut off from supply it goes dark, and lights itself again once mana returns.</description>
     <size>(1,1)</size>
     <passability>Impassable</passability>
+    <fillPercent>1</fillPercent>
     <graphicData>
       <texPath>Things/Building/Botania/ManaStreetLamp_Base</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -23,6 +24,7 @@
     <statBases>
       <WorkToBuild>1200</WorkToBuild>
       <MarketValue>1147</MarketValue>
+      <Mass>5</Mass>
     </statBases>
     <tickerType>Normal</tickerType>
     <uiOrder>3310</uiOrder>
@@ -67,6 +69,7 @@
     <statBases>
       <WorkToBuild>600</WorkToBuild>
       <MarketValue>416</MarketValue>
+      <Mass>2</Mass>
     </statBases>
     <tickerType>Normal</tickerType>
     <uiOrder>3311</uiOrder>
@@ -113,6 +116,7 @@
     <statBases>
       <WorkToBuild>500</WorkToBuild>
       <MarketValue>162</MarketValue>
+      <Mass>2</Mass>
     </statBases>
     <tickerType>Normal</tickerType>
     <uiOrder>3312</uiOrder>
