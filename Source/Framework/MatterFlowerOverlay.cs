@@ -38,11 +38,11 @@ namespace Botania
         /// </summary>
         private const float OrbOffsetZ = 0.75f;
         private const int MaxParticles = 140;
-        private const int MaxLifeTicks = 160;   // 原 110，再放慢一档（约 2.7 秒从外圈飘到球心）
-        private const int SpawnEveryTicks = 8;  // 原 5，数量减少 1/3
+        private const int MaxLifeTicks = 320;   // 原 160，再放慢一倍（约 5.3 秒从外圈飘到球心）
+        private const int SpawnEveryTicks = 16; // 8 → 16：数量再减一半（2026-11-28 用户要求）
         private const int SpawnPerBatch = 2;
         private const float OrbRadius = 1.0f;   // 原 0.6 → 球更大，占据花心
-        private const int OrbCount = 40;        // 原 60 → 减到 40，作为实体球边缘的光尘
+        private const int OrbCount = 20;        // 40 → 20：数量再减一半（2026-11-28 用户要求）
         private const int OrbRefreshTicks = 6;  // 原 8
         private const float OrbPulseMin = 0.88f; // 呼吸幅度收窄（球是实心的，别忽大忽小太夸张）
         private const float OrbPulseMax = 1.0f;
