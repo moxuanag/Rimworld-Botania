@@ -33,7 +33,7 @@
     </researchPrerequisites>
     <comps>
       <li Class="CompProperties_Glower">
-        <glowRadius>7</glowRadius>
+        <glowRadius>9</glowRadius>
         <glowColor>(253,232,180,0)</glowColor>
         <colorPickerEnabled>true</colorPickerEnabled>
       </li>
