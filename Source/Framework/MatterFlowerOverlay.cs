@@ -28,12 +28,14 @@ namespace Botania
 
         private const float SpawnRadius = 2.5f;
         private const float MoteScale = 1.3f;
+        /// <summary>实体能量球的球心抬高（格）；粒子终点也抬到这个高度，才叫「汇入球心」。</summary>
+        private const float OrbHeight = 0.35f;
         private const int MaxParticles = 140;
-        private const int MaxLifeTicks = 110;   // 原 35，让汇聚明显放慢（约 1.8 秒从外圈飘到中心）
-        private const int SpawnEveryTicks = 5;  // 原 2，降低生成频率，避免同屏粒子爆到上限
+        private const int MaxLifeTicks = 160;   // 原 110，再放慢一档（约 2.7 秒从外圈飘到球心）
+        private const int SpawnEveryTicks = 8;  // 原 5，数量减少 1/3
         private const int SpawnPerBatch = 2;
         private const float OrbRadius = 1.0f;   // 原 0.6 → 球更大，占据花心
-        private const int OrbCount = 60;        // 原 25 → 更多粒子才堆得出球体感
+        private const int OrbCount = 40;        // 原 60 → 减到 40，作为实体球边缘的光尘
         private const int OrbRefreshTicks = 6;  // 原 8
         private const float OrbPulseMin = 0.88f; // 呼吸幅度收窄（球是实心的，别忽大忽小太夸张）
         private const float OrbPulseMax = 1.0f;
@@ -114,7 +116,9 @@ namespace Botania
             {
                 return;
             }
-            Vector3 target = center.ToVector3Shifted();
+            // 终点抬到球心高度（与 Building_MatterFlower 一致）。y 分量只用于插值起点，
+            // 真正绘制高度由 mote.yOffset 决定（DrawMote 每帧覆写 exactPosition.y）。
+            Vector3 target = center.ToVector3Shifted() + Vector3.up * OrbHeight;
             for (int i = 0; i < SpawnPerBatch; i++)
             {
                 float angle = Rand.Range(0f, Mathf.PI * 2f);
@@ -128,6 +132,9 @@ namespace Botania
                 {
                     continue;
                 }
+                // 让粒子飘到球的高度：DrawMote 会把 exactPosition.y 覆写为 altitude+yOffset，
+                // 所以高度只能靠 yOffset 表达（写 exactPosition.y 无效）。
+                mote.yOffset = OrbHeight;
                 Particles.Add(new Particle
                 {
                     Mote = mote,
