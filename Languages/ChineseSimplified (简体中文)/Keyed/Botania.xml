@@ -386,4 +386,6 @@
   <Botania.Matter.StatMaterial>当前材料</Botania.Matter.StatMaterial>
   <Botania.Matter.StatCount>生产数量</Botania.Matter.StatCount>
   <Botania.Matter.StatCost>魔力公式</Botania.Matter.StatCost>
+  <Botania.FloorLamp.FollowGlow>跟随灯光颜色</Botania.FloorLamp.FollowGlow>
+  <Botania.FloorLamp.FollowGlowDesc>地板颜色随灯光变化；关掉后可以自己选颜色。</Botania.FloorLamp.FollowGlowDesc>
 </LanguageData>

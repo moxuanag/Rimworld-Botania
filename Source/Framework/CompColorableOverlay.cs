@@ -12,8 +12,8 @@ namespace Botania
     ///
     /// 字段：
     /// · baseTexPath       固定层（结构件，不染色）。Def 的 graphicData 负责画它；此字段仅作配置说明。
-    /// · overlayTexPath    变色层（纯白透明底，颜色来自 parent.CompColorable.Color，
-    ///                     取不到时回退到 CompGlower.GlowColor；两者都没有用白色）。
+    /// · overlayTexPath    变色层（纯白透明底；颜色来源见 preferGlowColor 与
+    ///                     CompManaLamp.FollowGlowColor：跟随用 GlowColor，固定用 CompColorable.Color）。
     /// · renderOrder       "overlayOnTop"（默认）或 "baseOnTop"，决定哪一层在上面。
     /// · overlayAltitudeOffset  高度差的正数幅度（默认 0.01）；符号由 renderOrder 决定。
     /// · overlayDrawSize   变色层缩放（默认 1）。
@@ -28,6 +28,10 @@ namespace Botania
         public string renderOrder;
         public float overlayAltitudeOffset = 0.01f;
         public float overlayDrawSize = 1f;
+
+        // 颜色来源偏好：true = 优先 CompGlower.GlowColor（跟随模式）；false = 优先 CompColorable.Color。
+        // 仅当 parent 上没有 CompManaLamp 时生效——有 ManaLamp 时听它的运行时 FollowGlowColor 开关。
+        public bool preferGlowColor;
 
         // 任务书兼容别名：null 表示完全按 renderOrder 决定，true/false 显式覆盖。
         public bool? overlayOnTop;
@@ -71,10 +75,12 @@ namespace Botania
     /// 每帧调用 Comps_PostDraw() → comps[i].PostDraw()，所以建筑上的 comp 钩子是可靠的。
     /// 不用 Building 子类：那会把「加第 4 盏灯」变成写 C#，违反规格 L5。
     ///
-    /// 颜色每帧从 parent 的 CompColorable.Color 读取；本引擎 decomp 证实原版换色按钮
-    /// 实际只改 CompGlower.GlowColor，故 CompColorable 取不到时回退到它（都没有用白色）。
-    /// 颜色通过 **MaterialPropertyBlock** 注入到共享材质，绝不修改 MaterialPool 里的共享实例，
-    /// 因此玩家用原版颜色按钮改色后下一帧立刻生效，无需重建。
+    /// 颜色每帧在 PostDraw 内从 parent 重新读取（跟随模式取 CompGlower.GlowColor，
+    /// 固定模式取 CompColorable.Color，都没有用白色），**绝不缓存到字段**，
+    /// 因此玩家用原版颜色按钮改灯光色后下一帧地板自动跟着变。
+    /// 地灯的跟随/固定由玩家 Gizmo 开关（CompManaLamp.FollowGlowColor）决定；
+    /// 没有 ManaLamp 的建筑由 XML 的 preferGlowColor 决定。
+    /// 颜色通过 **MaterialPropertyBlock** 注入到共享材质，绝不修改 MaterialPool 里的共享实例。
     ///
     /// 整段绘制 try/catch + Log.ErrorOnce，异常绝不冒到 GUI 层。
     /// </summary>
@@ -115,18 +121,33 @@ namespace Botania
                     return;
                 }
 
-                // 颜色来源：优先原版 CompColorable.Color；本引擎换色按钮实际只改
-                // CompGlower.GlowColor，故取不到时回退到它（都没有用白色）。每帧读，改色即时生效。
+                // 颜色来源（四分支，每帧在 PostDraw 内重新读取，绝不缓存）：
+                // 1) 跟随模式（prefer）且有 CompGlower → GlowColor；
+                // 2) 否则有 CompColorable → Color；
+                // 3) 否则有 CompGlower → GlowColor；
+                // 4) 都没有 → 白色。
+                // 地灯的跟随开关是运行时状态：有 CompManaLamp 时听它，其它建筑用 XML 的 preferGlowColor。
+                CompGlower glower = parent.TryGetComp<CompGlower>();
                 CompColorable colorable = parent.TryGetComp<CompColorable>();
+                CompManaLamp lamp = parent.TryGetComp<CompManaLamp>();
+                bool prefer = lamp != null ? lamp.FollowGlowColor : p.preferGlowColor;
+
                 Color tint;
-                if (colorable != null)
+                if (prefer && glower != null)
+                {
+                    tint = glower.GlowColor.ToColor;
+                }
+                else if (colorable != null)
                 {
                     tint = colorable.Color;
                 }
+                else if (glower != null)
+                {
+                    tint = glower.GlowColor.ToColor;
+                }
                 else
                 {
-                    CompGlower glower = parent.TryGetComp<CompGlower>();
-                    tint = glower != null ? glower.GlowColor.ToColor : Color.white;
+                    tint = Color.white;
                 }
                 PropertyBlock.SetColor(ShaderPropertyIDs.Color, tint);
 

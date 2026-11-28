@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using RimWorld;
 using Verse;
 
@@ -47,6 +48,12 @@ namespace Botania
     {
         private CompGlower glower;
 
+        // 规格 F3.1/F5：默认跟随灯光颜色；关掉后玩家可用原版 CompColorable 换色 UI 自选颜色。
+        private bool followGlowColor = true;
+
+        /// <summary>CompColorableOverlay 读取的运行时开关（有本组件时覆盖 XML 的 preferGlowColor）。</summary>
+        public bool FollowGlowColor => followGlowColor;
+
         /// <summary>灯现在是否亮着（= 上次结算付得起魔力）。</summary>
         public bool Lit => Core.HasMana;
 
@@ -63,6 +70,49 @@ namespace Botania
         public bool ShouldBeLitNow()
         {
             return Core.HasMana;
+        }
+
+        public override void PostExposeData()
+        {
+            base.PostExposeData();
+            // 存档键带 botania 前缀（AGENTS.md §7：平铺存档必须防撞键）。
+            Scribe_Values.Look(ref followGlowColor, "botaniaFloorLampFollowGlow", true);
+        }
+
+        public override IEnumerable<Gizmo> CompGetGizmosExtra()
+        {
+            foreach (Gizmo gizmo in base.CompGetGizmosExtra())
+            {
+                yield return gizmo;
+            }
+
+            // 规格 F3.2：开 = 跟随灯光颜色（默认），关 = 固定颜色。
+            // 图标用原版 TexCommand.DesirePower（decomp: UI/Commands/DesirePower），
+            // 语义为「带状态的开关」，贴近「跟随/不跟随」，且保证按钮不空白。
+            yield return new Command_Toggle
+            {
+                defaultLabel = "Botania.FloorLamp.FollowGlow".Translate(),
+                defaultDesc = "Botania.FloorLamp.FollowGlowDesc".Translate(),
+                icon = TexCommand.DesirePower,
+                isActive = () => followGlowColor,
+                toggleAction = () =>
+                {
+                    followGlowColor = !followGlowColor;
+                    if (followGlowColor)
+                    {
+                        // 切回跟随模式时立刻把灯光色同步一次（同一帧生效）：
+                        // GlowColor 的 public setter 内部调用 SetGlowColorInternal，
+                        // 在 lit 状态下会重新注册 glow grid，保证光色与地板色一致。
+                        // overlay 本来每帧（PostDraw）都读 GlowColor，这里再显式写一次
+                        // 是为了「切换即生效」，不等下一次绘制。
+                        CompGlower g = glower ?? parent.TryGetComp<CompGlower>();
+                        if (g != null)
+                        {
+                            g.GlowColor = g.GlowColor;
+                        }
+                    }
+                }
+            };
         }
 
         /// <summary>

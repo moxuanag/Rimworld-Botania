@@ -1,111 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-  <!-- 魔力照明三盏灯：共用 Botania.CompColorableOverlay 做分层染色，
-       耗魔与断魔熄灭沿用 Botania.CompProperties_ManaLamp。
-       规格见 docs/魔力照明规格.md L1-L4。 -->
-
-  <!-- 路灯：立柱挡路；灯头（Glow）压在柱身（Base）之上 -->
-  <ThingDef ParentName="LampBase">
-    <defName>Botania_ManaStreetLamp</defName>
-    <label>mana street lamp</label>
-    <description>A mana street lamp that stands by the roadside. It draws a trickle of mana from the network to keep its light burning; cut off from supply it goes dark, and lights itself again once mana returns.</description>
-    <size>(1,1)</size>
-    <passability>Impassable</passability>
-    <fillPercent>1</fillPercent>
-    <graphicData>
-      <texPath>Things/Building/Botania/ManaStreetLamp_Base</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
-    </graphicData>
-    <costList>
-      <Botania_ManasteelIngot>15</Botania_ManasteelIngot>
-      <Botania_ManaPowder>5</Botania_ManaPowder>
-    </costList>
-    <statBases>
-      <WorkToBuild>1200</WorkToBuild>
-      <MarketValue>1147</MarketValue>
-      <Mass>5</Mass>
-    </statBases>
-    <tickerType>Normal</tickerType>
-    <uiOrder>3310</uiOrder>
-    <researchPrerequisites>
-      <li>Botania_ManaLampStudy</li>
-    </researchPrerequisites>
-    <comps>
-      <li Class="CompProperties_Glower">
-        <glowRadius>15</glowRadius>
-        <glowColor>(253,232,180,0)</glowColor>
-        <colorPickerEnabled>true</colorPickerEnabled>
-      </li>
-      <li Class="Botania.CompProperties_ManaLamp">
-        <manaPerWork>1</manaPerWork>
-        <workIntervalTicks>10000</workIntervalTicks>
-        <retryIntervalTicks>300</retryIntervalTicks>
-      </li>
-      <li Class="Botania.CompProperties_ColorableOverlay">
-        <baseTexPath>Things/Building/Botania/ManaStreetLamp_Base</baseTexPath>
-        <overlayTexPath>Things/Building/Botania/ManaStreetLamp_Glow</overlayTexPath>
-        <renderOrder>overlayOnTop</renderOrder>
-        <overlayAltitudeOffset>0.01</overlayAltitudeOffset>
-      </li>
-    </comps>
-  </ThingDef>
-
-  <!-- 壁灯：可贴墙、不挡路；灯罩（Glow）压在外壳（Base）之上 -->
-  <ThingDef ParentName="LampBase">
-    <defName>Botania_ManaWallLamp</defName>
-    <label>mana wall lamp</label>
-    <description>A mana wall lamp mounted against a wall. It turns mana into a soft pool of light that spreads along the wall; cut off from supply it goes dark, and lights itself again once mana returns.</description>
-    <size>(1,1)</size>
-    <passability>PassThroughOnly</passability>
-    <graphicData>
-      <texPath>Things/Building/Botania/ManaWallLamp_Base</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
-    </graphicData>
-    <costList>
-      <Botania_ManasteelIngot>5</Botania_ManasteelIngot>
-      <Botania_ManaPowder>3</Botania_ManaPowder>
-    </costList>
-    <statBases>
-      <WorkToBuild>600</WorkToBuild>
-      <MarketValue>416</MarketValue>
-      <Mass>2</Mass>
-    </statBases>
-    <tickerType>Normal</tickerType>
-    <uiOrder>3311</uiOrder>
-    <researchPrerequisites>
-      <li>Botania_ManaLampStudy</li>
-    </researchPrerequisites>
-    <comps>
-      <li Class="CompProperties_Glower">
-        <glowRadius>7</glowRadius>
-        <glowColor>(253,232,180,0)</glowColor>
-        <colorPickerEnabled>true</colorPickerEnabled>
-      </li>
-      <li Class="Botania.CompProperties_ManaLamp">
-        <manaPerWork>1</manaPerWork>
-        <workIntervalTicks>30000</workIntervalTicks>
-        <retryIntervalTicks>300</retryIntervalTicks>
-      </li>
-      <li Class="Botania.CompProperties_ColorableOverlay">
-        <baseTexPath>Things/Building/Botania/ManaWallLamp_Base</baseTexPath>
-        <overlayTexPath>Things/Building/Botania/ManaWallLamp_Glow</overlayTexPath>
-        <renderOrder>overlayOnTop</renderOrder>
-        <overlayAltitudeOffset>0.01</overlayAltitudeOffset>
-      </li>
-    </comps>
-  </ThingDef>
-
-  <!-- 地灯：嵌在地面、不挡路；铁皮框（Base）压在发光方块（Glow）之上，
-       用 renderOrder=baseOnTop 表达（组件内部把 overlay 压到 base 下方）。 -->
+  <!-- 魔力地灯：贴地的纯色发光地板，耗魔与断魔熄灭沿用 Botania.CompProperties_ManaLamp。
+       默认跟随灯光颜色；关闭跟随时可用原版 CompColorable 换色 UI 自选颜色。
+       规格见 docs/魔力地灯规格.md F0-F9。 -->
   <ThingDef ParentName="LampBase">
     <defName>Botania_ManaFloorLamp</defName>
     <label>mana floor lamp</label>
-    <description>A mana floor lamp set into the ground. An iron frame rings the colour-changing light beneath it; the lamp draws mana from the network to stay lit, goes dark when supply fails, and lights itself again once mana returns.</description>
+    <description>A glowing mana floor panel. It draws a trickle of mana from the network to stay lit, and goes dark when supply is cut off. Its colour follows the light by default, but the light-following can be turned off so a different colour can be chosen.</description>
     <size>(1,1)</size>
     <passability>PassThroughOnly</passability>
+    <altitudeLayer>Floor</altitudeLayer>
+    <fillPercent>0</fillPercent>
     <graphicData>
-      <texPath>Things/Building/Botania/ManaFloorLamp_Base</texPath>
+      <texPath>Things/Building/Botania/ManaFloorLamp</texPath>
       <graphicClass>Graphic_Single</graphicClass>
     </graphicData>
     <costList>
@@ -114,9 +22,9 @@
       <Botania_ManaPowder>3</Botania_ManaPowder>
     </costList>
     <statBases>
+      <Mass>2</Mass>
       <WorkToBuild>500</WorkToBuild>
       <MarketValue>162</MarketValue>
-      <Mass>2</Mass>
     </statBases>
     <tickerType>Normal</tickerType>
     <uiOrder>3312</uiOrder>
@@ -135,11 +43,13 @@
         <retryIntervalTicks>300</retryIntervalTicks>
       </li>
       <li Class="Botania.CompProperties_ColorableOverlay">
-        <baseTexPath>Things/Building/Botania/ManaFloorLamp_Base</baseTexPath>
-        <overlayTexPath>Things/Building/Botania/ManaFloorLamp_Glow</overlayTexPath>
-        <renderOrder>baseOnTop</renderOrder>
-        <overlayAltitudeOffset>0.01</overlayAltitudeOffset>
+        <baseTexPath>Things/Building/Botania/ManaFloorLamp</baseTexPath>
+        <overlayTexPath>Things/Building/Botania/ManaFloorLamp</overlayTexPath>
+        <renderOrder>overlayOnTop</renderOrder>
+        <overlayAltitudeOffset>0.005</overlayAltitudeOffset>
+        <preferGlowColor>true</preferGlowColor>
       </li>
+      <li Class="CompProperties_Colorable" />
     </comps>
   </ThingDef>
 
