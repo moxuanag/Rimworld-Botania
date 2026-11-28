@@ -20,7 +20,7 @@ namespace Botania
     public class CompProperties_ManaFluxfield : CompProperties_Power, IManaDeviceConfig
     {
         /// <summary>每瓦电力需要消耗的魔力（默认 0.2 → 1 魔力 = 5 W）。</summary>
-        public float manaPerWatt = 0.005f;  // 1 魔力 = 200 W
+        public float manaPerWatt = 0.0066667f;  // 1 魔力 = 150 W
 
         /// <summary>旧版「搜索半径」字段：仅为存档 / XML 兼容保留，不再参与取魔（取魔走所在格的魔力网络）。</summary>
         public float searchRadius = 6f;

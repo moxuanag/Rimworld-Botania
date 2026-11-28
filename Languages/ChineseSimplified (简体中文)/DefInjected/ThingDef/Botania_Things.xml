@@ -190,8 +190,6 @@
   <Botania_MatterFlower.label>造物花</Botania_MatterFlower.label>
   <Botania_MatterFlower.description>一朵只凭魔力造物的花。她原是林间一朵普通的神秘花，看惯了仓库里的东西堆满又搬空，便好奇一件东西到底是由什么做成的。于是她学会了照着摆到面前的东西临摹出形状，再把它完整地交回来。随着对魔法的不断深入，她会一次交回更多。\n\n她从不问你要多少，只问你付得起多少。</Botania_MatterFlower.description>
 
-  <Botania_ManaLamp.label>魔力灯</Botania_ManaLamp.label>
-  <Botania_ManaLamp.description>魔力灯是一盏喝魔力而不是电的灯，玻璃罩里浮着一团安静的光。魔力断供，它就暗下去；魔力回来，它自己又亮起来。研究过彩色照明后，还能改灯光颜色。\n\n玻璃罩里的光浮着不动，像一小片被收起来的傍晚。</Botania_ManaLamp.description>
 
   <!-- 魔力地灯（规格 docs/魔力地灯规格.md；建筑用原版说明文风格） -->
   <Botania_ManaFloorLamp.label>魔力地灯</Botania_ManaFloorLamp.label>
