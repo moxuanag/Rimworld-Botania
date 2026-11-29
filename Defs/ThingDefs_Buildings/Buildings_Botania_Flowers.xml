@@ -156,7 +156,9 @@
     <defName>Botania_HealingBloom</defName>
     <designatorDropdown>Botania_ManaFlowers</designatorDropdown>
     <label>愈伤花</label>
-    <description>很久以前她只是一株普通的白花，最怕看见流血和病痛。她学会了把魔力织成柔和的光，替受伤的人包好伤口，也把倒下的人轻轻送到床边。她喜欢看人重新站起来。随着对魔法的深入，她还会越来越强。</description>
+    <description>很久以前她只是一株普通的白花，最怕看见流血和病痛。她学会了把魔力织成柔和的光，替受伤的人包好伤口，也把倒下的人轻轻送到床边。她喜欢看人重新站起来。随着对魔法的深入，她还会越来越强。
+
+她总是把最亮的那点光，留给别人身上最深的伤口。</description>
     <thingClass>Building</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <graphicData>

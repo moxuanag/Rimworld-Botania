@@ -9,8 +9,8 @@
   <ResearchTabDef>
     <defName>Botania</defName>
     <label>植物魔法</label>
-    <generalTitle>Botania research projects</generalTitle>
-    <generalDescription>Study the flowers of Botania and the mana they hold.\n\nThis line advances from gathering wild flowers to the elven trade and, at the very end, the Gaia guardian.</generalDescription>
+    <generalTitle>植物魔法研究</generalTitle>
+    <generalDescription>研究植物魔法中的花朵，以及它们蕴含的魔力。\n\n这条线从采集野花一路推进到精灵贸易，最后抵达盖亚守护者。</generalDescription>
   </ResearchTabDef>
 
 </Defs>
