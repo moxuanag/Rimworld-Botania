@@ -15,7 +15,7 @@ namespace Botania
     ///  · 小人的伤害管线走 Pawn.PreApplyDamage，ThingComp 的前置伤害钩子在 Pawn 上不保证被调用
     ///  · 小人的属性面板文案由 Pawn.GetInspectString 自己拼，不包含 CompInspectStringExtra
     ///
-    /// 战斗循环（docs/盖亚Boss设计文档.md）：
+    /// 战斗循环（_dev/Botania-docs/盖亚Boss设计文档.md）：
     ///   带盾出场 → 破盾 → 瘫痪 20 秒（受伤 ×1.5）→ 瘫痪结束护盾瞬满
     ///   → 打到 66% / 33% → 锁血 5 秒（无敌 + 眩晕）→ 形态升级、护盾瞬满
     /// 技能（本文件）：

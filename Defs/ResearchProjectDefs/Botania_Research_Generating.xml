@@ -29,7 +29,7 @@
          GeneratingII / LifeOrchidStudy  <- GenUltimate
 
        描述里的数值一律来自 ThingDef 的 comps 字段与 Source/*.cs 的实现，
-       完整推导见 docs/玩法指南.md。
+       完整推导见 _dev/Botania-docs/植物魔法开发文档.md。
        ============================================================ -->
 
   <!-- ===== x=0 y=3.1 基础产能花：三类产能花的分工与共同的取魔前提 ===== -->

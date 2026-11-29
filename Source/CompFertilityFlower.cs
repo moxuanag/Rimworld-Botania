@@ -205,7 +205,7 @@ namespace Botania
     /// 丰饶之花：在半径内用魔力替小人干农活 —— 播种（含铲掉挡路的野草）、收获、催熟，
     /// 夜里还给原木。
     ///
-    /// **扫描与种植严格按 <c>docs/丰饶花扫描与种植规则.md</c>（R1–R9）实现**，编号就是顺序：
+    /// **扫描与种植严格按 <c>_dev/Botania-docs/植物魔法开发文档.md §16.5.4</c>（R1–R9）实现**，编号就是顺序：
     ///   · R1 编号：<see cref="RebuildGrid"/>（z 降序 → 同行 x 升序），触发点 = 建造/重装/读档
     ///     （<see cref="PostSpawnSetup"/>）+ 发现研究档位变化；
     ///   · R3 主扫描：<see cref="StepMainScan"/> 按 <see cref="grid"/> 逐格走 R2 短路判定，
@@ -314,7 +314,7 @@ namespace Botania
         private int lastRipenTick;
 
         /// <summary>
-        /// 本花自己创建的那个种植区（规则见 <c>docs/丰饶花种植区生成规则.md</c>，G1–G10）。
+        /// 本花自己创建的那个种植区（规则见 <c>_dev/Botania-docs/植物魔法开发文档.md §16.5.5</c>，G1–G10）。
         ///
         /// 只是**引用**：区域本身是玩家的资产，本花从不删格、从不删区、从不改别的区域（G10）。
         /// 存档键 <c>botaniaFertilityGrowZone</c>（G8），读档后按 G6 校验一次。
@@ -616,7 +616,7 @@ namespace Botania
         }
 
         // ------------------------------------------------------------------
-        // 生成 / 补齐种植区（docs/丰饶花种植区生成规则.md，G1–G10）
+        // 生成 / 补齐种植区（_dev/Botania-docs/植物魔法开发文档.md §16.5.5，G1–G10）
         //
         // 本花只维护「自己的那一个」区域：新建与补齐都只用 Zone.AddCell，
         // 从不 RemoveCell、从不 Deregister、从不碰别人的区域（G10）。

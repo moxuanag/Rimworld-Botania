@@ -372,7 +372,7 @@
   <Botania.Fertility.ZoneSkipped>另有 {0} 格已被其它区域占用，未纳入。</Botania.Fertility.ZoneSkipped>
   <Botania.Fertility.ZoneNoCells>范围内没有可生成种植区的格子。</Botania.Fertility.ZoneNoCells>
 
-  <!-- 造物花（docs/造物花规格.md M8）：16 条，占位符与 C# 调用一一对应 -->
+  <!-- 造物花（_dev/Botania-docs/植物魔法开发文档.md M8）：16 条，占位符与 C# 调用一一对应 -->
   <Botania.Matter.SelectMaterial>选择材料：{0}</Botania.Matter.SelectMaterial>
   <Botania.Matter.SelectMaterialDesc>挑一种材料，造物花会照它来造。</Botania.Matter.SelectMaterialDesc>
   <Botania.Matter.NoMaterial>未选材料</Botania.Matter.NoMaterial>

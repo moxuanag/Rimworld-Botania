@@ -9,7 +9,7 @@ namespace Botania
     /// <summary>
     /// 魔力通量场：把设备所在格「魔力网络」中的魔力转化为电力（对应 Botania 的 Mana Fluxfield）。
     /// 每 60 tick 按电网**实际用电需求**结算一次：1 魔力 = 5 W，不设供能上限。
-    /// 需求口径见 docs/魔力通量场规格.md P1/P2——绝不用 CurrentEnergyGainRate() 反推需求
+    /// 需求口径见 _dev/Botania-docs/植物魔法开发文档.md §16.5.2 P1/P2——绝不用 CurrentEnergyGainRate() 反推需求
     /// （净增益会被电池充放电干扰），而是直接统计各用电设备的额定 PowerConsumption。
     ///
     /// 框架迁移（0.8.4 S2 · 组合式示范）：

@@ -12,7 +12,7 @@
       · tools 是 **ThingDef 层**字段，不写在 <race> 里
       · 没有 wildness 字段（本引擎 RaceProperties 里不存在）
 
-    数值按 docs/盖亚Boss设计文档.md：
+    数值按 _dev/Botania-docs/盖亚Boss设计文档.md：
       体型 4 / healthScale 52 / 护甲 锐0.60 钝0.45 热0.50 / 移速 2.0
   -->
   <ThingDef ParentName="AnimalThingBase">

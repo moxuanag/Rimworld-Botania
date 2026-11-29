@@ -372,7 +372,7 @@
   <Botania.Fertility.ZoneSkipped>{0} cells were left out because another zone already covers them.</Botania.Fertility.ZoneSkipped>
   <Botania.Fertility.ZoneNoCells>No plantable cells in range for a growing zone.</Botania.Fertility.ZoneNoCells>
 
-  <!-- Matter flower (docs/造物花规格.md M8): 16 entries, placeholders match the C# calls -->
+  <!-- Matter flower (_dev/Botania-docs/植物魔法开发文档.md M8): 16 entries, placeholders match the C# calls -->
   <Botania.Matter.SelectMaterial>Select material: {0}</Botania.Matter.SelectMaterial>
   <Botania.Matter.SelectMaterialDesc>Pick a material for this flower to fabricate.</Botania.Matter.SelectMaterialDesc>
   <Botania.Matter.NoMaterial>no material selected</Botania.Matter.NoMaterial>
