@@ -84,6 +84,12 @@ namespace Botania
             Listing_Standard list = new Listing_Standard();
             list.Begin(inRect);
 
+            list.Label("Botania.SettingsDebugHeader".Translate());
+            list.CheckboxLabeled("Botania.SettingsDebugLogging".Translate(), ref s.debugLogging,
+                "Botania.SettingsDebugLoggingDesc".Translate());
+
+            list.GapLine();
+
             list.Label("Botania.SettingsStructureHeader".Translate());
             list.CheckboxLabeled("Botania.SettingsLimitStructureTargets".Translate(), ref s.limitStructureTargets,
                 "Botania.SettingsLimitTargetsDesc".Translate());
@@ -111,11 +117,6 @@ namespace Botania
             {
                 list.Label("Botania.SettingsUnlimited".Translate());
             }
-
-            list.GapLine();
-            list.Label("Botania.SettingsDebugHeader".Translate());
-            list.CheckboxLabeled("Botania.SettingsDebugLogging".Translate(), ref s.debugLogging,
-                "Botania.SettingsDebugLoggingDesc".Translate());
 
             list.GapLine();
             list.Label("Botania.SettingsRepairCost".Translate());
