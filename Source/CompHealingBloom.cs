@@ -495,6 +495,7 @@ namespace Botania
             {
                 return; // 断魔：CompTick 会立即清；这里不加新的
             }
+            BotaniaDebug.Log($"[Botania] 光环检查: auraDef={(auraDef != null ? "OK" : "NULL")} 有魔力源={(Core.FindSource(1f) != null)}");
 
             List<Pawn> inRange = new List<Pawn>();
             foreach (Thing thing in GenRadial.RadialDistinctThingsAround(parent.Position, map, Props.radius, true))
@@ -506,13 +507,16 @@ namespace Botania
                 }
                 inRange.Add(pawn);
             }
+            BotaniaDebug.Log($"[Botania] 光环范围: {inRange.Count} 人 → {string.Join(", ", inRange.ConvertAll(p => p.LabelShort).ToArray())}");
 
             for (int i = 0; i < inRange.Count; i++)
             {
                 Pawn pawn = inRange[i];
                 if (!auraTargets.Contains(pawn))
                 {
-                    if (pawn.health.GetOrAddHediff(auraDef) != null)
+                    Hediff added = pawn.health.GetOrAddHediff(auraDef);
+                    BotaniaDebug.Log($"[Botania] 光环添加: {pawn.LabelShort} GetOrAddHediff={(added != null ? "成功" : "失败")} 已有Hediff={pawn.health.hediffSet.GetFirstHediffOfDef(auraDef) != null}");
+                    if (added != null)
                     {
                         auraTargets.Add(pawn);
                     }
@@ -521,8 +525,11 @@ namespace Botania
             for (int i = auraTargets.Count - 1; i >= 0; i--)
             {
                 Pawn pawn = auraTargets[i];
-                if (pawn == null || pawn.Dead || !inRange.Contains(pawn))
+                bool dead = pawn == null || pawn.Dead;
+                bool outOfRange = !dead && !inRange.Contains(pawn);
+                if (dead || outOfRange)
                 {
+                    BotaniaDebug.Log($"[Botania] 光环移除: {(pawn != null ? pawn.LabelShort : "null")} 原因={(dead ? "死亡/空" : "离开范围")}");
                     if (pawn != null)
                     {
                         RemoveAuraFrom(pawn, auraDef);
@@ -530,6 +537,7 @@ namespace Botania
                     auraTargets.RemoveAt(i);
                 }
             }
+            BotaniaDebug.Log($"[Botania] 光环结果: 持有={auraTargets.Count} 人 → {string.Join(", ", auraTargets.ConvertAll(p => p != null ? p.LabelShort : "null").ToArray())}");
         }
 
         private void ClearAura()
