@@ -61,6 +61,12 @@ namespace Botania
         /// <summary>每次包扎消耗魔力。走 ManaDeviceCore.TryPay（凑够才扣）。</summary>
         public float manaPerTend = 200f;
 
+        /// <summary>治愈一处永久伤疤消耗魔力（2 级起）。走 ManaDeviceCore.TryPay（凑够才扣）。</summary>
+        public float manaPerScar = 500f;
+
+        /// <summary>修复一处断肢消耗魔力（3 级）。走 ManaDeviceCore.TryPay（凑够才扣）。</summary>
+        public float manaPerMissingPart = 2000f;
+
         // 存档键（本引擎把组件字段平铺在 Thing 下，必须带独特前缀）
         public string HaulColonistsKey => saveKeyPrefix + "HaulColonists";
         public string HaulAlliesKey => saveKeyPrefix + "HaulAllies";
@@ -310,27 +316,93 @@ namespace Botania
             return result;
         }
 
-        /// <summary>扣 200 魔力，按等级取前 N 个伤口 Tended(quality, maxQuality)。quality = Clamp(1.20 × potency, 0, maxQuality)；不用 TendUtility.DoTend（doctor=null 时质量锁 0.75）。</summary>
+        /// <summary>
+        /// 每轮（每人满 tendWorkTicks 后）按「先重后轻」执行三项，每项每轮只处理 1 个且各自独立付费：
+        /// ① 断肢（仅 Tier==2，manaPerMissingPart → RestorePart）
+        /// ② 永久伤疤（仅 Tier>=1，manaPerScar → HealthUtility.Cure）
+        /// ③ 常规包扎（manaPerTend → 前 WoundsPerPawn 个伤口 Tended）。
+        /// 付不起某项就跳过该项继续下一项，不整体放弃。返回本轮是否有任意一项付成，
+        /// 基类 SettleOnce 依赖它决定工作量是否清零（付成才清 0，否则封顶等下魔）。
+        /// </summary>
         private bool DoTend(Pawn patient)
         {
+            bool anyPaid = false;
+
+            // ① 修断肢（仅 3 级）：按 BodyDef.AllParts 定义顺序取第一个断肢
+            if (Tier == 2)
+            {
+                Hediff_MissingPart missing = null;
+                int bestIdx = int.MaxValue;
+                List<Hediff> hediffs = patient.health.hediffSet.hediffs;
+                for (int i = 0; i < hediffs.Count; i++)
+                {
+                    Hediff h = hediffs[i];
+                    if (h is Hediff_MissingPart mp && mp.Part != null)
+                    {
+                        int idx = patient.RaceProps.body.AllParts.IndexOf(mp.Part);
+                        if (idx >= 0 && idx < bestIdx)
+                        {
+                            bestIdx = idx;
+                            missing = mp;
+                        }
+                    }
+                }
+                if (missing != null && Core.TryPay(Props.manaPerMissingPart))
+                {
+                    patient.health.RestorePart(missing.Part);
+                    MakeScarMote(patient.Map, patient.Position.ToVector3Shifted() + Vector3.up * 0.5f);
+                    anyPaid = true;
+                }
+            }
+
+            // ② 治永久伤疤（仅 2 级起）：取第一个 IsPermanent 的 Hediff
+            if (Tier >= 1)
+            {
+                Hediff scar = null;
+                List<Hediff> hediffs = patient.health.hediffSet.hediffs;
+                for (int i = 0; i < hediffs.Count; i++)
+                {
+                    if (hediffs[i].IsPermanent())
+                    {
+                        scar = hediffs[i];
+                        break;
+                    }
+                }
+                if (scar != null && Core.TryPay(Props.manaPerScar))
+                {
+                    HealthUtility.Cure(scar);
+                    MakeScarMote(patient.Map, patient.Position.ToVector3Shifted() + Vector3.up * 0.5f);
+                    anyPaid = true;
+                }
+            }
+
+            // ③ 常规包扎：TendableNow + SortByTendPriority，取前 WoundsPerPawn 个
             List<Hediff> tendable = new List<Hediff>();
-            TendUtility.GetOptimalHediffsToTendWithSingleTreatment(patient, false, tendable);
-            if (tendable.Count == 0)
+            List<Hediff> allHediffs = patient.health.hediffSet.hediffs;
+            for (int i = 0; i < allHediffs.Count; i++)
             {
-                return true; // 没有可包扎伤口了，清掉计时即可（不算付成）
+                if (allHediffs[i].TendableNow())
+                {
+                    tendable.Add(allHediffs[i]);
+                }
             }
-            if (!Core.TryPay(Props.manaPerTend))
+            if (tendable.Count > 0)
             {
-                return false;
+                TendUtility.SortByTendPriority(tendable);
+                if (Core.TryPay(Props.manaPerTend))
+                {
+                    float quality = TendQuality;
+                    float maxQuality = TendMaxQuality;
+                    int n = Mathf.Min(WoundsPerPawn, tendable.Count);
+                    for (int i = 0; i < n; i++)
+                    {
+                        tendable[i].Tended(quality, maxQuality, i);
+                    }
+                    anyPaid = true;
+                }
             }
-            float quality = TendQuality;
-            float maxQuality = TendMaxQuality;
-            int n = Mathf.Min(WoundsPerPawn, tendable.Count);
-            for (int i = 0; i < n; i++)
-            {
-                tendable[i].Tended(quality, maxQuality, i);
-            }
-            return true;
+
+            return anyPaid;
         }
 
         private void CleanupWorkTicks(List<Pawn> patients)
@@ -712,6 +784,49 @@ namespace Botania
             if (moteColorField != null)
             {
                 moteColorField.SetValue(mote, HealGreen);
+            }
+            IntVec3 cell = new IntVec3(Mathf.RoundToInt(pos.x), 0, Mathf.RoundToInt(pos.z));
+            GenSpawn.Spawn(mote, cell, map, WipeMode.Vanish);
+            return mote;
+        }
+
+        private static readonly Color HealRed = new Color(220f / 255f, 60f / 255f, 50f / 255f);
+
+        /// <summary>治伤疤 / 修断肢成功时的红色光点：优先用专用 MoteDef，找不到回退到魔力微光。</summary>
+        private static Mote MakeScarMote(Map map, Vector3 pos)
+        {
+            if (map == null)
+            {
+                return null;
+            }
+            ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail("Botania_Mote_HealingScarMote");
+            if (def == null)
+            {
+                def = DefDatabase<ThingDef>.GetNamedSilentFail("Botania_Mote_MatterMote");
+            }
+            if (def == null)
+            {
+                return null;
+            }
+            Thing thing = ThingMaker.MakeThing(def);
+            Mote mote = thing as Mote;
+            if (mote == null)
+            {
+                return null;
+            }
+            mote.exactPosition = pos;
+            mote.Scale = 0.9f;
+            mote.yOffset = 0.35f;
+            if (!moteColorResolved)
+            {
+                moteColorResolved = true;
+                Type t = typeof(Mote);
+                moteColorField = t.GetField("instanceColor", BindingFlags.Public | BindingFlags.Instance)
+                    ?? t.GetField("color", BindingFlags.Public | BindingFlags.Instance);
+            }
+            if (moteColorField != null)
+            {
+                moteColorField.SetValue(mote, HealRed);
             }
             IntVec3 cell = new IntVec3(Mathf.RoundToInt(pos.x), 0, Mathf.RoundToInt(pos.z));
             GenSpawn.Spawn(mote, cell, map, WipeMode.Vanish);
