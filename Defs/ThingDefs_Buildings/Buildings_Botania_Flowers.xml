@@ -149,6 +149,81 @@
     <uiOrder>3207</uiOrder>
   </ThingDef>
 
+  <!-- ============================================================
+       愈伤花：医疗功能花。包扎 / 搬运 / 疗愈光环，三级随研究成长。
+       ============================================================ -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>Botania_HealingBloom</defName>
+    <designatorDropdown>Botania_ManaFlowers</designatorDropdown>
+    <label>愈伤花</label>
+    <description>很久以前她只是一株普通的白花，最怕看见流血和病痛。她学会了把魔力织成柔和的光，替受伤的人包好伤口，也把倒下的人轻轻送到床边。她喜欢看人重新站起来。随着对魔法的深入，她还会越来越强。</description>
+    <thingClass>Building</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <graphicData>
+      <texPath>Things/Item/Botania/HealingBloom</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1,1)</drawSize>
+      <shadowData>
+        <volume>(0.6,0.3,0.6)</volume>
+      </shadowData>
+    </graphicData>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.15</fillPercent>
+    <rotatable>false</rotatable>
+    <blockWind>false</blockWind>
+    <castEdgeShadows>false</castEdgeShadows>
+    <tickerType>Normal</tickerType>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <size>(1,1)</size>
+    <statBases>
+      <MaxHitPoints>80</MaxHitPoints>
+      <WorkToBuild>500</WorkToBuild>
+      <Mass>2</Mass>
+      <Flammability>1.0</Flammability>
+      <Beauty>1</Beauty>
+      <MarketValue>210</MarketValue>
+    </statBases>
+    <building>
+      <destroySound>BuildingDestroyed_Soft_Small</destroySound>
+    </building>
+    <costList>
+      <Botania_Petal_Green>4</Botania_Petal_Green>
+      <Botania_ManaPowder>4</Botania_ManaPowder>
+    </costList>
+    <comps>
+      <li Class="Botania.CompProperties_HealingBloom">
+        <radius>5</radius>
+        <healingAuraDef>Botania_HealingAura</healingAuraDef>
+        <tendWorkTicks>600</tendWorkTicks>
+        <tendQuality>1.20</tendQuality>
+        <tendMaxQuality>0.70</tendMaxQuality>
+        <manaPerTend>200</manaPerTend>
+        <workIntervalTicks>60</workIntervalTicks>
+        <retryIntervalTicks>60</retryIntervalTicks>
+        <inspectWorkingKey>Botania.HealingBloomWorking</inspectWorkingKey>
+        <inspectNoManaKey>Botania.HealingBloomNoMana</inspectNoManaKey>
+        <saveKeyPrefix>botaniaHealingBloom</saveKeyPrefix>
+      </li>
+      <li Class="Botania.CompProperties_RadiusRing">
+        <radius>5</radius>
+      </li>
+    </comps>
+    <placeWorkers>
+      <li>Botania.PlaceWorker_RadiusFromComp</li>
+    </placeWorkers>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <designationCategory>Botania</designationCategory>
+    <thingCategories>
+      <li>BotaniaBuildings</li>
+    </thingCategories>
+    <researchPrerequisites>
+      <li>Botania_HealingBloomStudy</li>
+    </researchPrerequisites>
+    <uiOrder>3208</uiOrder>
+  </ThingDef>
+
   
 
 </Defs>

@@ -1,0 +1,764 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using RimWorld;
+using UnityEngine;
+using Verse;
+
+namespace Botania
+{
+    /// <summary>
+    /// 愈伤花（医疗功能花）：用魔力替范围内倒地/受伤的小人包扎、搬运回床，
+    /// 并张开一个疗愈光环（加快伤口愈合与免疫获得）。
+    ///
+    /// 框架：props 继承 <see cref="CompProperties_ManaDevice"/>，comp 继承 <see cref="CompManaDevice"/>。
+    /// 找魔力源 / 定时结算 / 存档 / inspect 的状态提示全部交给 <see cref="ManaDeviceCore"/>。
+    /// 唯一的节流是基类的 workIntervalTicks（60 tick）；包扎的 600 tick 是「工作量累积」，
+    /// 不是第二层扫描节流（每个病人独立累加，满 600 才 Tended 一次）。
+    ///
+    /// 探针验证（_ProbeN.cs，编译后已删）：
+    ///   · ImmunityGainSpeedFactor 是 Building 类 Stat，唯一读取处是 ImmunityGainSpeed 的
+    ///     StatPart_BedStat（读的是床的 stat）；给 Pawn 的 Hediff 挂它没有效果。
+    ///   · Pawn 真正生效的是 ImmunityGainSpeed（PawnHealth 类，ImmunityRecord.cs:37 直接读取），
+    ///     InjuryHealingFactor 同为 PawnHealth 类（Pawn_HealthTracker.cs:1178 直接读取）。
+    ///   故 HediffDef 用 ImmunityGainSpeed +0.1、InjuryHealingFactor +0.1（任务书数值表写的是
+    ///   ImmunityGainSpeedFactor，已按探针结果改用真正生效的 Stat；见报告「不确定的问题」）。
+    /// </summary>
+    public class CompProperties_HealingBloom : CompProperties_ManaDevice
+    {
+        /// <summary>疗愈光环 / 包扎 / 搬运的作用半径（格）。</summary>
+        public float radius = 5f;
+
+        /// <summary>疗愈光环的 HediffDef。</summary>
+        public string healingAuraDef = "Botania_HealingAura";
+
+        /// <summary>单个伤口的工作量（tick）= JobDriver_TendPatient.BaseTendDuration。</summary>
+        public int tendWorkTicks = 600;
+
+        /// <summary>包扎质量（10 级医疗：0.20 + 0.10×10）。</summary>
+        public float tendQuality = 1.20f;
+
+        /// <summary>包扎质量上限。</summary>
+        public float tendMaxQuality = 0.70f;
+
+        /// <summary>每次包扎消耗魔力。走 ManaDeviceCore.TryPay（凑够才扣）。</summary>
+        public float manaPerTend = 200f;
+
+        // 存档键（本引擎把组件字段平铺在 Thing 下，必须带独特前缀）
+        public string HaulColonistsKey => saveKeyPrefix + "HaulColonists";
+        public string HaulAlliesKey => saveKeyPrefix + "HaulAllies";
+        public string HaulEnemiesKey => saveKeyPrefix + "HaulEnemies";
+        public string AuraTargetsKey => saveKeyPrefix + "AuraTargets";
+        public string WorkTicksPawnsKey => saveKeyPrefix + "WorkTicksPawns";
+        public string WorkTicksValuesKey => saveKeyPrefix + "WorkTicksValues";
+
+        public CompProperties_HealingBloom()
+        {
+            compClass = typeof(CompHealingBloom);
+            saveKeyPrefix = "botaniaHealingBloom";
+            // 60 tick 扫描一次；成功/失败同间隔，保持固定节奏。
+            workIntervalTicks = 60;
+            retryIntervalTicks = 60;
+            manaPerWork = 200f;
+        }
+
+        public override IEnumerable<string> ConfigErrors(ThingDef parentDef)
+        {
+            foreach (string error in base.ConfigErrors(parentDef))
+            {
+                yield return error;
+            }
+            if (radius <= 0f)
+            {
+                yield return "radius must be greater than 0.";
+            }
+            if (tendWorkTicks <= 0)
+            {
+                yield return "tendWorkTicks must be greater than 0.";
+            }
+            if (healingAuraDef.NullOrEmpty())
+            {
+                yield return "healingAuraDef must not be empty.";
+            }
+        }
+    }
+
+    public class CompHealingBloom : CompManaDevice, IDynamicRingRadius
+    {
+        // 派系优先级：殖民者 > 友军 > 敌军
+        private const int TierColonist = 0;
+        private const int TierAlly = 1;
+        private const int TierEnemy = 2;
+
+        private bool haulColonists = true;
+        private bool haulAllies = true;
+        private bool haulEnemies = true;
+
+        /// <summary>当前获得疗愈光环的小人（存档，用于断魔时精确移除）。</summary>
+        private readonly List<Pawn> auraTargets = new List<Pawn>();
+
+        /// <summary>每个病人独立累积的包扎工作量（tick）。</summary>
+        private readonly Dictionary<Pawn, int> workTicks = new Dictionary<Pawn, int>();
+
+        /// <summary>包扎过程中每人身上最多 3 个绿色光点。</summary>
+        private readonly Dictionary<Pawn, List<Mote>> woundMotes = new Dictionary<Pawn, List<Mote>>();
+
+        private class HaulAnim
+        {
+            public Pawn pawn;
+            public Mote mote;
+            public Vector3 from;
+            public Vector3 to;
+            public int startTick;
+            public int duration = 30;
+            public IntVec3 destCell;
+        }
+
+        /// <summary>正在播「花托飞向伤员」动画、随后触发 PawnFlyer 的条目。</summary>
+        private readonly List<HaulAnim> haulAnims = new List<HaulAnim>();
+
+        private ResearchProjectDef advResearch;
+        private ResearchProjectDef ultResearch;
+        private bool advResolved;
+        private bool ultResolved;
+
+        public CompProperties_HealingBloom Props => (CompProperties_HealingBloom)props;
+
+        /// <summary>给 CompRadiusRing 用：半径固定 5 格。</summary>
+        public float CurrentRingRadius => Props.radius;
+
+        private ResearchProjectDef AdvResearch
+        {
+            get
+            {
+                if (!advResolved)
+                {
+                    advResearch = DefDatabase<ResearchProjectDef>.GetNamedSilentFail("Botania_FuncAdvanced");
+                    advResolved = true;
+                }
+                return advResearch;
+            }
+        }
+
+        private ResearchProjectDef UltResearch
+        {
+            get
+            {
+                if (!ultResolved)
+                {
+                    ultResearch = DefDatabase<ResearchProjectDef>.GetNamedSilentFail("Botania_FuncUltimate");
+                    ultResolved = true;
+                }
+                return ultResearch;
+            }
+        }
+
+        /// <summary>研究档位：0 基础 / 1 进阶 / 2 终极。</summary>
+        private int Tier
+        {
+            get
+            {
+                ResearchProjectDef ult = UltResearch;
+                if (ult != null && ult.IsFinished)
+                {
+                    return 2;
+                }
+                ResearchProjectDef adv = AdvResearch;
+                if (adv != null && adv.IsFinished)
+                {
+                    return 1;
+                }
+                return 0;
+            }
+        }
+
+        /// <summary>同时照顾人数（1 / 3 / 5）。</summary>
+        private int MaxPawns => Tier == 2 ? 5 : (Tier == 1 ? 3 : 1);
+
+        /// <summary>每人每轮包扎伤口数（1 / 2 / 3）。</summary>
+        private int WoundsPerPawn => Tier == 2 ? 3 : (Tier == 1 ? 2 : 1);
+
+        // ---------- 框架钩子：整套周期自己控制付款（并发多人各付各的 200），只复用基类的调度/取魔/存档 ----------
+
+        /// <summary>
+        /// 覆写整套周期：基类是「一次结算扣一次固定额」，这里是「每个病人满 600 tick 各扣一次 200」，
+        /// 因此自己控制付款，只复用 ManaDeviceCore 的调度、找源与存档。
+        /// </summary>
+        protected override bool SettleOnce()
+        {
+            bool anyPaid = false;
+
+            // 1) 包扎：收集目标 → 每人独立累积工作量 → 满 600 扣 200 并 Tended
+            List<Pawn> patients = CollectPatients();
+            for (int i = 0; i < patients.Count; i++)
+            {
+                Pawn p = patients[i];
+                int ticks;
+                if (!workTicks.TryGetValue(p, out ticks))
+                {
+                    ticks = 0;
+                }
+                ticks += DeviceProps.workIntervalTicks;
+                if (ticks >= Props.tendWorkTicks)
+                {
+                    if (DoTend(p))
+                    {
+                        ticks = 0;
+                        anyPaid = true;
+                    }
+                    else
+                    {
+                        // 魔力不足：工作量封顶，来魔后下一 tick 立刻包扎（不无限累积）
+                        ticks = Props.tendWorkTicks;
+                    }
+                }
+                workTicks[p] = ticks;
+
+                // 包扎过程中持续发绿色光点（每人最多 3 个）
+                EmitWoundMotes(p);
+            }
+            CleanupWorkTicks(patients);
+
+            // 2) 疗愈光环：有魔力网络时覆盖范围内所有小人
+            UpdateAura();
+
+            // 3) 搬运：居住区内倒地且需要包扎的伤员，按派系 + 失血排序飞回花旁
+            TryHaul();
+
+            Core.ScheduleNext(anyPaid);
+            return anyPaid;
+        }
+
+        // 基类要求实现的两个抽象钩子：整套周期已被 SettleOnce 覆写，这里只做保守默认。
+        protected override bool WantsWork()
+        {
+            return false;
+        }
+
+        protected override void DoWork(int ticks)
+        {
+        }
+
+        public override void CompTick()
+        {
+            base.CompTick(); // 基类负责 60 tick 节流 → SettleOnce
+
+            // 「断魔立即移除」：每 tick 检查，魔力网络消失就清光环（只在有目标时查询，开销可忽略）
+            if (auraTargets.Count > 0 && Core.FindSource(1f) == null)
+            {
+                ClearAura();
+            }
+
+            UpdateHaulAnims();
+        }
+
+        // ---------- 包扎 ----------
+
+        /// <summary>范围内需要包扎的小人，按派系 + 失血降序，取前 MaxPawns 个。</summary>
+        private List<Pawn> CollectPatients()
+        {
+            List<Pawn> result = new List<Pawn>();
+            Map map = parent.Map;
+            if (map == null)
+            {
+                return result;
+            }
+            foreach (Thing thing in GenRadial.RadialDistinctThingsAround(parent.Position, map, Props.radius, true))
+            {
+                Pawn pawn = thing as Pawn;
+                if (pawn == null || pawn.Dead || !pawn.Spawned || pawn.Map != map)
+                {
+                    continue;
+                }
+                if (!pawn.health.HasHediffsNeedingTend() || !AllowedByFaction(pawn))
+                {
+                    continue;
+                }
+                result.Add(pawn);
+            }
+            SortByPriority(result);
+            if (result.Count > MaxPawns)
+            {
+                result.RemoveRange(MaxPawns, result.Count - MaxPawns);
+            }
+            return result;
+        }
+
+        /// <summary>扣 200 魔力，按等级取前 N 个伤口 Tended(1.20, 0.7)。不用 TendUtility.DoTend（doctor=null 时质量锁 0.75）。</summary>
+        private bool DoTend(Pawn patient)
+        {
+            List<Hediff> tendable = new List<Hediff>();
+            TendUtility.GetOptimalHediffsToTendWithSingleTreatment(patient, false, tendable);
+            if (tendable.Count == 0)
+            {
+                return true; // 没有可包扎伤口了，清掉计时即可（不算付成）
+            }
+            if (!Core.TryPay(Props.manaPerTend))
+            {
+                return false;
+            }
+            int n = Mathf.Min(WoundsPerPawn, tendable.Count);
+            for (int i = 0; i < n; i++)
+            {
+                tendable[i].Tended(Props.tendQuality, Props.tendMaxQuality, i);
+            }
+            return true;
+        }
+
+        private void CleanupWorkTicks(List<Pawn> patients)
+        {
+            List<Pawn> stale = null;
+            foreach (KeyValuePair<Pawn, int> pair in workTicks)
+            {
+                if (!patients.Contains(pair.Key))
+                {
+                    if (stale == null)
+                    {
+                        stale = new List<Pawn>();
+                    }
+                    stale.Add(pair.Key);
+                }
+            }
+            if (stale != null)
+            {
+                for (int i = 0; i < stale.Count; i++)
+                {
+                    workTicks.Remove(stale[i]);
+                    ClearWoundMotes(stale[i]);
+                }
+            }
+        }
+
+        // ---------- 疗愈光环 ----------
+
+        private void UpdateAura()
+        {
+            Map map = parent.Map;
+            if (map == null)
+            {
+                return;
+            }
+            HediffDef auraDef = DefDatabase<HediffDef>.GetNamedSilentFail(Props.healingAuraDef);
+            if (auraDef == null)
+            {
+                return;
+            }
+            if (Core.FindSource(1f) == null)
+            {
+                return; // 断魔：CompTick 会立即清；这里不加新的
+            }
+
+            List<Pawn> inRange = new List<Pawn>();
+            foreach (Thing thing in GenRadial.RadialDistinctThingsAround(parent.Position, map, Props.radius, true))
+            {
+                Pawn pawn = thing as Pawn;
+                if (pawn == null || pawn.Dead || !pawn.Spawned || pawn.Map != map)
+                {
+                    continue;
+                }
+                inRange.Add(pawn);
+            }
+
+            for (int i = 0; i < inRange.Count; i++)
+            {
+                Pawn pawn = inRange[i];
+                if (!auraTargets.Contains(pawn))
+                {
+                    if (pawn.health.GetOrAddHediff(auraDef) != null)
+                    {
+                        auraTargets.Add(pawn);
+                    }
+                }
+            }
+            for (int i = auraTargets.Count - 1; i >= 0; i--)
+            {
+                Pawn pawn = auraTargets[i];
+                if (pawn == null || pawn.Dead || !inRange.Contains(pawn))
+                {
+                    if (pawn != null)
+                    {
+                        RemoveAuraFrom(pawn, auraDef);
+                    }
+                    auraTargets.RemoveAt(i);
+                }
+            }
+        }
+
+        private void ClearAura()
+        {
+            HediffDef auraDef = DefDatabase<HediffDef>.GetNamedSilentFail(Props.healingAuraDef);
+            for (int i = 0; i < auraTargets.Count; i++)
+            {
+                Pawn pawn = auraTargets[i];
+                if (pawn != null && auraDef != null)
+                {
+                    RemoveAuraFrom(pawn, auraDef);
+                }
+            }
+            auraTargets.Clear();
+        }
+
+        private static void RemoveAuraFrom(Pawn pawn, HediffDef def)
+        {
+            Hediff h = pawn.health.hediffSet.GetFirstHediffOfDef(def);
+            if (h != null)
+            {
+                pawn.health.RemoveHediff(h);
+            }
+        }
+
+        // ---------- 搬运 ----------
+
+        /// <summary>居住区内倒地、需要包扎、派系开关允许的小人；按派系 + 失血降序，每轮最多搬 MaxPawns（上限 3）。</summary>
+        private void TryHaul()
+        {
+            Map map = parent.Map;
+            if (map == null)
+            {
+                return;
+            }
+            List<Pawn> downed = new List<Pawn>();
+            foreach (Thing thing in GenRadial.RadialDistinctThingsAround(parent.Position, map, Props.radius, true))
+            {
+                Pawn pawn = thing as Pawn;
+                if (pawn == null || pawn.Dead || !pawn.Spawned || pawn.Map != map)
+                {
+                    continue;
+                }
+                if (!pawn.Downed || !pawn.health.HasHediffsNeedingTend())
+                {
+                    continue;
+                }
+                if (!map.areaManager.Home[pawn.Position] || !AllowedByFaction(pawn))
+                {
+                    continue;
+                }
+                if (haulAnims.Exists(a => a.pawn == pawn))
+                {
+                    continue; // 正在飞
+                }
+                downed.Add(pawn);
+            }
+            if (downed.Count == 0)
+            {
+                return;
+            }
+            SortByPriority(downed);
+            int count = Mathf.Min(Mathf.Min(MaxPawns, 3), downed.Count);
+            for (int i = 0; i < count; i++)
+            {
+                StartHaul(downed[i]);
+            }
+        }
+
+        private void StartHaul(Pawn pawn)
+        {
+            Map map = parent.Map;
+            if (map == null)
+            {
+                return;
+            }
+            IntVec3 dest;
+            Building_Bed bed = RestUtility.FindBedFor(pawn, pawn, false, false, pawn.GuestStatus);
+            if (bed != null && map.reservationManager.CanReserve(pawn, new LocalTargetInfo(bed)))
+            {
+                dest = bed.Position;
+            }
+            else
+            {
+                dest = CellFinder.StandableCellNear(parent.Position, map, Props.radius);
+            }
+
+            Vector3 from = parent.Position.ToVector3Shifted() + Vector3.up * 0.5f;
+            Vector3 to = pawn.Position.ToVector3Shifted() + Vector3.up * 0.5f;
+            haulAnims.Add(new HaulAnim
+            {
+                pawn = pawn,
+                mote = MakeGreenMote(map, from),
+                from = from,
+                to = to,
+                startTick = Find.TickManager.TicksGame,
+                destCell = dest
+            });
+        }
+
+        /// <summary>动画①（花托飞向伤员）逐 tick 插值；走完触发动画② PawnFlyer 飞回落点。</summary>
+        private void UpdateHaulAnims()
+        {
+            if (haulAnims.Count == 0)
+            {
+                return;
+            }
+            int now = Find.TickManager.TicksGame;
+            for (int i = haulAnims.Count - 1; i >= 0; i--)
+            {
+                HaulAnim a = haulAnims[i];
+                float t = (now - a.startTick) / (float)a.duration;
+                if (a.mote == null || a.mote.Destroyed)
+                {
+                    haulAnims.RemoveAt(i);
+                    CompleteHaul(a);
+                    continue;
+                }
+                if (t >= 1f)
+                {
+                    a.mote.Destroy();
+                    haulAnims.RemoveAt(i);
+                    CompleteHaul(a);
+                    continue;
+                }
+                a.mote.exactPosition = Vector3.Lerp(a.from, a.to, t);
+            }
+        }
+
+        private static void CompleteHaul(HaulAnim a)
+        {
+            if (a.pawn == null || a.pawn.Dead || !a.pawn.Spawned || a.pawn.Map == null)
+            {
+                return;
+            }
+            Map map = a.pawn.Map;
+            PawnFlyer flyer = PawnFlyer.MakeFlyer(ThingDefOf.PawnFlyer, a.pawn, a.destCell, null, null);
+            if (flyer != null)
+            {
+                GenSpawn.Spawn(flyer, a.destCell, map);
+            }
+        }
+
+        // ---------- 派系 / 排序 ----------
+
+        private bool AllowedByFaction(Pawn pawn)
+        {
+            int tier = FactionTier(pawn);
+            if (tier == TierColonist)
+            {
+                return haulColonists;
+            }
+            if (tier == TierAlly)
+            {
+                return haulAllies;
+            }
+            return haulEnemies;
+        }
+
+        private static int FactionTier(Pawn pawn)
+        {
+            if (pawn.Faction == Faction.OfPlayer)
+            {
+                return TierColonist;
+            }
+            if (pawn.Faction == null)
+            {
+                return TierAlly;
+            }
+            FactionRelationKind rel = pawn.Faction.RelationKindWith(Faction.OfPlayer);
+            return rel == FactionRelationKind.Hostile ? TierEnemy : TierAlly;
+        }
+
+        private static void SortByPriority(List<Pawn> list)
+        {
+            list.Sort(delegate (Pawn a, Pawn b)
+            {
+                int ta = FactionTier(a);
+                int tb = FactionTier(b);
+                if (ta != tb)
+                {
+                    return ta.CompareTo(tb);
+                }
+                return b.health.hediffSet.BleedRateTotal.CompareTo(a.health.hediffSet.BleedRateTotal);
+            });
+        }
+
+        // ---------- 粒子 ----------
+
+        private static FieldInfo moteColorField;
+        private static bool moteColorResolved;
+        private static readonly Color HealGreen = new Color(0.35f, 1f, 0.5f);
+
+        private void EmitWoundMotes(Pawn pawn)
+        {
+            List<Mote> list;
+            if (!woundMotes.TryGetValue(pawn, out list))
+            {
+                list = new List<Mote>();
+                woundMotes[pawn] = list;
+            }
+            list.RemoveAll(m => m == null || m.Destroyed);
+            while (list.Count < 3)
+            {
+                Vector3 pos = pawn.Position.ToVector3Shifted()
+                    + new Vector3(Rand.Range(-0.4f, 0.4f), 0f, Rand.Range(-0.4f, 0.4f));
+                Mote mote = MakeGreenMote(pawn.Map, pos);
+                if (mote == null)
+                {
+                    break;
+                }
+                list.Add(mote);
+            }
+        }
+
+        private void ClearWoundMotes(Pawn pawn)
+        {
+            List<Mote> list;
+            if (!woundMotes.TryGetValue(pawn, out list))
+            {
+                return;
+            }
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (list[i] != null && !list[i].Destroyed)
+                {
+                    list[i].Destroy();
+                }
+            }
+            woundMotes.Remove(pawn);
+        }
+
+        private static Mote MakeGreenMote(Map map, Vector3 pos)
+        {
+            if (map == null)
+            {
+                return null;
+            }
+            ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail("Botania_Mote_MatterMote");
+            if (def == null)
+            {
+                def = DefDatabase<ThingDef>.GetNamedSilentFail("Mote_SparkThrownFastBlue");
+            }
+            if (def == null)
+            {
+                return null;
+            }
+            Thing thing = ThingMaker.MakeThing(def);
+            Mote mote = thing as Mote;
+            if (mote == null)
+            {
+                return null;
+            }
+            mote.exactPosition = pos;
+            mote.Scale = 0.9f;
+            mote.yOffset = 0.35f;
+            if (!moteColorResolved)
+            {
+                moteColorResolved = true;
+                Type t = typeof(Mote);
+                moteColorField = t.GetField("instanceColor", BindingFlags.Public | BindingFlags.Instance)
+                    ?? t.GetField("color", BindingFlags.Public | BindingFlags.Instance);
+            }
+            if (moteColorField != null)
+            {
+                moteColorField.SetValue(mote, HealGreen);
+            }
+            IntVec3 cell = new IntVec3(Mathf.RoundToInt(pos.x), 0, Mathf.RoundToInt(pos.z));
+            GenSpawn.Spawn(mote, cell, map, WipeMode.Vanish);
+            return mote;
+        }
+
+        // ---------- Gizmo / inspect ----------
+
+        public override IEnumerable<Gizmo> CompGetGizmosExtra()
+        {
+            foreach (Gizmo gizmo in base.CompGetGizmosExtra())
+            {
+                yield return gizmo;
+            }
+            yield return new Command_Toggle
+            {
+                defaultLabel = "Botania.HealingBloom.HaulColonists".Translate(),
+                defaultDesc = "Botania.HealingBloom.HaulColonistsDesc".Translate(),
+                isActive = () => haulColonists,
+                toggleAction = () => haulColonists = !haulColonists
+            };
+            yield return new Command_Toggle
+            {
+                defaultLabel = "Botania.HealingBloom.HaulAllies".Translate(),
+                defaultDesc = "Botania.HealingBloom.HaulAlliesDesc".Translate(),
+                isActive = () => haulAllies,
+                toggleAction = () => haulAllies = !haulAllies
+            };
+            yield return new Command_Toggle
+            {
+                defaultLabel = "Botania.HealingBloom.HaulEnemies".Translate(),
+                defaultDesc = "Botania.HealingBloom.HaulEnemiesDesc".Translate(),
+                isActive = () => haulEnemies,
+                toggleAction = () => haulEnemies = !haulEnemies
+            };
+        }
+
+        public override string CompInspectStringExtra()
+        {
+            string baseStr = base.CompInspectStringExtra();
+            string mine = "Botania.HealingBloom.Inspect".Translate(
+                Tier + 1,
+                workTicks.Count,
+                auraTargets.Count);
+            return baseStr.NullOrEmpty() ? mine : baseStr + "\n" + mine;
+        }
+
+        public override void PostDeSpawn(Map map, DestroyMode mode = DestroyMode.Vanish)
+        {
+            ClearAura();
+            for (int i = 0; i < haulAnims.Count; i++)
+            {
+                if (haulAnims[i].mote != null && !haulAnims[i].mote.Destroyed)
+                {
+                    haulAnims[i].mote.Destroy();
+                }
+            }
+            haulAnims.Clear();
+            List<Pawn> keys = new List<Pawn>(woundMotes.Keys);
+            for (int i = 0; i < keys.Count; i++)
+            {
+                ClearWoundMotes(keys[i]);
+            }
+            workTicks.Clear();
+            base.PostDeSpawn(map, mode);
+        }
+
+        // ---------- 存档（所有自建键带 botaniaHealingBloom 前缀；基类键由 saveKeyPrefix 生成） ----------
+
+        public override void PostExposeData()
+        {
+            base.PostExposeData();
+
+            Scribe_Values.Look(ref haulColonists, Props.HaulColonistsKey, true);
+            Scribe_Values.Look(ref haulAllies, Props.HaulAlliesKey, true);
+            Scribe_Values.Look(ref haulEnemies, Props.HaulEnemiesKey, true);
+
+            List<Pawn> auraSaved = auraTargets;
+            Scribe_Collections.Look(ref auraSaved, Props.AuraTargetsKey, LookMode.Reference);
+
+            List<Pawn> wtPawns = new List<Pawn>(workTicks.Keys);
+            List<int> wtValues = new List<int>(workTicks.Values);
+            Scribe_Collections.Look(ref wtPawns, Props.WorkTicksPawnsKey, LookMode.Reference);
+            Scribe_Collections.Look(ref wtValues, Props.WorkTicksValuesKey, LookMode.Value);
+
+            if (Scribe.mode == LoadSaveMode.LoadingVars)
+            {
+                auraTargets.Clear();
+                if (auraSaved != null)
+                {
+                    for (int i = 0; i < auraSaved.Count; i++)
+                    {
+                        if (auraSaved[i] != null)
+                        {
+                            auraTargets.Add(auraSaved[i]);
+                        }
+                    }
+                }
+                workTicks.Clear();
+                if (wtPawns != null && wtValues != null)
+                {
+                    int n = Mathf.Min(wtPawns.Count, wtValues.Count);
+                    for (int i = 0; i < n; i++)
+                    {
+                        if (wtPawns[i] != null)
+                        {
+                            workTicks[wtPawns[i]] = wtValues[i];
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -28,4 +28,28 @@
     </stages>
   </HediffDef>
 
+  <!-- ============================================================
+        愈伤花的疗愈光环。
+        注意：ImmunityGainSpeedFactor 是 Building 类 Stat，唯一读取处是
+        ImmunityGainSpeed 的 StatPart_BedStat（读的是床），给 Pawn 无效；
+        这里改用 PawnHealth 类、真正被 Pawn 读取的 ImmunityGainSpeed。
+        ============================================================ -->
+
+  <HediffDef>
+    <defName>Botania_HealingAura</defName>
+    <hediffClass>HediffWithComps</hediffClass>
+    <label>疗愈光环</label>
+    <description>柔和的绿光裹着伤口，身体愈合得更快，抵抗疾病的力量也在慢慢累积。光环散去后一切照旧。</description>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <statOffsets>
+          <ImmunityGainSpeed>0.1</ImmunityGainSpeed>
+          <InjuryHealingFactor>0.1</InjuryHealingFactor>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
 </Defs>

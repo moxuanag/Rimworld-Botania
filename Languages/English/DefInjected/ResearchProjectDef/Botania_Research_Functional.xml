@@ -16,4 +16,6 @@
   <Botania_MatterFlowerStudy.label>matter flower</Botania_MatterFlowerStudy.label>
   <Botania_StormBloomStudy.description>Catches the power that leaks from short-circuited grids. Unlocks the storm bloom, turning discharge into mana when wires short; its small buffer only saves the first part.</Botania_StormBloomStudy.description>
   <Botania_StormBloomStudy.label>storm bloom</Botania_StormBloomStudy.label>
+  <Botania_HealingBloomStudy.label>healing bloom</Botania_HealingBloomStudy.label>
+  <Botania_HealingBloomStudy.description>A flower that tends the wounded. Unlocks the healing bloom: it uses mana to dress injuries nearby, brings downed people back to bed, and spreads an aura that speeds recovery.</Botania_HealingBloomStudy.description>
 </LanguageData>

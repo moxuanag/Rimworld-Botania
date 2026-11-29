@@ -389,4 +389,15 @@
   <Botania.Matter.StatMaterial>material</Botania.Matter.StatMaterial>
   <Botania.Matter.StatCount>quantity</Botania.Matter.StatCount>
   <Botania.Matter.StatCost>mana formula</Botania.Matter.StatCost>
+
+  <!-- Healing Bloom -->
+  <Botania.HealingBloom.HaulColonists>haul colonists</Botania.HealingBloom.HaulColonists>
+  <Botania.HealingBloom.HaulColonistsDesc>Whether to carry downed colonists needing tend inside the home area back to bed.</Botania.HealingBloom.HaulColonistsDesc>
+  <Botania.HealingBloom.HaulAllies>haul allies</Botania.HealingBloom.HaulAllies>
+  <Botania.HealingBloom.HaulAlliesDesc>Whether to carry downed allies needing tend inside the home area back to bed.</Botania.HealingBloom.HaulAlliesDesc>
+  <Botania.HealingBloom.HaulEnemies>haul enemies</Botania.HealingBloom.HaulEnemies>
+  <Botania.HealingBloom.HaulEnemiesDesc>Whether to carry downed enemies needing tend inside the home area back to bed. Enemies are still tended normally; faction relations are unchanged.</Botania.HealingBloom.HaulEnemiesDesc>
+  <Botania.HealingBloom.Inspect>Tier {0} · tending {1} · aura on {2}</Botania.HealingBloom.Inspect>
+  <Botania.HealingBloomWorking>Tending and caring for the wounded</Botania.HealingBloomWorking>
+  <Botania.HealingBloomNoMana>Not enough mana; healing has stopped</Botania.HealingBloomNoMana>
 </LanguageData>

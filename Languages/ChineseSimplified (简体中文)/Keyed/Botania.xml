@@ -389,4 +389,15 @@
   <Botania.Matter.StatMaterial>当前材料</Botania.Matter.StatMaterial>
   <Botania.Matter.StatCount>生产数量</Botania.Matter.StatCount>
   <Botania.Matter.StatCost>魔力公式</Botania.Matter.StatCost>
+
+  <!-- 愈伤花 -->
+  <Botania.HealingBloom.HaulColonists>搬运殖民者</Botania.HealingBloom.HaulColonists>
+  <Botania.HealingBloom.HaulColonistsDesc>是否把居住区内倒地、需要包扎的殖民者送回床边。</Botania.HealingBloom.HaulColonistsDesc>
+  <Botania.HealingBloom.HaulAllies>搬运友军</Botania.HealingBloom.HaulAllies>
+  <Botania.HealingBloom.HaulAlliesDesc>是否搬运居住区内倒地、需要包扎的友军。</Botania.HealingBloom.HaulAlliesDesc>
+  <Botania.HealingBloom.HaulEnemies>搬运敌军</Botania.HealingBloom.HaulEnemies>
+  <Botania.HealingBloom.HaulEnemiesDesc>是否搬运居住区内倒地、需要包扎的敌军。敌军照常包扎，不改变派系关系。</Botania.HealingBloom.HaulEnemiesDesc>
+  <Botania.HealingBloom.Inspect>等级 {0} · 包扎中 {1} 人 · 光环覆盖 {2} 人</Botania.HealingBloom.Inspect>
+  <Botania.HealingBloomWorking>正在包扎与照顾伤员</Botania.HealingBloomWorking>
+  <Botania.HealingBloomNoMana>魔力不足，疗愈停摆</Botania.HealingBloomNoMana>
 </LanguageData>

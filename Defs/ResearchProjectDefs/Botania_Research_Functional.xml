@@ -163,4 +163,20 @@
     <researchViewY>5.60</researchViewY>
   </ResearchProjectDef>
 
+  <!-- ===== 愈伤花：包扎 / 搬运 / 疗愈光环的医疗花（x=5.5, y=2.8） ===== -->
+
+  <ResearchProjectDef>
+    <defName>Botania_HealingBloomStudy</defName>
+    <label>愈伤花</label>
+    <description>一朵替人料理伤口的花。解锁愈伤花：她会用魔力替附近的人包扎，把倒下的伤员带回床边，并在身边张开加快康复的光环。</description>
+    <baseCost>1000</baseCost>
+    <techLevel>Industrial</techLevel>
+    <tab>Botania</tab>
+    <prerequisites>
+      <li>Botania_FunctionalI</li>
+    </prerequisites>
+    <researchViewX>5.50</researchViewX>
+    <researchViewY>2.80</researchViewY>
+  </ResearchProjectDef>
+
 </Defs>

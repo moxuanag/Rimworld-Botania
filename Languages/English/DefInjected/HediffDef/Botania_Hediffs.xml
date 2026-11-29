@@ -21,4 +21,6 @@
   <Botania_WorkFatigue.stages.li0.label>work fatigue</Botania_WorkFatigue.stages.li0.label>
   <Botania_WorkFatigue.stages.li1.label>work fatigue</Botania_WorkFatigue.stages.li1.label>
   <Botania_WorkFatigue.stages.li2.label>work fatigue</Botania_WorkFatigue.stages.li2.label>
+  <Botania_HealingAura.label>healing aura</Botania_HealingAura.label>
+  <Botania_HealingAura.description>A gentle green light wraps the wounds; the body knits faster and gathers strength against disease. When the light fades, everything returns to normal.</Botania_HealingAura.description>
 </LanguageData>
