@@ -1,0 +1,4 @@
+﻿docs: 保存各模组 Steam 创意工坊描述文案
+
+- Botania / 粮 / CK Speed 三份 BBCode 版与纯文本版
+- 记录引擎读取 About.xml 的 <description> 而非 Describe.html（ModMetaData.cs:697）
