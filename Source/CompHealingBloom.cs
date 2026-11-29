@@ -446,24 +446,37 @@ namespace Botania
                 return;
             }
             List<Pawn> downed = new List<Pawn>();
-            foreach (Thing thing in GenRadial.RadialDistinctThingsAround(parent.Position, map, Props.radius, true))
+            foreach (Pawn pawn in map.mapPawns.SpawnedDownedPawns)
             {
-                Pawn pawn = thing as Pawn;
+                // ① 非空、未死、已生成、属于本图（SpawnedDownedPawns 已保证大部分，仍逐条兜底）
                 if (pawn == null || pawn.Dead || !pawn.Spawned || pawn.Map != map)
                 {
                     continue;
                 }
+                // ② 倒地且需要包扎
                 if (!pawn.Downed || !pawn.health.HasHediffsNeedingTend())
                 {
                     continue;
                 }
-                if (!map.areaManager.Home[pawn.Position] || !AllowedByFaction(pawn))
+                // ③ 位于居住区
+                if (!map.areaManager.Home[pawn.Position])
                 {
                     continue;
                 }
+                // ④ 三个派系开关
+                if (!AllowedByFaction(pawn))
+                {
+                    continue;
+                }
+                // ⑤ 已在任意愈伤花医疗范围内（含自己）
+                if (InAnyHealingRange(pawn))
+                {
+                    continue;
+                }
+                // ⑥ 正在飞行中
                 if (haulAnims.Exists(a => a.pawn == pawn))
                 {
-                    continue; // 正在飞
+                    continue;
                 }
                 downed.Add(pawn);
             }
@@ -477,6 +490,29 @@ namespace Botania
             {
                 StartHaul(downed[i]);
             }
+        }
+
+        /// <summary>该伤员是否已在任意一朵愈伤花（含自己）的医疗半径内。含自己在内，避免原地打转。</summary>
+        private bool InAnyHealingRange(Pawn pawn)
+        {
+            Map map = pawn.Map;
+            if (map == null)
+            {
+                return false;
+            }
+            foreach (Building b in map.listerBuildings.AllBuildingsColonistOfDef(parent.def))
+            {
+                CompHealingBloom other = b.TryGetComp<CompHealingBloom>();
+                if (other == null || !other.Core.HasMana)
+                {
+                    continue;   // 没魔力的花不算，它现在治不了人
+                }
+                if (pawn.Position.DistanceTo(b.Position) <= other.Props.radius)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private void StartHaul(Pawn pawn)
