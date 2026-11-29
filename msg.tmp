@@ -1,0 +1,13 @@
+﻿fix(flower): 愈伤花贴图路径与包扎质量按等级对应原版药物
+
+- 贴图从 Things/Item/ 移到 Things/Building/（与其余 13 个花一致），字节不变
+- 包扎质量改为按研究等级取原版药物数值：
+  1 级=无药 Clamp(1.20x0.30,0,0.70)=0.36
+  2 级=草药 Clamp(1.20x0.60,0,0.70)=0.70
+  3 级=工业药 Clamp(1.20x1.00,0,1.00)=1.00
+- potency/maxQuality 做成 Props 可配置字段（potencyTier0/1/2, maxQualityTier0/1/2）
+- 检视面板显示当前等级包扎质量
+- 顺带清理误入仓库的 cm.tmp
+
+依据：Items_Resource_Manufactured.xml 的 MedicalPotency/MedicalQualityMax；
+TendUtility.CalculateBaseTendQuality 的乘法与 Clamp；HediffComp_TendDuration.CompTended 的随机波动

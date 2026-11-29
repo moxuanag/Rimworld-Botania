@@ -160,7 +160,7 @@
     <thingClass>Building</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <graphicData>
-      <texPath>Things/Item/Botania/HealingBloom</texPath>
+      <texPath>Things/Building/Botania/HealingBloom</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(1,1)</drawSize>
       <shadowData>

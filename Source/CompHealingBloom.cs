@@ -35,11 +35,28 @@ namespace Botania
         /// <summary>单个伤口的工作量（tick）= JobDriver_TendPatient.BaseTendDuration。</summary>
         public int tendWorkTicks = 600;
 
-        /// <summary>包扎质量（10 级医疗：0.20 + 0.10×10）。</summary>
+        /// <summary>医生账面包扎水平，固定 1.20（10 级医疗：0.20 + 0.10×10，见 Stats_Pawns_WorkMedical.xml）。</summary>
         public float tendQuality = 1.20f;
 
-        /// <summary>包扎质量上限。</summary>
+        /// <summary>旧的单档上限字段，保留以兼容现有 Def XML；实际计算改用下面按 Tier 的三档 maxQuality。</summary>
         public float tendMaxQuality = 0.70f;
+
+        // 三档包扎药物参数，数值全部照抄原版 Def，不在此硬编码进算法：
+        // 0 级 = 无药（TendUtility.NoMedicinePotency / NoMedicineQualityMax = 0.3 / 0.7）
+        // 1 级 = MedicineHerbal     (Items_Resource_Manufactured.xml: MedicalPotency 0.60, MedicalQualityMax 0.70)
+        // 2 级 = MedicineIndustrial (Items_Resource_Manufactured.xml: MedicalPotency 1.00, MedicalQualityMax 1.00)
+        /// <summary>0 级（无药）potency。</summary>
+        public float potencyTier0 = 0.3f;
+        /// <summary>0 级（无药）质量上限。</summary>
+        public float maxQualityTier0 = 0.70f;
+        /// <summary>1 级（草药）potency。</summary>
+        public float potencyTier1 = 0.60f;
+        /// <summary>1 级（草药）质量上限。</summary>
+        public float maxQualityTier1 = 0.70f;
+        /// <summary>2 级（工业药）potency。</summary>
+        public float potencyTier2 = 1.00f;
+        /// <summary>2 级（工业药）质量上限。</summary>
+        public float maxQualityTier2 = 1.00f;
 
         /// <summary>每次包扎消耗魔力。走 ManaDeviceCore.TryPay（凑够才扣）。</summary>
         public float manaPerTend = 200f;
@@ -172,6 +189,15 @@ namespace Botania
             }
         }
 
+        /// <summary>当前研究档位对应的药效 potency（无药 / 草药 / 工业药，值来自 Props，非硬编码）。</summary>
+        private float TendPotency => Tier == 2 ? Props.potencyTier2 : (Tier == 1 ? Props.potencyTier1 : Props.potencyTier0);
+
+        /// <summary>当前研究档位对应的质量上限 maxQuality（值来自 Props，非硬编码）。</summary>
+        private float TendMaxQuality => Tier == 2 ? Props.maxQualityTier2 : (Tier == 1 ? Props.maxQualityTier1 : Props.maxQualityTier0);
+
+        /// <summary>实际包扎质量 = Clamp(医生水平 × 药效, 0, 上限)。医生水平固定 Props.tendQuality = 1.20。</summary>
+        private float TendQuality => Mathf.Clamp(Props.tendQuality * TendPotency, 0f, TendMaxQuality);
+
         /// <summary>同时照顾人数（1 / 3 / 5）。</summary>
         private int MaxPawns => Tier == 2 ? 5 : (Tier == 1 ? 3 : 1);
 
@@ -284,7 +310,7 @@ namespace Botania
             return result;
         }
 
-        /// <summary>扣 200 魔力，按等级取前 N 个伤口 Tended(1.20, 0.7)。不用 TendUtility.DoTend（doctor=null 时质量锁 0.75）。</summary>
+        /// <summary>扣 200 魔力，按等级取前 N 个伤口 Tended(quality, maxQuality)。quality = Clamp(1.20 × potency, 0, maxQuality)；不用 TendUtility.DoTend（doctor=null 时质量锁 0.75）。</summary>
         private bool DoTend(Pawn patient)
         {
             List<Hediff> tendable = new List<Hediff>();
@@ -297,10 +323,12 @@ namespace Botania
             {
                 return false;
             }
+            float quality = TendQuality;
+            float maxQuality = TendMaxQuality;
             int n = Mathf.Min(WoundsPerPawn, tendable.Count);
             for (int i = 0; i < n; i++)
             {
-                tendable[i].Tended(Props.tendQuality, Props.tendMaxQuality, i);
+                tendable[i].Tended(quality, maxQuality, i);
             }
             return true;
         }
@@ -692,6 +720,9 @@ namespace Botania
                 Tier + 1,
                 workTicks.Count,
                 auraTargets.Count);
+            // 当前等级的包扎质量（0.36 / 0.70 / 1.00）。用原版 TendQuality 键，避免改 Keyed（本任务写域外）。
+            string qualityLine = "TendQuality".Translate() + ": " + TendQuality.ToString("F2");
+            mine = mine + "\n" + qualityLine;
             return baseStr.NullOrEmpty() ? mine : baseStr + "\n" + mine;
         }
 
