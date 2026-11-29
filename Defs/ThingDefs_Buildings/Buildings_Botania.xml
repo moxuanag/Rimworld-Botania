@@ -3,10 +3,10 @@
 
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_ManaPoolSimple</defName>
-    <label>simple mana pool</label>
-    <description>A small bowl of livingrock and livingwood holding a shallow pool of mana. It stores far less than a proper manasteel pool, but it is the first vessel most gardeners ever build. Like its betters, it shares with the pools beside it.
+    <label>简易魔力池</label>
+    <description>简易魔力池是一只活石与活木拼成的小碗，盛着浅浅一汪魔力。它存的量远不如正式的魔力池，但多数园丁的第一件储魔容器就是它。它同样与相邻的池子均分。
 
-A shallow stone bowl that holds very little - but enough to give the first flower somewhere to report.</description>
+一只浅浅的石碗，装不下多少，但足够让第一朵花有地方交差。</description>
     <thingClass>Botania.Building_ManaPool</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <graphicData>
@@ -51,6 +51,10 @@ A shallow stone bowl that holds very little - but enough to give the first flowe
         <balanceWithAdjacentPools>true</balanceWithAdjacentPools>
         <networkRadius>4</networkRadius>
       </li>
+      <!-- 选中时常驻环 + 放置蓝图时预览环，半径与 networkRadius 一致 -->
+      <li Class="Botania.CompProperties_RadiusRing">
+        <radius>4</radius>
+      </li>
     </comps>
     <placeWorkers>
       <li>Botania.PlaceWorker_RadiusFromComp</li>
@@ -71,10 +75,10 @@ A shallow stone bowl that holds very little - but enough to give the first flowe
 
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_ManaFluxfield</defName>
-    <label>mana fluxfield</label>
-    <description>A lattice of manasteel coils wrapped around a mote of bottled light. It draws mana from the network under it - a pool reached by a relay tower counts - and turns it into ordinary electric power. When that network has no mana left to draw, it stops dead.
+    <label>魔力通量场</label>
+    <description>魔力通量场是一圈魔力钢线圈裹着一粒被封住的光。它从脚下的魔力网络取魔，中继塔延伸到的池子也算，再把魔力换成普通电力。网络里没有可抽的魔力时，它完全停转。
 
-The bit of light sealed in the coils turns and turns, until someone comes to collect the power.</description>
+线圈里那点被封住的光一直在转，转到有人来收电为止。</description>
     <thingClass>Building</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <graphicData>
@@ -114,9 +118,9 @@ The bit of light sealed in the coils turns and turns, until someone comes to col
     <comps>
       <li Class="CompProperties_Flickable"/>
       <li Class="Botania.CompProperties_ManaFluxfield">
-        <basePowerConsumption>-1000</basePowerConsumption>
+        <basePowerConsumption>0</basePowerConsumption>
         <transmitsPower>true</transmitsPower>
-        <manaPerSecond>1.5</manaPerSecond>
+        <manaPerWatt>0.0066667</manaPerWatt>
       </li>
     </comps>
     <placeWorkers>
@@ -140,10 +144,10 @@ The bit of light sealed in the coils turns and turns, until someone comes to col
        ============================================================ -->
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_ManaRelay</defName>
-    <label>mana relay tower</label>
-    <description>A slender livingwood spire wrapped in manasteel coils, capped with a mote of drifting light. It stores no mana of its own: it only stretches the network's reach, so distant pools and devices behave as if they stood side by side. A tower whose circle touches no pool-backed node is dead weight.
+    <label>魔力中继塔</label>
+    <description>魔力中继塔是一座缠着魔力钢线圈的细长活木塔，自己不存魔力，只把魔力网络伸得更远，让远处的池子与设备像隔壁一样互通。圆圈碰不到接了池子的节点时，就只是废塔。
 
-A mote of light hangs at the tip of the thin tower and will not fall, as if keeping a line open for something far away.</description>
+细塔顶端悬着一团不肯落下的光，像替远处的东西守着一条线。</description>
     <thingClass>Building</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <graphicData>
@@ -210,10 +214,10 @@ A mote of light hangs at the tip of the thin tower and will not fall, as if keep
        ============================================================ -->
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_StructureRepairer</defName>
-    <label>structure repairer</label>
-    <description>A livingrock frame wrapped around a wall of mana-veined stone. Held near a mana pool, it seeps mana into cracked masonry and slowly knits the wall back together. It only mends what is already built: it will not finish construction, and it will not touch another faction's walls.
+    <label>建筑恢复器</label>
+    <description>建筑恢复器是活石框裹着一堵带魔力纹的石墙。放在魔力池旁，它把魔力渗进裂开的砖石，慢慢把墙面重新织合。它只补已经盖好的东西，不会替你完工，也不去碰别人的墙。
 
-Mana seeps into the cracks a little at a time, and the masonry closes over them by itself.</description>
+裂缝里的魔力一点一点渗进去，砖石就自己合拢了。</description>
     <thingClass>Building</thingClass>
     <minifiedDef>MinifiedThing</minifiedDef>
     <thingCategories>
@@ -274,10 +278,10 @@ Mana seeps into the cracks a little at a time, and the masonry closes over them 
        ============================================================ -->
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_ItemRepairer</defName>
-    <label>item repairer</label>
-    <description>A livingwood bench with a manasteel anvil and a clamp of woven mana. Any worn weapon, tool or garment left on it is soaked through with mana until the cracks close. It cannot mend something that has been destroyed outright.
+    <label>装备修复器</label>
+    <description>装备修复器是一张活木工作台，上面架着魔力钢砧和一把织着魔力的钳子。磨坏了的武器、工具和衣物留在上面，会被魔力浸透，直到裂纹合拢。它修不了已经彻底毁掉的东西。
 
-Worn things lie down beside it, and by morning the cracks have faded.</description>
+磨损的东西躺在旁边，第二天早上裂纹就淡了。</description>
     <thingClass>Building</thingClass>
     <minifiedDef>MinifiedThing</minifiedDef>
     <thingCategories>

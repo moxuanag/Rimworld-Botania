@@ -12,10 +12,10 @@
 
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_TerrasteelAltar</defName>
-    <label>terrestrial agglomeration platform</label>
-    <description>A broad livingrock platform ringed with quartz-topped pedestals. Leave manasteel and elven quartz on the slab, draw deep on a mana pool, and the platform begins to grow terrasteel at the centre of the ring. With a pedestal missing, or a pool too shallow, it does nothing.
+    <label>泰拉凝聚台</label>
+    <description>泰拉凝聚台是一方宽阔的活石台面，台面边上各立一根顶着石英的基座。把魔力钢与精灵石英留在台上，向魔力池深深取魔，台心就长出泰拉钢。缺基座或魔力不够深，它都不干活。
 
-Four stone pillars hold the mana in the middle; the light circles inside the ring until it hardens into metal.</description>
+四根石柱把魔力拢在中间，光在环里打转，转到凝成一块金属。</description>
     <thingClass>Building</thingClass>
     <graphicData>
       <texPath>Things/Building/Botania/TerrasteelCore</texPath>
@@ -80,10 +80,10 @@ Four stone pillars hold the mana in the middle; the light circles inside the rin
   <!-- 基座：四角各一根，缺一不工作 -->
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_TerrasteelPedestal</defName>
-    <label>agglomeration pedestal</label>
-    <description>A short pedestal of livingrock topped with a single elven quartz. They stand around the edge of the platform, and between them they keep the mana from spilling out while terrasteel forms. Take any away and the platform stops.
+    <label>凝聚基座</label>
+    <description>凝聚基座是一根矮矮的活石柱，顶上嵌着一枚精灵石英。平台边上各站一根，作用是在泰拉钢成形时把魔力拢在台面上、不让它漏出去；缺了任何一根，凝聚台就停摆。
 
-The pillar is short, but the quartz on top always points up, as if waiting for something to fall.</description>
+柱子不高，顶端那枚石英却一直朝上，像在等什么落下来。</description>
     <thingClass>Building</thingClass>
     <graphicData>
       <texPath>Things/Building/Botania/TerrasteelPedestal</texPath>

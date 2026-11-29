@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <Botania_ThoughtSiphoned.label>mind siphoned</Botania_ThoughtSiphoned.label>
+  <Botania_ThoughtSiphoned.stages.li0.description>Something nearby keeps drinking the ideas out of my head. I can't concentrate.</Botania_ThoughtSiphoned.stages.li0.description>
+  <Botania_ThoughtSiphoned.stages.li0.label>mind siphoned</Botania_ThoughtSiphoned.stages.li0.label>
+  <Botania_ThoughtSiphoned.stages.thought_siphoned.description>Something nearby keeps drinking the ideas out of my head. I can't concentrate.</Botania_ThoughtSiphoned.stages.thought_siphoned.description>
+  <Botania_ThoughtSiphoned.stages.thought_siphoned.label>mind siphoned</Botania_ThoughtSiphoned.stages.thought_siphoned.label>
+  <Botania_WorkFatigueThought.label>work fatigue</Botania_WorkFatigueThought.label>
+  <Botania_WorkFatigueThought.stages.li0.description>I finished the job, but something drained the satisfaction right out of it.</Botania_WorkFatigueThought.stages.li0.description>
+  <Botania_WorkFatigueThought.stages.li0.label>work fatigue</Botania_WorkFatigueThought.stages.li0.label>
+  <Botania_WorkFatigueThought.stages.work_fatigue.description>I finished the job, but something drained the satisfaction right out of it.</Botania_WorkFatigueThought.stages.work_fatigue.description>
+  <Botania_WorkFatigueThought.stages.work_fatigue.label>work fatigue</Botania_WorkFatigueThought.stages.work_fatigue.label>
+</LanguageData>

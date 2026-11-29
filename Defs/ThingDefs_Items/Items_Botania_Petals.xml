@@ -36,10 +36,10 @@
 
   <ThingDef ParentName="Botania_PetalBase">
     <defName>Botania_Petal_White</defName>
-    <label>white petal</label>
-    <description>The white petal is the humblest material in botany, and the starting point of every other colour. It can be ground into mana powder, dyed into a different colour, or condensed into pixie dust at an elven gate. It is not a building material, and it cannot be worn or sown.
+    <label>白色花瓣</label>
+    <description>白色花瓣是植物魔法最基础的材料，也是所有颜色的起点。它可以磨成魔力尘，也能被染料染成别的颜色，精灵门还会拿它凝出精灵之尘。它不能当建材，也不能装备或播种。
 
-Plucked, it still holds a little of the warmth the sun left in it - and then that is gone from between your fingers.</description>
+摘下时还留着一点被日光晒透的暖意，很快就在指缝里散尽了。</description>
     <statBases>
       <MarketValue>2.4</MarketValue>
     </statBases>
@@ -51,10 +51,10 @@ Plucked, it still holds a little of the warmth the sun left in it - and then tha
 
   <ThingDef ParentName="Botania_PetalBase">
     <defName>Botania_Petal_Orange</defName>
-    <label>orange petal</label>
-    <description>An orange petal is stock for colouring and grinding, and rarely goes into growing a flower. It is dyed from white petals, and can be ground into mana powder or condensed into pixie dust at an elven gate. It is not a building material.
+    <label>橙色花瓣</label>
+    <description>橙色花瓣是一种用于调色和磨粉的材料，很少被拿去种花。它本身由白色花瓣染成，也能磨成魔力尘或在精灵门凝成精灵之尘。它不能当建材。
 
-A layer of colour pressed flat under the evening sun, its edges still letting light through.</description>
+像被夕阳压在纸上的一层颜色，边缘还透着光。</description>
     <statBases>
       <MarketValue>6</MarketValue>
     </statBases>
@@ -68,10 +68,10 @@ A layer of colour pressed flat under the evening sun, its edges still letting li
 
   <ThingDef ParentName="Botania_PetalBase">
     <defName>Botania_Petal_Yellow</defName>
-    <label>yellow petal</label>
-    <description>Yellow petals are spent on raising flowers rather than building with them - the daybloom is grown on them. They can also be ground into mana powder, or condensed into pixie dust at an elven gate. They are not a building material.
+    <label>黄色花瓣</label>
+    <description>黄色花瓣多被拿去养花而不是盖房，太阳花就靠它养成。它也能磨成魔力尘，或在精灵门凝成精灵之尘。它不能当建材。
 
-A yellow loud enough to be rude; set it in the dark and it is the first thing your eye is called to.</description>
+明黄得有些吵，插在暗处反倒最先把眼睛叫过去。</description>
     <statBases>
       <MarketValue>6</MarketValue>
     </statBases>
@@ -87,10 +87,10 @@ A yellow loud enough to be rude; set it in the dark and it is the first thing yo
 
   <ThingDef ParentName="Botania_PetalBase">
     <defName>Botania_Petal_Cyan</defName>
-    <label>cyan petal</label>
-    <description>Cyan petals are mostly spent on defensive flowers - the storm bloom is grown on them. They can also be ground into mana powder, or condensed into pixie dust at an elven gate. They are not a building material.
+    <label>青色花瓣</label>
+    <description>青色花瓣多用在防御性的花上，电暴花就靠它养成。它也能磨成魔力尘，或在精灵门凝成精灵之尘。它不能当建材。
 
-The colour of the sky a moment before the storm, cold enough to make you walk faster.</description>
+颜色像暴雨前一刻的天，凉得让人想快走两步。</description>
     <statBases>
       <MarketValue>6</MarketValue>
     </statBases>
@@ -102,10 +102,10 @@ The colour of the sky a moment before the storm, cold enough to make you walk fa
 
   <ThingDef ParentName="Botania_PetalBase">
     <defName>Botania_Petal_Purple</defName>
-    <label>purple petal</label>
-    <description>Purple petals are spent on the flowers that feed on people: the rosa arcana and the life orchid are both grown on them. They can also be ground into mana powder, or condensed into pixie dust at an elven gate. They are not a building material.
+    <label>紫色花瓣</label>
+    <description>紫色花瓣多用来养那些以人心为食的花，阿卡纳蔷薇与启命英都靠它养成。它也能磨成魔力尘，或在精灵门凝成精灵之尘。它不能当建材。
 
-Purple so heavy it looks as though the night had been squeezed into the grain of the petal.</description>
+紫得很沉，像把夜色挤进了花瓣的纹理里。</description>
     <statBases>
       <MarketValue>6</MarketValue>
     </statBases>
@@ -119,10 +119,10 @@ Purple so heavy it looks as though the night had been squeezed into the grain of
 
   <ThingDef ParentName="Botania_PetalBase">
     <defName>Botania_Petal_Green</defName>
-    <label>green petal</label>
-    <description>Green petals are the main petal stock of the turret flowers: the blight eater, the thornbell, the blastcalyx and the ancient starfall bloom all want them. They can also be ground into mana powder, or condensed into pixie dust at an elven gate. They are not a building material.
+    <label>绿色花瓣</label>
+    <description>绿色花瓣是炮塔型功能花的主要花瓣料，噬草花、荆棘钟花、爆萼花与远古陨击花都要用它。它也能磨成魔力尘，或在精灵门凝成精灵之尘。它不能当建材。
 
-It feels in the hand like a small piece of spring that never got round to hardening.</description>
+捏在手里像一小片没来得及变硬的春天。</description>
     <statBases>
       <MarketValue>6</MarketValue>
     </statBases>
@@ -134,10 +134,10 @@ It feels in the hand like a small piece of spring that never got round to harden
 
   <ThingDef ParentName="Botania_PetalBase">
     <defName>Botania_Petal_Red</defName>
-    <label>red petal</label>
-    <description>Red petals go into the aggressive flowers - the bitter bloom and the thorn flower are both grown on them. They can also be ground into mana powder, or condensed into pixie dust at an elven gate. They are not a building material.
+    <label>红色花瓣</label>
+    <description>红色花瓣多用在带攻击性的花上，苦丽花与荆棘花都靠它养成。它也能磨成魔力尘，或在精灵门凝成精灵之尘。它不能当建材。
 
-Red enough to feel hot in the hand, and up close there is a smell like rust.</description>
+红得有点烫手，凑近能闻到铁锈似的味道。</description>
     <statBases>
       <MarketValue>6</MarketValue>
     </statBases>
@@ -149,10 +149,10 @@ Red enough to feel hot in the hand, and up close there is a smell like rust.</de
 
   <ThingDef ParentName="Botania_PetalBase">
     <defName>Botania_Petal_Black</defName>
-    <label>black petal</label>
-    <description>Black petals are spent on the flowers that work at night - the nightshade is grown on them. They can also be ground into mana powder, or condensed into pixie dust at an elven gate. They are not a building material.
+    <label>黑色花瓣</label>
+    <description>黑色花瓣主要供给在夜里干活的花，夜颠茄就靠它养成。它也能磨成魔力尘，或在精灵门凝成精灵之尘。它不能当建材。
 
-Black enough to drink the light; only at the right angle does a thread of grain show.</description>
+黑得几乎吸光，只在对的角度才看得见一丝丝纹路。</description>
     <statBases>
       <MarketValue>6</MarketValue>
     </statBases>

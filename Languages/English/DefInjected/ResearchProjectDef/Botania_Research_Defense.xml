@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <Botania_DefAdvanced.description>The next tier of defense flowers. It grants no item of its own; it opens the blastcalyx and ancient defense flower cards.</Botania_DefAdvanced.description>
+  <Botania_DefAdvanced.label>advanced defense flowers</Botania_DefAdvanced.label>
+  <Botania_DefAncient.description>The ancient tier of defense flowers. It grants no item of its own; it opens the ancient starfall card.</Botania_DefAncient.description>
+  <Botania_DefAncient.label>ancient defense flowers</Botania_DefAncient.label>
+  <Botania_DefenseFlowers.description>Defense flowers fight for the colony. This node grants no item of its own; it opens the thorn flower and thornbell cards.</Botania_DefenseFlowers.description>
+  <Botania_DefenseFlowers.label>basic defense flowers</Botania_DefenseFlowers.label>
+  <Botania_DefenseI.description>A compact repeating turret flower. Unlocks the thornbell, using mana in place of ammunition and gunners to spray needles at enemies in sight.</Botania_DefenseI.description>
+  <Botania_DefenseI.label>thornbell</Botania_DefenseI.label>
+  <Botania_DefenseII.description>A high-explosive turret flower that lobs shots over walls. Unlocks the blastcalyx, compressing mana into explosive seeds thrown over walls; it cannot reach targets under thick rock.</Botania_DefenseII.description>
+  <Botania_DefenseII.label>blastcalyx</Botania_DefenseII.label>
+  <Botania_DefenseIII.description>A siege flower whose reach covers the whole map. Unlocks the ancient starfall; each shot calls down a meteor, ignoring walls and line of sight, but the flower itself must be under open sky.</Botania_DefenseIII.description>
+  <Botania_DefenseIII.label>ancient starfall</Botania_DefenseIII.label>
+  <Botania_ThornFlowerStudy.description>Hold enemies in place and prick them slowly. Unlocks the thorn flower; slowing costs nothing, only the strike that draws blood draws mana from the network.</Botania_ThornFlowerStudy.description>
+  <Botania_ThornFlowerStudy.label>thorn flower</Botania_ThornFlowerStudy.label>
+</LanguageData>

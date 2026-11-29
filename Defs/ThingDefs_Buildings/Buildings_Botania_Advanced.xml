@@ -14,10 +14,10 @@
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_FurnaceOrchid</defName>
     <designatorDropdown>Botania_ManaFlowers</designatorDropdown>
-    <label>furnace orchid</label>
-    <description>She hates wind and will only open in a sealed room. The roomier it is, the better she grows - but her mana is all bought with fuel. Too many of her kind close together crowd each other to a stop, and one fire can take out a whole row.
+    <label>炉心蕙</label>
+    <description>她怕风，只肯待在封起来的屋子里。地方越宽敞，她长得越好；魔力全靠烧燃料换。同类挨得太近会互相挤得停工，一场火还能烧掉一整排。
 
-It bakes the whole room and sits comfortably in the middle of the heat.</description>
+它把整间屋子烤得发烫，自己在中间开得很安稳。</description>
     <thingClass>Building</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <graphicData>
@@ -105,10 +105,10 @@ It bakes the whole room and sits comfortably in the middle of the heat.</descrip
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_StormBloom</defName>
     <designatorDropdown>Botania_ManaFlowers</designatorDropdown>
-    <label>storm bloom</label>
-    <description>She is deliberately small, small enough that nobody notices her. When a grid shorts and a battery dumps its charge at once, she drinks what she can and feeds it into the pools nearby. She is a scavenger, not a power source.
+    <label>电暴花</label>
+    <description>她故意长得很小，小到没人会多看一眼。电网短路、电池把储能一次放出来的时候，她喝得下多少算多少，再喂进附近的池子。她是捡漏的，不是电源。
 
-It is always waiting for a bang; most of the time it looks like a little bladder of water.</description>
+它总在等一声爆响，平时看起来只是个装着水的小囊。</description>
     <thingClass>Building</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <graphicData>
@@ -172,10 +172,10 @@ It is always waiting for a bang; most of the time it looks like a little bladder
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_RosaArcana</defName>
     <designatorDropdown>Botania_ManaFlowers</designatorDropdown>
-    <label>rosa arcana</label>
-    <description>She is the rose that will not let go. People working near her feel their thoughts drift and their learning slow; the part they fail to take in, she keeps. Anyone with nothing left to learn cannot feed her.
+    <label>阿卡纳蔷薇</label>
+    <description>她是玫瑰里最不肯放手的一朵。在她旁边做事的人，思绪会慢慢飘走，学东西也变慢；那部分没能学进去的东西，被她收了下来。已经没什么可学的人，喂不饱她。
 
-It blooms with great persistence, as though listening for the half-sentence someone never finished.</description>
+它开得很执着，像一直在听别人脑子里没说完的那半句。</description>
     <thingClass>Building</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <graphicData>

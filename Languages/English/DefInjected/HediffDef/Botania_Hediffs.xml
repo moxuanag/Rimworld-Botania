@@ -1,4 +1,24 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
+  <Botania_GaiaRooted.description>Roots break out of the ground and coil around the legs. They do not let go quickly.</Botania_GaiaRooted.description>
+  <Botania_GaiaRooted.label>rooted</Botania_GaiaRooted.label>
+  <Botania_GaiaRooted.stages.li0.label>rooted</Botania_GaiaRooted.stages.li0.label>
+  <Botania_GaiaSetBonus.description>The full gaia armor answers its wearer. Light runs along the seams, and the body feels grown into the shape rather than poured into it.</Botania_GaiaSetBonus.description>
+  <Botania_GaiaSetBonus.label>gaia's gift</Botania_GaiaSetBonus.label>
+  <Botania_GaiaShield.description>A lattice of green light wrapped around the world-soul. While it holds, almost nothing can reach the body inside; when it shatters, what hides behind it seizes up.</Botania_GaiaShield.description>
   <Botania_GaiaShield.label>gaia shield</Botania_GaiaShield.label>
+  <Botania_GaiaUnstoppable.description>Roots and stone hold the shape together. It will not fall; it will only come apart.</Botania_GaiaUnstoppable.description>
+  <Botania_GaiaUnstoppable.label>gaia body</Botania_GaiaUnstoppable.label>
+  <Botania_MindSiphoned.description>Something nearby is drawing the thoughts out of this person's head. Learning comes slower, and there is a strange irritability.</Botania_MindSiphoned.description>
+  <Botania_MindSiphoned.label>mind siphoned</Botania_MindSiphoned.label>
+  <Botania_MindSiphoned.stages.li0.label>thought siphoned</Botania_MindSiphoned.stages.li0.label>
+  <Botania_TerrasteelBlessing.description>Terrasteel remembers it was once alive. Wounds close as if the metal were reshaping the flesh.</Botania_TerrasteelBlessing.description>
+  <Botania_TerrasteelBlessing.label>terra's gift</Botania_TerrasteelBlessing.label>
+  <Botania_ThornsSlow.description>Thorns curl around the legs, dragging at every step. The grip loosens soon after leaving the thorn flower's range.</Botania_ThornsSlow.description>
+  <Botania_ThornsSlow.label>thorn-bound</Botania_ThornsSlow.label>
+  <Botania_WorkFatigue.description>The work is done, but the strength seems drawn out of you. Hands and feet feel heavy, and walking is slow.</Botania_WorkFatigue.description>
+  <Botania_WorkFatigue.label>work fatigue</Botania_WorkFatigue.label>
+  <Botania_WorkFatigue.stages.li0.label>work fatigue</Botania_WorkFatigue.stages.li0.label>
+  <Botania_WorkFatigue.stages.li1.label>work fatigue</Botania_WorkFatigue.stages.li1.label>
+  <Botania_WorkFatigue.stages.li2.label>work fatigue</Botania_WorkFatigue.stages.li2.label>
 </LanguageData>

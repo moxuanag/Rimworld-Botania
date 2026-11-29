@@ -9,8 +9,8 @@
 
   <HediffDef>
     <defName>Botania_WorkFatigue</defName>
-    <label>work fatigue</label>
-    <description>The work is done, but something took the strength out of it. Limbs feel heavy and slow.</description>
+    <label>劳累</label>
+    <description>活儿是干完了，可力气像是被谁抽走了一截。手脚发沉，走不快。</description>
     <hediffClass>HediffWithComps</hediffClass>
     <isBad>true</isBad>
     <everCurableByItem>false</everCurableByItem>

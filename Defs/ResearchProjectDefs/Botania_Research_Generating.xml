@@ -36,8 +36,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_GenBasic</defName>
-    <label>basic generating flowers</label>
-    <description>Generating flowers are where a colony's mana comes from. This card attaches no defs itself; it opens the endoflame, bitter bloom, daybloom and nightshade cards.</description>
+    <label>基础产能花</label>
+    <description>产能花是殖民地的魔力来源。它本身不挂物品，只开启火红莲、苦丽花、太阳花与夜颠茄的卡片。</description>
     <baseCost>200</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>Botania</tab>
@@ -52,8 +52,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_GenAdvanced</defName>
-    <label>advanced generating flowers</label>
-    <description>The advanced tier of generating flowers. This card attaches no defs itself; it opens the rosa arcana and the ultimate generating flowers cards.</description>
+    <label>进阶产能花</label>
+    <description>产能花的进阶档位。它本身不挂物品，只开启阿卡纳蔷薇与终极产能花的卡片。</description>
     <baseCost>800</baseCost>
     <techLevel>Industrial</techLevel>
     <tab>Botania</tab>
@@ -71,8 +71,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_EndoflameStudy</defName>
-    <label>endoflame</label>
-    <description>A generating flower that eats fuel instead of light. Unlocks the endoflame, which burns wood, livingwood or chemfuel, and stops without a mana network.</description>
+    <label>火红莲</label>
+    <description>吃燃料而不是吃光的产能花。解锁火红莲，木材、活木与化合燃料都能喂，不在网络里就停手不烧料。</description>
     <baseCost>700</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>Botania</tab>
@@ -87,8 +87,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_BitterBloomStudy</defName>
-    <label>bitter bloom</label>
-    <description>A generating flower billed to other people's labour. Unlocks the bitter bloom, which makes mana while pawns nearby work, and charges those pawns for it.</description>
+    <label>苦丽花</label>
+    <description>靠旁人的劳累结账的产能花。解锁苦丽花，附近有人干活才产魔，代价由干活的人付。</description>
     <baseCost>850</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>Botania</tab>
@@ -103,8 +103,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_GenUltimate</defName>
-    <label>ultimate generating flowers</label>
-    <description>The last tier of generating flowers. This card attaches no defs itself; it opens the furnace orchid and the life orchid cards.</description>
+    <label>终极产能花</label>
+    <description>产能花的最后一档。它本身不挂物品，只开启炉心蕙与启命英的卡片。</description>
     <baseCost>1200</baseCost>
     <techLevel>Industrial</techLevel>
     <tab>Botania</tab>
@@ -122,8 +122,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_PassiveGenerating</defName>
-    <label>daybloom</label>
-    <description>A passive flower that asks only for daylight. Unlocks the daybloom, which needs no fuel or pawn and stops at night, under an eclipse or under ash.</description>
+    <label>太阳花</label>
+    <description>只要日光就能产魔的被动花。解锁太阳花，不烧燃料也不占人手，天黑、日食或落灰就停。</description>
     <baseCost>400</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>Botania</tab>
@@ -138,8 +138,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_NightshadeStudy</defName>
-    <label>nightshade</label>
-    <description>The night-time counterpart of the daybloom. Unlocks the nightshade, which makes mana only in darkness, and less of it than a daybloom.</description>
+    <label>夜颠茄</label>
+    <description>太阳花的夜间对应花。解锁夜颠茄，只在黑暗里产魔，产量不如太阳花。</description>
     <baseCost>400</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>Botania</tab>
@@ -154,8 +154,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_RosaArcanaStudy</defName>
-    <label>rosa arcana</label>
-    <description>Harvest what a mind has not finished learning. Unlocks the rosa arcana, which makes more mana the more pawns nearby are still learning.</description>
+    <label>阿卡纳蔷薇</label>
+    <description>抽走「还在学」这件事来产魔。解锁阿卡纳蔷薇，范围内还在学习的人越多，产魔越多。</description>
     <baseCost>1100</baseCost>
     <techLevel>Industrial</techLevel>
     <tab>Botania</tab>
@@ -170,8 +170,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_GeneratingII</defName>
-    <label>furnace orchid</label>
-    <description>Turn the heat of a sealed room into mana. Unlocks the furnace orchid, which burns fuel in a roofed, hot room and damages itself when it overheats.</description>
+    <label>炉心蕙</label>
+    <description>把密闭房间的热量换成魔力。解锁炉心蕙，在有顶、够热的封闭房间里烧燃料，热过了头它会自损。</description>
     <baseCost>1500</baseCost>
     <techLevel>Industrial</techLevel>
     <tab>Botania</tab>
@@ -186,8 +186,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_LifeOrchidStudy</defName>
-    <label>life orchid</label>
-    <description>A generating flower that is really a game. Unlocks the life orchid, which runs a colony of cells on a flesh bed and pays only for change.</description>
+    <label>启命英</label>
+    <description>把生命游戏当成计分板。解锁启命英，在血肉床上养着会生灭的细胞，只为变化付账。</description>
     <baseCost>2500</baseCost>
     <techLevel>Industrial</techLevel>
     <tab>Botania</tab>

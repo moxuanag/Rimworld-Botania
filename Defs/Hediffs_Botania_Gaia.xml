@@ -7,8 +7,8 @@
   -->
   <HediffDef>
     <defName>Botania_GaiaShield</defName>
-    <label>gaia shield</label>
-    <description>A lattice of green light wrapped around the world-soul. While it holds, almost nothing reaches the body underneath; when it breaks, the thing behind it goes still.</description>
+    <label>盖亚护盾</label>
+    <description>一层裹在世界之魂外面的绿光晶格。它还在的时候，几乎什么都打不到里面的身体；它碎掉的时候，藏在后面的东西会僵住。</description>
     <hediffClass>HediffWithComps</hediffClass>
     <initialSeverity>1</initialSeverity>
     <maxSeverity>1</maxSeverity>
@@ -22,8 +22,8 @@
   <!-- 根须缠绕：定身 3 秒，每 2 秒 2 点自然伤害（优先腿部） -->
   <HediffDef>
     <defName>Botania_GaiaRooted</defName>
-    <label>gaia roots</label>
-    <description>Roots have come up through the ground and closed around the legs. They do not let go quickly.</description>
+    <label>根须缠绕</label>
+    <description>根须从地里钻出来，缠住了腿。它们不会很快松开。</description>
     <hediffClass>HediffWithComps</hediffClass>
     <isBad>true</isBad>
     <initialSeverity>1</initialSeverity>
@@ -50,8 +50,8 @@
   -->
   <HediffDef>
     <defName>Botania_GaiaUnstoppable</defName>
-    <label>gaia body</label>
-    <description>Root and stone hold the shape together. It does not fall over; it comes apart.</description>
+    <label>盖亚之躯</label>
+    <description>根与石把形状撑住了。它不会倒下，只会散开。</description>
     <hediffClass>HediffWithComps</hediffClass>
     <isBad>false</isBad>
     <initialSeverity>1</initialSeverity>
@@ -78,8 +78,8 @@
   -->
   <HediffDef>
     <defName>Botania_GaiaSetBonus</defName>
-    <label>gaia blessing</label>
-    <description>The full Gaia panoply answers to its wearer. Root-light runs along the seams, and the body moves like something that grew into the shape rather than being fitted to it.</description>
+    <label>盖亚之赐</label>
+    <description>整套盖亚护甲会回应穿戴者。光沿着接缝流动，身体像"长成这个形状"，而不是被塞进去的。</description>
     <hediffClass>HediffWithComps</hediffClass>
     <isBad>false</isBad>
     <initialSeverity>1</initialSeverity>
@@ -105,8 +105,8 @@
   -->
   <HediffDef>
     <defName>Botania_TerrasteelBlessing</defName>
-    <label>terrasteel blessing</label>
-    <description>Terrasteel remembers being alive. Wounds close over as if the metal were willing the flesh back into shape.</description>
+    <label>泰拉之赐</label>
+    <description>泰拉钢记得自己曾是活物。移动速度 +100%，每 2 秒治愈一处伤口——好像金属在把血肉重新塑形。</description>
     <hediffClass>HediffWithComps</hediffClass>
     <isBad>false</isBad>
     <initialSeverity>1</initialSeverity>

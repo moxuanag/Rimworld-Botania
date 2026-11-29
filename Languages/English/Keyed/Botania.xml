@@ -8,6 +8,9 @@
   <Botania.FlowerNoPool>No mana pool in range</Botania.FlowerNoPool>
   <Botania.FluxfieldWorking>Drawing mana from the network</Botania.FluxfieldWorking>
   <Botania.FluxfieldNoMana>No mana in the network</Botania.FluxfieldNoMana>
+  <Botania.FluxfieldOutput>Output: {0} W</Botania.FluxfieldOutput>
+  <Botania.FluxfieldDemand>Grid demand: {0} W</Botania.FluxfieldDemand>
+  <Botania.FluxfieldManaCost>Cost: {0} mana/s</Botania.FluxfieldManaCost>
   <Botania.TransmuterWorking>Transforming nearby material</Botania.TransmuterWorking>
   <Botania.TransmuterSlow>No mana network nearby - converting at 1/{0} speed</Botania.TransmuterSlow>
   <Botania.TransmuterNoInput>No logs or stone blocks nearby to transform</Botania.TransmuterNoInput>
@@ -368,4 +371,22 @@
   <Botania.Fertility.ZoneExtended>Growing zone extended ({0} new cells)</Botania.Fertility.ZoneExtended>
   <Botania.Fertility.ZoneSkipped>{0} cells were left out because another zone already covers them.</Botania.Fertility.ZoneSkipped>
   <Botania.Fertility.ZoneNoCells>No plantable cells in range for a growing zone.</Botania.Fertility.ZoneNoCells>
+
+  <!-- Matter flower (docs/造物花规格.md M8): 16 entries, placeholders match the C# calls -->
+  <Botania.Matter.SelectMaterial>Select material: {0}</Botania.Matter.SelectMaterial>
+  <Botania.Matter.SelectMaterialDesc>Pick a material for this flower to fabricate.</Botania.Matter.SelectMaterialDesc>
+  <Botania.Matter.NoMaterial>no material selected</Botania.Matter.NoMaterial>
+  <Botania.Matter.SetCount>Set quantity ({0})</Botania.Matter.SetCount>
+  <Botania.Matter.SetCountDesc>How many to make at once, up to 75.</Botania.Matter.SetCountDesc>
+  <Botania.Matter.CountTitle>Quantity</Botania.Matter.CountTitle>
+  <Botania.Matter.Produce>Fabricate ({0} mana)</Botania.Matter.Produce>
+  <Botania.Matter.ProduceDesc>Spend mana to fabricate the chosen quantity.</Botania.Matter.ProduceDesc>
+  <Botania.Matter.NoMana>Not enough mana; fabrication needs {0}.</Botania.Matter.NoMana>
+  <Botania.Matter.NoSpace>Not enough space nearby for all of it.</Botania.Matter.NoSpace>
+  <Botania.Matter.InspectMaterial>Material: {0}</Botania.Matter.InspectMaterial>
+  <Botania.Matter.InspectCount>Quantity: {0}</Botania.Matter.InspectCount>
+  <Botania.Matter.InspectCost>Cost: {0} mana</Botania.Matter.InspectCost>
+  <Botania.Matter.StatMaterial>material</Botania.Matter.StatMaterial>
+  <Botania.Matter.StatCount>quantity</Botania.Matter.StatCount>
+  <Botania.Matter.StatCost>mana formula</Botania.Matter.StatCost>
 </LanguageData>

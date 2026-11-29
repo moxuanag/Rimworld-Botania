@@ -9,10 +9,10 @@
   -->
   <ThingDef ParentName="AnimalThingBase">
     <defName>Botania_GaiaSpawnling</defName>
-    <label>gaia spawnling</label>
-    <description>A small creature the gaia portal calls up. It neither eats nor sleeps nor wanders off on its own; it knows only how to close the distance and bite.
+    <label>盖亚造物</label>
+    <description>盖亚造物是盖亚传送门召出来的小型生物。它不吃不睡，也不会自己走开，只会一路冲上来近战。
 
-Root and seed the size of a dog, grown in too much of a hurry, and so very bad-tempered.</description>
+长得跟狗差不多大的根与种子，被催生得太急，所以脾气很坏。</description>
     <tools>
       <li>
         <label>bite</label>
@@ -57,7 +57,7 @@ Root and seed the size of a dog, grown in too much of a hurry, and so very bad-t
 
   <PawnKindDef ParentName="AnimalKindBase">
     <defName>Botania_GaiaSpawnling</defName>
-    <label>gaia spawnling</label>
+    <label>盖亚造物</label>
     <race>Botania_GaiaSpawnling</race>
     <combatPower>40</combatPower>
     <lifeStages Inherit="False">

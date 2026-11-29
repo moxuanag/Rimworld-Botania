@@ -10,8 +10,8 @@
   <HediffDef>
     <defName>Botania_ThornsSlow</defName>
     <hediffClass>HediffWithComps</hediffClass>
-    <label>entangled in thorns</label>
-    <description>Briars are wrapped around this creature's legs, slowing every step. It clears up soon after leaving the thorn flower's reach.</description>
+    <label>被荆棘缠住</label>
+    <description>荆棘缠在腿上，每走一步都被拖住。离开荆棘花的范围后很快就会挣脱。</description>
     <isBad>true</isBad>
     <initialSeverity>1</initialSeverity>
     <comps>

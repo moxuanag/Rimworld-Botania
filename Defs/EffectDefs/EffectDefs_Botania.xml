@@ -16,8 +16,8 @@
 
   <Botania.BotaniaEffectDef>
     <defName>BotaniaEffect_GrowthBoost</defName>
-    <label>growth surge</label>
-    <description>A pulse of mana pushes every plant in range further along in its growth.</description>
+    <label>生长涌动</label>
+    <description>魔力顺着根系涌过，把范围内的每株植物向前推一截成长度。</description>
     <!-- worker：范围成长。amount = 每次结算给每株植物加的成长度，radius = 作用半径（格）。 -->
     <workerClass>Botania.ManaEffect_GrowthBoost</workerClass>
     <amount>0.05</amount>
@@ -26,8 +26,8 @@
 
   <Botania.BotaniaEffectDef>
     <defName>BotaniaEffect_CleanFilth</defName>
-    <label>purifying pulse</label>
-    <description>Mana washes the ground clean, dissolving every patch of filth in range.</description>
+    <label>净化脉冲</label>
+    <description>魔力冲刷地面，把范围内的污秽全部溶解干净。</description>
     <!-- worker：净化范围。radius = 作用半径（格），范围内所有 Filth 消失。 -->
     <workerClass>Botania.ManaEffect_CleanFilth</workerClass>
     <radius>5</radius>
@@ -35,8 +35,8 @@
 
   <Botania.BotaniaEffectDef>
     <defName>BotaniaEffect_AutoHarvest</defName>
-    <label>harvesting pulse</label>
-    <description>Mana spirit-hands gather every mature crop in range, leaving the harvest on the ground.</description>
+    <label>采收脉冲</label>
+    <description>魔力凝成无形的手，把范围内成熟的作物收下来，堆在设备旁边。</description>
     <!-- worker：范围自动采收。radius = 作用半径（格）；
          intValue = 每次结算最多收获几株（0 或负数 = 不限），避免一次结算把整片田刷爆。 -->
     <workerClass>Botania.ManaEffect_AutoHarvest</workerClass>

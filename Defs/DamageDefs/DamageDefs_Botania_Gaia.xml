@@ -4,7 +4,7 @@
   <!-- 世界之跃落地：魔力爆炸（游戏内显示为魔法伤害） -->
   <DamageDef>
     <defName>Botania_ManaBurst</defName>
-    <label>mana burst</label>
+    <label>魔力爆炸</label>
     <workerClass>DamageWorker_AddInjury</workerClass>
     <defaultDamage>7</defaultDamage>
     <defaultArmorPenetration>0.6</defaultArmorPenetration>
@@ -16,7 +16,7 @@
   <!-- 荆棘划伤：只对腿脚，切割性质 -->
   <DamageDef>
     <defName>Botania_ThornCut</defName>
-    <label>thorn cut</label>
+    <label>荆棘划伤</label>
     <workerClass>DamageWorker_AddInjury</workerClass>
     <defaultDamage>2</defaultDamage>
     <defaultArmorPenetration>0.35</defaultArmorPenetration>

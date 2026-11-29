@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <Botania_Flowers.description>Learn to recognize wild mystic flowers and replant them in soil. Unlocks the high-yield white mystic flower.</Botania_Flowers.description>
+  <Botania_Flowers.label>mystic flowers</Botania_Flowers.label>
+  <Botania_Gaia.description>What the gaia soul teaches cannot be bought with research points alone; a blueprint is needed too. Unlocks the world-seed nursery, gaia armor and gaia helmet.</Botania_Gaia.description>
+  <Botania_Gaia.label>gaia</Botania_Gaia.label>
+  <Botania_Garden.description>Lay the foundations of flower crafting. Unlocks the petal apothecary, simple mana pool, pure daisy and wand of the forest, along with mana-powder grinding and petal dyeing recipes.</Botania_Garden.description>
+  <Botania_Garden.label>floral craftsmanship</Botania_Garden.label>
+  <Botania_Infusion.description>Trade at the elven gate for finer materials. Unlocks the gate lintel and pillars, plus the elementium sword, armor and helmet.</Botania_Infusion.description>
+  <Botania_Infusion.label>elven</Botania_Infusion.label>
+  <Botania_ManaGrid.description>Put mana to work driving ordinary electrical devices. Unlocks the mana fluxfield, which draws from the mana network covering it and converts it to power.</Botania_ManaGrid.description>
+  <Botania_ManaGrid.label>mana applications</Botania_ManaGrid.label>
+  <Botania_ManaLampStudy.description>Furniture lit by mana, with no wires and no fuel. Unlocks the mana lamp; it goes dark when supply stops and relights when mana returns.</Botania_ManaLampStudy.description>
+  <Botania_ManaLampStudy.label>mana furniture</Botania_ManaLampStudy.label>
+  <Botania_ManaStorage.description>Gather scattered mana into reserves. Unlocks the mana pool and mana relay; relays extend the reach of pools to distant devices.</Botania_ManaStorage.description>
+  <Botania_ManaStorage.label>mana network</Botania_ManaStorage.label>
+  <Botania_Manasteel.description>Fuse mana powder into steel. Unlocks the manasteel forging recipe; advanced mana structures are built around it.</Botania_Manasteel.description>
+  <Botania_Manasteel.label>manasteel</Botania_Manasteel.label>
+  <Botania_Mending.description>Use mana in place of replacement parts. Unlocks the structure repairer and item repairer, mending damaged buildings and worn gear.</Botania_Mending.description>
+  <Botania_Mending.label>mana repairers</Botania_Mending.label>
+  <Botania_Terrasteel.description>Grow a living metal on a platform ringed with pedestals. Unlocks the terrasteel altar and pedestals, along with the terra blade, armor and helmet.</Botania_Terrasteel.description>
+  <Botania_Terrasteel.label>terra</Botania_Terrasteel.label>
+  <Botania_WandForms.description>Recast the wand of the forest into specialized forms. Unlocks the sniper and blast variants; neither keeps the wand's original plant spells.</Botania_WandForms.description>
+  <Botania_WandForms.label>wand forms</Botania_WandForms.label>
+</LanguageData>

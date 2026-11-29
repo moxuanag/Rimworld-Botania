@@ -10,10 +10,10 @@
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_Daybloom</defName>
     <designatorDropdown>Botania_ManaFlowers</designatorDropdown>
-    <label>daybloom</label>
-    <description>She looks at the sun her whole life. At daybreak she opens and gathers the light into mana; at dusk she closes and sleeps. She does not outlive a season, probably because that is as long as she cares to live.
+    <label>太阳花</label>
+    <description>她一生只看着太阳。天一亮就张开花瓣，把光慢慢攒成魔力送出去；天黑了就合起来睡。她活不过一个季节，大概是因为她只肯活这么久。
 
-It faces one direction all day, as though gathering the light into its heart a little at a time.</description>
+它整天朝着一个方向，像在把光一点点收进花心里。</description>
     <thingClass>Building</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <graphicData>
@@ -78,10 +78,10 @@ It faces one direction all day, as though gathering the light into its heart a l
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_Nightshade</defName>
     <designatorDropdown>Botania_ManaFlowers</designatorDropdown>
-    <label>nightshade</label>
-    <description>Sunlight hurts her, so she sleeps through the day. She wakes when the sun goes down; she gives less than the daybloom, but while the colony sleeps she is still working. She also does not outlive a season.
+    <label>夜颠茄</label>
+    <description>日光让她难受，所以白天她都在睡。等太阳落下去她才醒，产量不如太阳花，可殖民者睡着的时候，她还在往下送魔力。她也活不过一个季节。
 
-The heart of the flower is black past seeing, and deep in the night that black looks more like a glow.</description>
+花心黑得看不见底，夜深时那点黑反而更像在发光。</description>
     <thingClass>Building</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <graphicData>

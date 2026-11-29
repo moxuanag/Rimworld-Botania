@@ -3,19 +3,19 @@
 
   <ThingCategoryDef>
     <defName>BotaniaItems</defName>
-    <label>botania materials</label>
+    <label>植物魔法材料</label>
     <parent>ResourcesRaw</parent>
   </ThingCategoryDef>
 
   <ThingCategoryDef>
     <defName>BotaniaPetals</defName>
-    <label>botania petals</label>
+    <label>植物魔法花瓣</label>
     <parent>BotaniaItems</parent>
   </ThingCategoryDef>
 
   <ThingCategoryDef>
     <defName>BotaniaBuildings</defName>
-    <label>botania structures</label>
+    <label>植物魔法建筑</label>
     <parent>Buildings</parent>
   </ThingCategoryDef>
 

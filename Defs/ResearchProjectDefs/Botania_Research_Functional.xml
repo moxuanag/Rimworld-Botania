@@ -2,10 +2,10 @@
 <Defs>
 
   <!-- ============================================================
-       功能花段（0.9.3 第十二次布局）：7 个节点，分类卡在 x=3.7。
+       功能花段（0.9.3 第十二次布局 + 未发布批次的造物花）：8 个节点，分类卡在 x=3.7。
 
        花之间横向 0.9（卡 3.7，花 4.6；最右列不再有节点，明心莲已移到 4.6）；
-       同档两行花纵向 0.6（2.8/3.4 与 4.2/4.8）；
+       同档两行花纵向 0.6（2.8/3.4 与 4.2/4.8 与 5.6/6.2）；
        基础末行到进阶 0.8（3.4 到 4.2），进阶到终阶 1.4（4.2 到 5.6）；
        分类卡在它那几行花正中（+0.3）。
 
@@ -16,6 +16,7 @@
          y=4.2  x=x=4.6  Botania_StormBloomStudy      电暴花
          y=4.8  x=x=4.6  Botania_ClearMindLotusStudy  明心莲（0.9.3 从 5.5/2.8 移来）
          y=5.9  x=x=3.7    Botania_FuncUltimate         终极功能花（分类卡）
+         y=5.6  x=x=4.6  Botania_MatterFlowerStudy    造物花（未发布批次新增，终阶花行A）
 
        前置结构（树上的可见线）：
          FunctionalI        <- Garden
@@ -23,6 +24,7 @@
          FuncAdvanced       <- FunctionalI（隐藏 Terrasteel）
          StormBloomStudy / ClearMindLotusStudy   <- FuncAdvanced
          FuncUltimate       <- FuncAdvanced（隐藏 Gaia）
+         MatterFlowerStudy  <- FuncUltimate（终阶第一朵真花，终阶不再空挂）
 
        描述里的数值一律来自 ThingDef 的 comps 字段与 Source/*.cs 的实现，
        完整推导见 docs/玩法指南.md。
@@ -32,8 +34,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_FunctionalI</defName>
-    <label>basic functional flowers</label>
-    <description>Functional flowers spend mana on labour instead of making it. This card attaches no defs itself; it opens the blight eater and fertility flower cards.</description>
+    <label>基础功能花</label>
+    <description>功能花把魔力换成劳动，而不是造魔力。它本身不挂物品，只开启噬草花与丰饶花的卡片。</description>
     <baseCost>200</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>Botania</tab>
@@ -48,8 +50,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_FuncAdvanced</defName>
-    <label>advanced functional flowers</label>
-    <description>The advanced tier of functional flowers. This card attaches no defs itself; it opens the storm bloom and the ultimate functional flowers cards.</description>
+    <label>进阶功能花</label>
+    <description>功能花的高价档位。它本身不挂物品，只开启电暴花与终极功能花的卡片。</description>
     <baseCost>800</baseCost>
     <techLevel>Industrial</techLevel>
     <tab>Botania</tab>
@@ -67,8 +69,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_BlightEaterStudy</defName>
-    <label>blight eater</label>
-    <description>A flower that eats blight instead of making it. Unlocks the blight eater, which swallows blighted crops nearby and turns them into mana.</description>
+    <label>噬草花</label>
+    <description>专吃枯萎病作物的清扫花。解锁噬草花，把附近染病的作物整株吞下，换成魔力。</description>
     <baseCost>1000</baseCost>
     <techLevel>Industrial</techLevel>
     <tab>Botania</tab>
@@ -83,8 +85,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_FertilityFlowerStudy</defName>
-    <label>fertility flower</label>
-    <description>Let a flower do the planting. Unlocks the fertility flower, which sows the crop you choose into the bare tiles around it and harvests what ripens, leaving the yield at its feet.</description>
+    <label>丰饶花</label>
+    <description>让一朵花替你种地。解锁丰饶花：它会在范围内自动播种你选择的作物并自动收获，把收成留在脚下</description>
     <baseCost>1000</baseCost>
     <techLevel>Industrial</techLevel>
     <tab>Botania</tab>
@@ -99,8 +101,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_ClearMindLotusStudy</defName>
-    <label>clear-mind lotus</label>
-    <description>A lotus that pushes a psychic drone out of every head in range. Unlocks the clear-mind lotus, which charges nothing when there is no drone.</description>
+    <label>明心莲</label>
+    <description>压住精神噪音的莲花。解锁明心莲，把范围内的心灵干扰按人头买断，没有干扰时不收费。</description>
     <baseCost>1200</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>Botania</tab>
@@ -115,8 +117,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_FuncUltimate</defName>
-    <label>ultimate functional flowers</label>
-    <description>The end tier of functional flowers. This card attaches no defs itself; nothing hangs under it yet and it is kept as a mount point.</description>
+    <label>终极功能花</label>
+    <description>功能花的终点档位。它本身不挂物品，只开启造物花——终阶之下第一朵真花。</description>
     <baseCost>1200</baseCost>
     <techLevel>Industrial</techLevel>
     <tab>Botania</tab>
@@ -134,8 +136,8 @@
 
   <ResearchProjectDef>
     <defName>Botania_StormBloomStudy</defName>
-    <label>storm bloom</label>
-    <description>A flower that salvages shorted-out power. Unlocks the storm bloom, which catches a conduit discharge as mana; its own buffer is small.</description>
+    <label>电暴花</label>
+    <description>捡电网短路漏出来的电。解锁电暴花，导线短路时把放电换成魔力，缓存很小只能捞回前段。</description>
     <baseCost>900</baseCost>
     <techLevel>Industrial</techLevel>
     <tab>Botania</tab>
@@ -144,6 +146,21 @@
     </prerequisites>
     <researchViewX>4.60</researchViewX>
     <researchViewY>4.20</researchViewY>
+  </ResearchProjectDef>
+  <!-- ===== 造物花：终阶唯一真花，5×5、手动造物、造价含世界之魂（x=4.6, y=5.6） ===== -->
+
+  <ResearchProjectDef>
+    <defName>Botania_MatterFlowerStudy</defName>
+    <label>造物花</label>
+    <description>一朵只凭魔力造出实物的花。解锁造物花：把一种材料指定给她，她照着造出来，代价用魔力结算。</description>
+    <baseCost>5000</baseCost>
+    <techLevel>Ultra</techLevel>
+    <tab>Botania</tab>
+    <prerequisites>
+      <li>Botania_FuncUltimate</li>
+    </prerequisites>
+    <researchViewX>4.60</researchViewX>
+    <researchViewY>5.60</researchViewY>
   </ResearchProjectDef>
 
 </Defs>

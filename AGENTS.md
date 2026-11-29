@@ -121,23 +121,25 @@
 
 ### 2.6 子代理模型选择（成本纪律）
 
-> 目标：子代理一律用**免费模型**，把付费额度只留给主代理。
+> 目标：优先**反代理**里的模型，按「免费 → 低价 → 高价」的档次顺序选；
+> **kanan 是最后兜底**（付费额度主要留给主代理）。
 
-- **默认路由**：`our-free-model` / `deepseek-v4.1-flash-free`（配置在 `cordis.patch.yml` 的 `preset-standard → tool-subagent → agentOptions`）。
-- **派单时显式写 provider/model**，不要依赖默认值；**禁止省略**导致继承主代理模型。
-- **降级顺序（严格按序，失败换下一个）**：
+- **档次分界（2026-11-29 用户定，最高优先级）**：
+  反代理（`workbuddy` / `our-free-model` / `trae`）里的模型，按成本分三档：
+  - **免费档**：显示成本 `x0.00`（当前：`workbuddy/hy4flash-free`、`our-free-model` 下全部 `*-free` / `:free` 结尾的模型）；
+  - **低价档**：成本 `0.00 < x ≤ 0.05`（当前：`workbuddy/hy4flash` · x0.03）；
+  - **高价档**：成本 `> 0.05`（当前：`workbuddy/deepseek-v4.1-flash` · x0.11）。
+- **选择顺序（严格按序，失败换下一个档次）**：
 
-| # | provider | model | 说明 |
-|---|---|---|---|
-| 1 | `our-free-model` | `deepseek-v4.1-flash-free` | 默认；1M 上下文，thinking 可调 |
-| 2 | `our-free-model` | `big-pickle` | 支持图像 |
-| 3 | `our-free-model` | `mimo-v2.6-flash-free` | 1M 上下文 |
-| 4 | `our-free-model` | `nemotron-3.5-super-vl-free` | 视觉任务优先 |
-| 5 | `our-free-model` | `iceman-free` | 128K |
-| 6 | `our-free-model` | `beam-free` | 1M |
-| 7 | `kanan` | `[稳定]Deepseek-v4.1-flash` | **仅当前 6 个全部不可用时** |
+| 优先级 | 档次 | 模型（当前） |
+|---|---|---|
+| 1 | 反代理 · 免费 | `workbuddy/hy4flash-free`（默认；派单必须显式写 `provider="workbuddy", model="hy4flash-free"`） |
+| 2 | 反代理 · 低价 | `workbuddy/hy4flash`（x0.03） |
+| 3 | 反代理 · 高价 | `workbuddy/deepseek-v4.1-flash`（x0.11） |
+| 4 | kanan | `kanan/[稳定]Deepseek-v4.1-flash`（仅当前面所有反代理档都不可用时） |
 
-- **禁止**：用主代理自身的模型跑子代理（太贵）；在免费通道还能用时切到 kanan。
+- 同档内多模型时按 AGENTS 历史偏好排：`deepseek-v4.1-flash-free` / `big-pickle`（支持图像）/ `mimo-v2.6-flash-free` / `nemotron-3.5-super-vl-free`（视觉任务优先）/ `iceman-free` / `beam-free`，即 `our-free-model` 下的免费模型按既有顺序。
+- **禁止**：用主代理自身的模型跑子代理（太贵）；免费档还能用时直接跳去 kanan。
 - 每次派单失败都要**换下一个模型重试**，不要同一个模型连试三次。
 - 报告里写清这次子代理用的是哪个模型（失败过几次、最后落在哪个）。
 

@@ -12,10 +12,10 @@
        ============================================================ -->
   <ThingDef ParentName="BaseHumanMakeableGun">
     <defName>Botania_WandOfTheForest</defName>
-    <label>wand of the forest</label>
-    <description>A livingwood rod bound with a manasteel ring, its tip holding a living mote of light. It keeps a reserve of mana and spends it on searing bolts of light, and its bearer can also coax flowers open or teach wood and stone to live. When the reserve runs dry, the wand drinks from a nearby pool.
+    <label>森林法杖</label>
+    <description>森林法杖是一根缠着魔力钢环的活木杖，杖头凝着一团活的光。它存着魔力，用来射出灼目的光弹；持杖者还能催花开放，或教木石活过来。储备见底时它向魔力池讨魔。
 
-A drop of glowing sap hangs at the wand's tip, and it sways of its own accord when you cross a meadow.</description>
+杖头悬着一滴发光的树汁，走过草地时会自己轻轻摇。</description>
     <graphicData>
       <texPath>Things/Item/Equipment/WeaponRanged/Botania/WandOfTheForest</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -143,10 +143,10 @@ A drop of glowing sap hangs at the wand's tip, and it sways of its own accord wh
   <!-- 魔力弹：damageAmountBase 11、stoppingPower 1.5（阻止力，不是穿甲；本 Def 没有 armorPenetrationBase）、speed 75，弹道偏慢，看起来更像魔法 -->
   <ThingDef ParentName="BaseBullet">
     <defName>Botania_ManaBolt</defName>
-    <label>mana bolt</label>
-    <description>Mana bolt is the strand of light a wand of the forest throws: tightly wrung, trailing a thin glitter as it goes. It is not a thing anyone can pick up - it exists only along its own flight, and never reaches a stockpile.
+    <label>魔力弹</label>
+    <description>魔力弹是森林法杖射出的那一束光，被拧得很紧，飞出去时还拖着细碎的尾迹。它不是能捡起来的东西，只活在弹道里，不会进仓库。
 
-A strand of light wrung tight, still trailing crumbs of itself as it goes.</description>
+一束被拧紧的光，飞出去时还带着细碎的拖尾。</description>
     <graphicData>
       <texPath>Things/Projectile/Botania/ManaBolt</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -177,10 +177,10 @@ A strand of light wrung tight, still trailing crumbs of itself as it goes.</desc
   <!-- 狙击型：50 伤害 / 穿透 2.4 / 射程 40 / 1.5 秒冷却，命中率四档统一 85 -->
   <ThingDef ParentName="BaseHumanMakeableGun">
     <defName>Botania_WandSniper</defName>
-    <label>wand of the forest, sniper form</label>
-    <description>The sniper form of the wand of the forest squeezes the loose mana it once threw into a single dense needle, and the rod has grown a long crystalline tip to focus it. Slow to aim, ruinous at range - and it no longer answers to the plants it used to command.
+    <label>森林法杖·狙击型</label>
+    <description>森林法杖的狙击型把原本散开的魔力压成一根针，杖身为此长出一截长长的晶体尖。它瞄得慢，打远处却极为凶狠；同时它也不再听那些植物的使唤了。
 
-The mana that used to scatter has been pressed into a needle; aiming has slowed, and things far off have begun to worry.</description>
+原本散开的魔力被压成一根针，瞄准变慢了，远处的东西却开始发慌。</description>
     <graphicData>
       <texPath>Things/Item/Equipment/WeaponRanged/Botania/WandSniper</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -281,10 +281,10 @@ The mana that used to scatter has been pressed into a needle; aiming has slowed,
   <!-- 爆破型：子弹 40 + 落点十字爆炸 10 / 射程 16 / 3 秒冷却 -->
   <ThingDef ParentName="BaseHumanMakeableGun">
     <defName>Botania_WandBlast</defName>
-    <label>wand of the forest, blast form</label>
-    <description>The blast form of the wand of the forest is rebuilt around a cracked ember core, with a crown of loose shards at its head. Every bolt it throws bursts where it lands, scouring the ground and everything standing on it. The blast does not care whose side you are on.
+    <label>森林法杖·爆破型</label>
+    <description>森林法杖的爆破型换了一枚裂开的余烬核心，杖头箍着一圈松散的碎晶。它抛出的每一发光弹落地就炸，把地面和站在上面的一切都刮开；炸开时不认敌我。
 
-The ring of shards at the wand's head is always trembling, as if it cannot wait to burst.</description>
+杖头那圈碎晶总在轻轻抖，像忍不住要炸开。</description>
     <graphicData>
       <texPath>Things/Item/Equipment/WeaponRanged/Botania/WandBlast</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -385,10 +385,10 @@ The ring of shards at the wand's head is always trembling, as if it cannot wait 
   <!-- 狙击型的弹丸：单发高穿 -->
   <ThingDef ParentName="BaseBullet">
     <defName>Botania_ManaLance</defName>
-    <label>mana lance</label>
-    <description>Mana lance is the needle a sniper-form wand throws: mana pressed to its limit, quick through armour and almost invisible in the air. It is nothing anyone can pick up - it exists only along its own flight.
+    <label>魔力长枪</label>
+    <description>魔力长枪是狙击型法杖射出的那根针，被压到极限，穿甲极强，在空中几乎看不见。它不是能捡的东西，只活在弹道里。
 
-Like a needle pressed to its limit: you hardly see it in the air, only where it has been.</description>
+像一根被压到极限的针，空中几乎看不见它，只看得见它去过的地方。</description>
     <graphicData>
       <texPath>Things/Projectile/Botania/ManaLance</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -412,10 +412,10 @@ Like a needle pressed to its limit: you hardly see it in the air, only where it 
        原版子弹也一律用 Bullet。十字爆炸本身仍然是 Bomb，那是原版爆炸行为。 -->
   <ThingDef ParentName="BaseBullet">
     <defName>Botania_ManaBlast</defName>
-    <label>mana blast</label>
-    <description>The projectile a blast-form wand lobs: slow, bursting only when it lands, opening a cross of fire. It cannot be picked up, and it does not care whose side you are on.
+    <label>魔力爆弹</label>
+    <description>魔力爆弹是爆破型法杖抛出的弹丸，飞得慢，落地才炸，炸出一个十字。它不是能捡的东西，炸开时也不认敌我。
 
-A lump of light that will not be held down, brighter the further it flies, ploughing a cross into the ground where it lands.</description>
+一团压不住的光，越飞越亮，落地时把地面犁出一个十字。</description>
     <thingClass>Projectile_Explosive</thingClass>
     <graphicData>
       <texPath>Things/Projectile/Botania/ManaBlast</texPath>

@@ -19,10 +19,10 @@
 
 <ThingDef ParentName="BuildingBase">
     <defName>Botania_ManaPool</defName>
-    <label>mana pool</label>
-    <description>A shallow livingwood basin lined with manasteel, holding a pool of light that moves on its own. It gathers what the flowers near it make and shares it out with the pools beside it; flowers and devices draw from the range it feeds.
+    <label>魔力池</label>
+    <description>魔力池是浅口的活木盆，镶着魔力钢，盛着一池流动的光。它收下附近的花送来的魔力，并与相邻的魔力池实时均分。功能花与耗魔设备都从它的供给范围里取魔。
 
-What the pool holds is not water but a light that moves itself; when the wind passes, it moves first.</description>
+池里盛的不是水，是一汪会自己挪动的光，风过时它先动。</description>
     <thingClass>Botania.Building_ManaPool</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <graphicData>
@@ -67,10 +67,13 @@ What the pool holds is not water but a light that moves itself; when the wind pa
         <balanceWithAdjacentPools>true</balanceWithAdjacentPools>
         <networkRadius>7</networkRadius>
       </li>
+      <!-- 选中时常驻环 + 放置蓝图时预览环，半径与 networkRadius 一致 -->
+      <li Class="Botania.CompProperties_RadiusRing">
+        <radius>7</radius>
+      </li>
     </comps>
-    <!-- 放置蓝图时画出半径 6 的连接范围环（范围内的花/通量场能找到这个池子） -->
     <placeWorkers>
-      <li>Botania.PlaceWorker_ManaRadius</li>
+      <li>Botania.PlaceWorker_RadiusFromComp</li>
     </placeWorkers>
     <terrainAffordanceNeeded>Medium</terrainAffordanceNeeded>
     <designationCategory>Botania</designationCategory>
@@ -85,10 +88,10 @@ What the pool holds is not water but a light that moves itself; when the wind pa
   </ThingDef>
 <ThingDef ParentName="BuildingBase">
     <defName>Botania_PureDaisy</defName>
-    <label>pure daisy</label>
-    <description>She teaches dead material to live. Set her beside logs or cut stone blocks and she turns the logs into livingwood and the stone into livingstone. With a pool or relay nearby she works faster; without one she works anyway.
+    <label>白雏菊</label>
+    <description>她把死掉的材料教活。放在原木或切好的石砖旁边，她就把原木变成活木，把石砖变成活石。附近有魔力池或中继塔时她干得快些；没有，她也照样干。
 
-A pale ring of light turns around its petals, and only up close do you see that it is turning.</description>
+花瓣外绕着淡淡一圈光，凑近才发现那圈光在慢慢转。</description>
     <thingClass>Building</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <graphicData>
@@ -166,10 +169,10 @@ A pale ring of light turns around its petals, and only up close do you see that 
 <ThingDef ParentName="BuildingBase">
     <defName>Botania_Endoflame</defName>
     <designatorDropdown>Botania_ManaFlowers</designatorDropdown>
-    <label>endoflame</label>
-    <description>A flower that grows on ash. Long ago she loved watching things be swallowed by fire: wood goes in, ash comes out. Feed her wood, livingwood or fuel, and she turns it slowly into mana for the pools nearby; if no pool will take it, she would rather let the fuel sit than waste it.
+    <label>火红莲</label>
+    <description>一朵开在灰烬上的花。很久以前她就爱看东西被火吞掉的样子：木头进去，灰出来。有人把木头、活木或燃料喂给她，她就慢慢把它们化作魔力，送进附近的池子；要是没有池子愿意接，她宁可让燃料干放着，也不肯白费。
 
-The little fire at its heart does not burn the hand; it only burns quietly, as though someone inside were keeping a stove.</description>
+花心里那点火不烫手，只是安静地烧着，像有人在里面守着炉子。</description>
     <thingClass>Building</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <graphicData>
@@ -247,10 +250,10 @@ The little fire at its heart does not burn the hand; it only burns quietly, as t
 <ThingDef ParentName="BuildingBase">
     <defName>Botania_ThornFlower</defName>
     <designatorDropdown>Botania_DefenseFlowers</designatorDropdown>
-    <label>thorn flower</label>
-    <description>She lies low and waits to be stepped on. Left alone she only snags clothing; fed with mana she pushes new points up under the feet of whatever enters her range. The more come, the faster she works.
+    <label>荆棘花</label>
+    <description>她伏在地上等人踩过来。没人管她的时候，她只钩住衣服；喂了魔力，闯进范围的人脚下就会冒出尖东西，来得越多，冒得越快。
 
-A whole mat of thorned vine; the dark purple bloom at its centre barely sways, while the thorns keep growing.</description>
+一整片带刺的藤蔓，中央那朵暗紫的花几乎不摇，刺却一直在长。</description>
     <thingClass>Building</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <graphicData>
@@ -320,10 +323,10 @@ A whole mat of thorned vine; the dark purple bloom at its centre barely sways, w
   </ThingDef>
 <ThingDef ParentName="BuildingBase">
     <defName>Botania_ClearMindLotus</defName>
-    <label>clear-mind lotus</label>
-    <description>She keeps a counter-melody under her petals. While she is fed, everyone in range goes quiet inside: the thoughts are pushed gently out, and nothing else changes. Cut the mana and they come straight back.
+    <label>明心莲</label>
+    <description>她把一支反调压在花瓣底下。只要喂着魔力，范围内的人心里就会安静下来，那些念头被轻轻推出去，别的什么都不变。魔力一断，它们立刻回来。
 
-The tune it hums cannot be heard, but whoever stands nearby suddenly forgets what they were afraid of.</description>
+它哼的调子听不见，但站在旁边的人会突然忘记自己刚才在怕什么。</description>
     <thingClass>Building</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <graphicData>
