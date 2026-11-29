@@ -302,7 +302,9 @@ namespace Botania
                 {
                     continue;
                 }
-                if (!pawn.health.HasHediffsNeedingTend() || !AllowedByFaction(pawn))
+                bool included = AllowedByFaction(pawn) && NeedAnyHelp(pawn);
+                BotaniaDebug.Log($"[Botania] 愈伤花收集: {pawn.LabelShort} Downed={pawn.Downed} Tend={pawn.health.HasHediffsNeedingTend()} Scar={HasScar(pawn)} Missing={HasMissingPart(pawn)} Tier={Tier} → {(included ? "纳入" : "跳过")}");
+                if (!included)
                 {
                     continue;
                 }
@@ -316,6 +318,50 @@ namespace Botania
             return result;
         }
 
+        /// <summary>这个人有没有需要花处理的问题：可包扎伤口 / 伤疤（2 级起）/ 断肢（3 级起）。</summary>
+        private bool NeedAnyHelp(Pawn pawn)
+        {
+            if (pawn.health.HasHediffsNeedingTend())
+            {
+                return true;
+            }
+            if (Tier >= 1 && HasScar(pawn))
+            {
+                return true;
+            }
+            if (Tier == 2 && HasMissingPart(pawn))
+            {
+                return true;
+            }
+            return false;
+        }
+
+        private static bool HasScar(Pawn pawn)
+        {
+            List<Hediff> hediffs = pawn.health.hediffSet.hediffs;
+            for (int i = 0; i < hediffs.Count; i++)
+            {
+                if (hediffs[i].IsPermanent())
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool HasMissingPart(Pawn pawn)
+        {
+            List<Hediff> hediffs = pawn.health.hediffSet.hediffs;
+            for (int i = 0; i < hediffs.Count; i++)
+            {
+                if (hediffs[i] is Hediff_MissingPart)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         /// <summary>
         /// 每轮（每人满 tendWorkTicks 后）按「先重后轻」执行三项，每项每轮只处理 1 个且各自独立付费：
         /// ① 断肢（仅 Tier==2，manaPerMissingPart → RestorePart）
@@ -327,11 +373,14 @@ namespace Botania
         private bool DoTend(Pawn patient)
         {
             bool anyPaid = false;
+            // 提升到方法开头声明，供结尾诊断日志引用；原有逻辑不变
+            Hediff_MissingPart missing = null;
+            Hediff scar = null;
+            List<Hediff> tendable = new List<Hediff>();
 
             // ① 修断肢（仅 3 级）：按 BodyDef.AllParts 定义顺序取第一个断肢
             if (Tier == 2)
             {
-                Hediff_MissingPart missing = null;
                 int bestIdx = int.MaxValue;
                 List<Hediff> hediffs = patient.health.hediffSet.hediffs;
                 for (int i = 0; i < hediffs.Count; i++)
@@ -358,7 +407,6 @@ namespace Botania
             // ② 治永久伤疤（仅 2 级起）：取第一个 IsPermanent 的 Hediff
             if (Tier >= 1)
             {
-                Hediff scar = null;
                 List<Hediff> hediffs = patient.health.hediffSet.hediffs;
                 for (int i = 0; i < hediffs.Count; i++)
                 {
@@ -377,7 +425,6 @@ namespace Botania
             }
 
             // ③ 常规包扎：TendableNow + SortByTendPriority，取前 WoundsPerPawn 个
-            List<Hediff> tendable = new List<Hediff>();
             List<Hediff> allHediffs = patient.health.hediffSet.hediffs;
             for (int i = 0; i < allHediffs.Count; i++)
             {
@@ -402,6 +449,7 @@ namespace Botania
                 }
             }
 
+            BotaniaDebug.Log($"[Botania] 愈伤花结算: {patient.LabelShort} Tier={Tier} 断肢={(missing != null ? 1 : 0)} 伤疤={(scar != null ? 1 : 0)} 伤口={tendable.Count} 付成={anyPaid}");
             return anyPaid;
         }
 
@@ -509,7 +557,7 @@ namespace Botania
 
         // ---------- 搬运 ----------
 
-        /// <summary>居住区内倒地、需要包扎、派系开关允许的小人；按派系 + 失血降序，每轮最多搬 MaxPawns（上限 3）。</summary>
+        /// <summary>居住区内倒地、派系开关允许的小人；按派系 + 失血降序，每轮最多搬 MaxPawns（上限 3）。</summary>
         private void TryHaul()
         {
             Map map = parent.Map;
@@ -525,28 +573,36 @@ namespace Botania
                 {
                     continue;
                 }
-                // ② 倒地且需要包扎
-                if (!pawn.Downed || !pawn.health.HasHediffsNeedingTend())
+                // 记录跳过原因；null 表示通过全部检查、应当搬运。各分支保持原有互斥短路语义。
+                string skip = null;
+                // ② 倒地（用户需求：只要是倒地的都搬运，不看有没有伤口）
+                if (!pawn.Downed)
                 {
-                    continue;
+                    skip = "未倒地";
                 }
                 // ③ 位于居住区
-                if (!map.areaManager.Home[pawn.Position])
+                else if (!map.areaManager.Home[pawn.Position])
                 {
-                    continue;
+                    skip = "不在居住区";
                 }
                 // ④ 三个派系开关
-                if (!AllowedByFaction(pawn))
+                else if (!AllowedByFaction(pawn))
                 {
-                    continue;
+                    skip = "派系不允许";
                 }
                 // ⑤ 已在任意愈伤花医疗范围内（含自己）
-                if (InAnyHealingRange(pawn))
+                else if (InAnyHealingRange(pawn))
                 {
-                    continue;
+                    skip = "已在医疗范围";
                 }
                 // ⑥ 正在飞行中
-                if (haulAnims.Exists(a => a.pawn == pawn))
+                else if (haulAnims.Exists(a => a.pawn == pawn))
+                {
+                    skip = "飞行中";
+                }
+
+                BotaniaDebug.Log($"[Botania] 愈伤花搬运: {pawn.LabelShort} Downed={pawn.Downed} Home={map.areaManager.Home[pawn.Position]} Faction={AllowedByFaction(pawn)} InRange={InAnyHealingRange(pawn)} Flying={haulAnims.Exists(a => a.pawn == pawn)} → {(skip == null ? "搬运" : "跳过:" + skip)}");
+                if (skip != null)
                 {
                     continue;
                 }
