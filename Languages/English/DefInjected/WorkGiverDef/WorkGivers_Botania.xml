@@ -6,4 +6,7 @@
   <BotaniaInvestigateGaiaPortal.gerund>investigating</BotaniaInvestigateGaiaPortal.gerund>
   <BotaniaInvestigateGaiaPortal.label>investigate gaia portal</BotaniaInvestigateGaiaPortal.label>
   <BotaniaInvestigateGaiaPortal.verb>investigate</BotaniaInvestigateGaiaPortal.verb>
+  <BotaniaDoBillsApothecary.gerund>making at the petal apothecary</BotaniaDoBillsApothecary.gerund>
+  <BotaniaDoBillsApothecary.label>make at petal apothecary</BotaniaDoBillsApothecary.label>
+  <BotaniaDoBillsApothecary.verb>make at</BotaniaDoBillsApothecary.verb>
 </LanguageData>
