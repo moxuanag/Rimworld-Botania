@@ -3,6 +3,119 @@
 本文件的格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)，具体判定见 [VERSIONING.md](VERSIONING.md)。
 
+## [0.10.1] - 2026-12-02
+
+本轮是集中处理游玩反馈的一版：法杖从「能开火」修到「打得准、打得动、没魔会自己充」，
+魔力网络清理从「一条都没清过」修到「范围内全清」，丰饶花补齐块堆与土壤两件事，
+另加建造卡与两个转化面板的可用性修复。
+
+### 新增
+- **法杖没魔自动充能**（仅狩猎时触发）：小人正在狩猎、手里法杖付不起这一发、且未被征召时，
+  放弃当前狩猎，走到最近的可用魔力池旁站定，充满后自动回去继续狩猎。带进度条（杖内魔力百分比），
+  最长 2500 tick 防卡死。征召模式下保持原行为（改用近战钝击）。
+  - 新增 `JobDef Botania_RechargeWand`、`JobDriver_RechargeWand`、`BotaniaJobDefOf`（缓存 JobDef 引用）。
+  - 池子筛选：排除中继塔（只认 `CompManaStorage.IsPoolNode`）、魔力 > 0.01、且确实在有效网络里。
+- **装备态法杖充能**：拿在手里的法杖也能从魔力网络充电。原实现依赖 `VerbsTick`，而法杖
+  `tickerType=Normal`，`Pawn.Tick → EquipmentTrackerTick` 只对非 Normal 的装备调 `VerbsTick`，
+  所以装备态 `CompTick` / `VerbTick` 都不执行、完全无法充能。现改由 `MapComponent_ManaNetwork`
+  每 30 tick 遍历所有小人的装备，对挂 `CompManaWeapon` 的武器调 `PullFromSource`。
+  速度与地面态一致（每秒 25 点，20 秒充满 500）。框架化处理，三把法杖自动全部生效。
+- **三把法杖改用自定义 `DamageDef`**（原为 `Bullet` / `Bomb`，伤口显示「枪伤」）：
+
+  | 法杖 | DamageDef | 伤口名 | hediff |
+  |---|---|---|---|
+  | 森林法杖 | `Botania_ManaDamage` | 魔力损伤 | Cut |
+  | 狙击法杖 | `Botania_PiercingManaDamage` | 贯穿性魔力损伤 | Stab |
+  | 爆裂法杖 | `Botania_BlastManaDamage` | 爆裂魔力损伤 | Shredded |
+
+  结构照原版 `Damages_RangedWeapon.xml` 的 Bullet，hediff 复用原版（自定义 HediffDef 要配
+  stages 与贴图，收益不抵成本；伤口显示名由 `DamageDef.label` 决定，复用 hediff 不影响玩家看到的中文）。
+- **丰饶花：移出块堆**。遍历本花半径内的块堆（按 `thingCategories` 含 `ThingCategoryDefOf.Chunks` 认，
+  块堆是 Item 不是 Building），搬到半径外最近的可站格，让玩家还能捡到。全图找不到才退化为任意可站格。
+  搬迁用 `DeSpawn` + `GenPlace.TryPlaceThing`，不直接改 `Position`（直接改不更新 thingGrid/region，会留幽灵引用）。
+  每次结算最多挪 4 处，避免大半径花第一帧把全图块堆搬走造成卡顿。
+- **丰饶花：改良土壤**。把范围内肥沃度低于肥沃泥土的地形逐格转成 `SoilRich`（fertility 1.40）。
+  - 三档速度（用户指定）：一级 **24 小时/格**、二级 **12 小时/格**、三级 **0.5 小时/格**。档位复用 `Tier` 属性。
+  - 三道判据：①不是人造地板 ②不是水和冰 ③肥沃度低于肥沃泥土。
+  - 由花向外一圈一圈逐格推进，每次只转一格。进度按秒累积并写入存档，读档接着走。
+- **建造卡：取消卡与拆除卡**。植物魔法建造分类补上 `specialDesignatorClasses`
+  （`Designator_Cancel` + `Designator_Deconstruct`）。这两张卡不是 `Designator_Build`，
+  不会被 ThingDef 扫描自动加进来，必须显式列出。与原版所有建筑类分类（Production / Furniture /
+  Power / Security / Misc / Joy / Ship / Temperature）保持一致。
+- **精灵门面板显示转换表**。选中后检查面板列出全部配方，例如：
+  `活木 ×4 → 梦木（200 魔力 · 10 秒）`、`任意花瓣 ×2 → 精灵之尘（100 魔力 · 5 秒）`。
+  数值全部从 XML 的 `rules` 动态生成，改 XML 面板自动跟着变。
+- **泰拉凝聚台面板显示转换表**。`魔力钢锭 ×1 + 精灵石英 ×1 → 泰拉钢锭（20000 魔力 · 40 秒）`，
+  数值读 `CompProperties` 字段，不写死文案。
+- 新增翻译键：`Botania.GateCanConvert`、`Botania.GateAnyOfCategory`、`Botania.TerraAltarCanConvert`（中英双份）。
+
+### 更改
+- **法杖射程与连发**（用户指定）：
+
+  | 法杖 | 射程 | 连发 | 每发魔力 | 杖内上限 |
+  |---|---|---|---|---|
+  | 森林法杖 | 30.9 → **31** | 新增 **2 连发**（间隔 10 tick） | 100 → 25 | 500 |
+  | 狙击法杖 | 32.9 → **36** | 单发 | 60 → **50** | 800 |
+  | 爆裂法杖 | 12.9 → **13** | 单发 | 60 → **50** | 700 |
+
+  加连发的原因：原版突击步枪 warmup 1.0 / cd 1.70 / dmg 11 与森林法杖完全一致，但步枪是三连发；
+  单发时森林法杖 DPS 只有步枪的 1/3（4.07 vs 12.2），比原版猎弓（4.86）还低——这就是
+  「狩猎效率不如弓箭」的根因。
+- **魔力尘与魔力钢锭改在花药台制作**。`Botania_MakeManaPowder` 与 `Botania_MakeManasteel`
+  的 `recipeUsers` 从原版工作台迁到 `Botania_PetalApothecary`。花药台现有 9 个配方
+  （7 条花瓣染色 + 研磨魔力尘 + 锻造魔力钢）。
+- **花药台造价改为 75 任意石砖**，成品名「花药台」；**简易魔力池改为 75 原木**。
+- **异色花瓣改为 20 白瓣 + 5 魔力尘 → 5 个**，不再走 C# 扣魔力，原版配方机制天然挡住白嫖。
+- **白雏菊范围环 radius 1.0 → 1.5**。真实转化范围是 `OccupiedRect().ExpandedBy(1)` 的方形 8 格，
+  而画环走 `GenDraw.DrawRadiusRing` 按欧氏距离筛格：上下左右距离 1.0、斜角 1.414，
+  radius=1.0 只圈住 4 格。radius=1.5 同时覆盖 1.0 与 1.414，正好那 8 格。
+- **5 处 `stuffAdjective` 改中文**（活木/活石/魔力钢/梦木/元素），修复成品显示英文材料名。
+- **愈伤花三个搬运按钮补图标**，改用原版现成阵营图标（`ForColonists` / `ForSlaves` / `ForPrisoners`）。
+- 新增 `Botania_UnfinishedWand` Def 与贴图，3 把法杖不再显示枪械图标。
+
+### 修复
+- **荆棘花完全不抽取魔力网络中的魔力**。`Pulse()` 里先算 `affordable = (mana + TotalAvailableMana) / manaPerTarget`，
+  为 0 就直接 return，走不到 `TryPayMana`。而 `TotalAvailableMana` 用的 `ManaSourceUtil.AsSource`
+  现在只认 `CompManaStorage`（中继塔已改为「纯网络扩展」，返回 null），所以花周围 8 格内没有魔力池
+  建筑本体时求和恒为 0，网络里再满的魔力也抽不出来。现改为走 `Core.FindSource(0f)`（网络共享魔力池）。
+- **魔力网络清理一条都没清过**（岩屑）。原代码有 `if (!map.areaManager.Home[cell]) continue;`。
+  实测用户存档：地图 325×325，Home 区 `trueCount = 1529`（x 122..181 / z 168..212），
+  存档里 `Filth_RubbleRock` 共 2012 处（x 77..324 / z 0..324），**落在 Home 区内的：0 处**。
+  删掉居住区判定。
+- **魔力网络清理跳过血迹**。这条限制是开发过程中自行加上的，用户从未要求。血迹本身就是 Filth，
+  也带 Beauty 惩罚（-10 ~ -30）。现在 `CleanFilthInNetworks` 只保留一条判定：
+  `if (t == null || t.Destroyed || !(t is Filth)) continue;`，范围内所有 Filth 一律清理
+  （岩屑、血迹、灰尘、粪便、呕吐物、尸液……），物品 / 建筑 / 植物 / 尸体不会被碰到。
+- **花药台无法工作、右键没有「优先制作」**。`WorkGiver_DoBill.ThingIsUsableBillGiver`
+  只认 `fixedBillGiverDefs` 里列出的 Def。花药台是 `Building_WorkTable`（`IBillGiver`），
+  但不在任何 `WorkGiverDef` 里。新增 `BotaniaDoBillsApothecary`
+  （`giverClass = WorkGiver_DoBill`、`workType = Crafting`、`priorityInType = 90`、同石切台）。
+- **狩猎时栈溢出崩溃**（Windows 事件日志 `0xc00000fd`）。给 `Verb_ManaBolt.Available()` 加的
+  「魔力不足 → 返回 false」触发了引擎 toil 跳转递归：
+  `JobDriver_Hunt` → `Toils_Jump.JumpIfTargetNotHittable` → `Verb.IsStillUsableBy` →
+  `Available()` 恒 false → 跳回 `gotoCastPos` → `TryActuallyStartNextToil` 结尾同步 `ReadyForNextToil()`
+  → 同一调用栈不断加深 → 栈耗尽。现 `Available()` 恢复原版语义（只调 `base.Available()`），
+  魔力不足改在 `TryCastShot` 里返回 false 并 `EndCurrentJob(Incompletable)`，该路径不经过 toil 跳转。
+- **开火失败弹窗刷屏**。改为检视面板显示 `Botania.WandLowMana`（中英）。
+- **商人库存报错** `Tried to make non-trader-sellable thing for trader stock: Botania_GaiaSpirit`。
+  根因是两个原版 API 的筛选条件不一致：`TechprintUtility.GetResearchProjectsNeedingTechprintsNow`
+  只按 `TechprintCount != 0` 挑项目、完全不看 `tradeability`，挑出来再交给
+  `StockGeneratorUtility.TryMakeForStockSingle`，后者一查 `TraderCanSell()` 不通过就 `Log.Error`。
+  且 `StockGenerator_Techprints.GenerateThings` 里 `faction` 可能为 null（轨道商船），
+  此时 `heldByFactionCategoryTags` 那条判断整条被跳过，靠 tag 挡不住。
+  加 Harmony 补丁在源头过滤，把不可交易的 Techprint 从候选集摘掉。
+
+### 内部
+- **`deploy.ps1` 不再删掉 `PublishedFileId.txt`**。原脚本「清空整个 `Mods\[GZ]Botania` 再重建」，
+  把游戏上传时写在 `About\` 下的工坊条目 ID 一并删了。引擎侧 `ModMetaData.cs:639-643` 读不到该文件时
+  `publishedFileIdInt` 保持 `Invalid`，`Workshop.UploadButtonLabel()` 于是返回「上传到创意工坊」而非
+  「更新到创意工坊」，点下去会**新建一个工坊条目**（地址随之改变）。现清空前先读出、清完再写回，
+  并在源码 `About\` 下留一份作为双保险。写入必须纯数字、无 BOM、无换行（引擎用 `ulong.Parse` 严格解析）。
+- **`deploy.ps1` 编码修正**。该文件是 UTF-16 LE with BOM，改写时若存成无 BOM 的 UTF-8，
+  `powershell.exe` 5.1 会按 GBK 读，中文注释变乱码、`` `n `` 转义解析失败，脚本直接语法错误。
+  已按原编码写回。
+- **诊断日志**全部走 `BotaniaDebug.Log`，模组设置里的「输出调试日志」开关关闭时一行都不输出。
+
 ## [0.10.0] - 2026-11-29
 
 ### 新增

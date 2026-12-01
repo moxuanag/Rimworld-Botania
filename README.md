@@ -6,13 +6,13 @@
 <p align="center">
   <img src="https://img.shields.io/badge/RimWorld-1.7-blue" alt="RimWorld 1.7">
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT">
-  <img src="https://img.shields.io/badge/version-0.9.2-informational" alt="0.9.2">
+  <img src="https://img.shields.io/badge/version-0.10.1-informational" alt="0.10.1">
 </p>
 
 ## 这是什么
 
 一个**围绕「魔力」运转**的完整科技模组：不再靠发电站，而是**种花**把阳光、燃料、生物质变成魔力，
-再把魔力变成材料、装备、建筑与传送门。整条科技线有 **33 项研究**，分成产能花 / 功能花 / 防御花三条支线（每朵花一个研究），从第一朵白雏菊一路走到泰拉钢与盖亚。
+再把魔力变成材料、装备、建筑与传送门。整条科技线有 **37 项研究**，分成产能花 / 功能花 / 防御花三条支线（每朵花一个研究），从第一朵白雏菊一路走到泰拉钢与盖亚。
 
 ## 核心内容
 
@@ -30,10 +30,10 @@
 
 | 方式 | 步骤 |
 |---|---|
-| **Steam 创意工坊** | 订阅即可，无需其他前置模组 |
-| **手动安装** | 把 `Botania` 文件夹放进 `RimWorld/Mods/`，启动器里勾选 |
+| **Steam 创意工坊** | 订阅即可，会自动带上 Harmony 前置 |
+| **手动安装** | 把 `[GZ]Botania` 文件夹放进 `RimWorld/Mods/`，启动器里勾选（并确保 Harmony 排在它前面） |
 
-- **不需要** Harmony、不需要任何 DLC（部分内容会随 DLC 增加，例如异象的肉床）
+- **需要** [Harmony](https://steamcommunity.com/workshop/filedetails/?id=2009463077)（创意工坊订阅时自动装好）；不需要任何 DLC（部分内容会随 DLC 增加，例如异象的肉床）
 - 支持中途加入存档；移除前请先卸下模组装备与建筑
 
 ## 文档
