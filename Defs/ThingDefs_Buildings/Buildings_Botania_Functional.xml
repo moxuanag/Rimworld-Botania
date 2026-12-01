@@ -75,6 +75,13 @@
         <woodPerTree>3</woodPerTree>
         <woodMaxTrees>30</woodMaxTrees>
         <woodHour>0</woodHour>
+        <!-- [T21] 机制一：把种植区里的块堆（石块/金属块）挪到区外 -->
+        <clearChunks>true</clearChunks>
+        <!-- [T21] 机制二：把贫瘠地块缓慢转成肥沃地块 -->
+        <enrichSoil>true</enrichSoil>
+        <enrichTicksPerCell>40</enrichTicksPerCell>
+        <enrichToTerrain>SoilRich</enrichToTerrain>
+        <enrichBelowFertility>1.0</enrichBelowFertility>
         <advancedResearch>Botania_FuncAdvanced</advancedResearch>
         <ultimateResearch>Botania_FuncUltimate</ultimateResearch>
       </li>

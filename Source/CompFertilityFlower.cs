@@ -83,6 +83,50 @@ namespace Botania
         /// <summary>几点触发取木（本地时间，0 = 午夜）。</summary>
         public int woodHour = 0;
 
+        // ---------------- [T21] 新机制一：把块堆移出种植区 ----------------
+
+        /// <summary>
+        /// 是否启用「把种植区里的块堆（石块 / 金属块）挪出去」。
+        /// 块堆 = def.thingCategories 含 Chunks 的 Thing（原版 StoneChunks / Chunks）。
+        /// </summary>
+        public bool clearChunks = true;
+
+        /// <summary>
+        /// 块堆挪到多远以内。0 = 不限距离（只要求可站立、可到达）。
+        /// 判定顺序：先在半径外找最近的可站格，找不到再放宽到全图最近可站格。
+        /// </summary>
+        public float chunkDumpRadius = 0f;
+
+        // ---------------- [T21] 新机制二：把非肥沃地块转成肥沃地块 ----------------
+
+        /// <summary>是否启用「缓慢把种植区内的贫瘠地块变肥沃」。</summary>
+        public bool enrichSoil = true;
+
+        /// <summary>
+        /// 每转换一格需要的结算次数（一次结算 = 一次 workIntervalTicks）。
+        /// 数值越大越慢。默认 40 次结算 ≈ 40 分钟（按 workIntervalTicks=60 算）。
+        /// </summary>
+        public int enrichTicksPerCell = 40;
+
+        /// <summary>
+        /// 目标地形。不写则默认 SoilRich（原版肥沃土壤，fertility 1.40）。
+        /// 转换门槛见 <see cref="enrichBelowFertility"/>。
+        /// </summary>
+        public TerrainDef enrichToTerrain;
+
+        /// <summary>
+        /// 肥沃度低于这个值的格子才会被转换（默认 1.0）。
+        /// 用 1.0 当门槛：Soil=1.00 不转、Gravel=0.70 转、Sand=0.10 转、PackedDirt=0 转。
+        /// 这样「已经是好地」的格子不会被无意义地反复处理。
+        /// </summary>
+        public float enrichBelowFertility = 1.0f;
+
+        public const string DefaultEnrichTerrain = "SoilRich";
+
+        /// <summary>实际生效的目标地形：XML 显式配置优先，否则按 defName 解析 SoilRich。</summary>
+        public TerrainDef EnrichToTerrain =>
+            enrichToTerrain ?? DefDatabase<TerrainDef>.GetNamedSilentFail(DefaultEnrichTerrain);
+
         /// <summary>
         /// 进阶解锁研究。XML 不写时按 <see cref="DefaultAdvancedResearch"/> 兜底
         /// （Def 引用没法写在字段初始化器里，所以用 <see cref="AdvancedResearch"/> 惰性解析）。
@@ -366,6 +410,17 @@ namespace Botania
         // 三态门控用的「范围内有没有可收作物」，同样按 tick 缓存。
         private List<Plant> cachedHarvestables;
         private int cachedHarvestTick = -9999;
+
+        // ---- [T21] 改良土壤的进度状态 ----
+        /// <summary>下一格要检查 grid 里的第几号（轮转，避免总从第一格开始）。</summary>
+        private int enrichIndex;
+        /// <summary>当前格已经攒了多少次结算；换格或成功转换就归零。</summary>
+        private int enrichProgress;
+        /// <summary>
+        /// 正在攒进度的那一格。必须钉住：进度是「一格攒满才生效」的，
+        /// 每帧换格累加会让进度错位到别的格子上（详见 EnrichSoilInGrid 注释）。
+        /// </summary>
+        private IntVec3 pendingEnrichCell = IntVec3.Invalid;
 
         public CompProperties_FertilityFlower Props => (CompProperties_FertilityFlower)props;
 
@@ -883,6 +938,23 @@ namespace Botania
             // 每夜取木不耗魔力，只要求网络里有魔力，所以放在三态门控之前（与花瓣无关）。
             bool any = DoNightWood(map);
 
+            // [T21] 两项地形整理机制在这里就跑，**不能**放到下面的阶段机之后。
+            //
+            // 原因：下面「有魔力但没花瓣、也没作物可收」那条分支会直接 return false
+            // （三态门控 ②）。而「没花瓣 / 没作物」恰恰是玩家最需要整理土地的时机
+            // —— 刚放下花、还没开始种的时候。放到后面就会永远执行不到。
+            //
+            // 两项机制都只在「有魔力」时做（上面 Core.FindSource 门控已经过了），
+            // 且不消耗魔力：整理土地不是产出，扣魔会让玩家算不清账。
+            if (CleanChunksInGrid(map))
+            {
+                any = true;
+            }
+            if (EnrichSoilInGrid(map))
+            {
+                any = true;
+            }
+
             bool canSow = CanSowNow();
             bool canHarvest = CachedHarvestables(map).Count > 0;
 
@@ -894,8 +966,9 @@ namespace Botania
             else if (!IsWeakPhase(phase))
             {
                 // 三态门控 ②：有魔力但没花瓣、范围内也没有可收作物 → 只许收、无活可干 → 不攒预算。
-                Core.ScheduleNext(false);
-                return false;
+                // 注意这里仍然 return，但地形整理已经在上方跑过了。
+                Core.ScheduleNext(any);
+                return any;
             }
             // 注意：弱扫描流程本身「就算没活也要推进」（否则会卡在收完那一格、永远到不了补种），
             // 这时不攒预算、只把阶段往前推。
@@ -911,6 +984,7 @@ namespace Botania
                 any = true;
             }
 
+            // [T21] 地形整理已经在上面（三态门控 ② 之前）跑过了，这里不再重复调用。
             Core.ScheduleNext(any);
             return any;
         }
@@ -1518,6 +1592,233 @@ namespace Botania
             TransientCellHighlight.Add(map, cell, TransientCellHighlight.Amber, FailHighlightTicks);
         }
 
+        // ==================================================================
+        // [T21] 机制一：把种植区里的块堆挪出去
+        // ==================================================================
+
+        /// <summary>
+        /// 每次结算检查 <see cref="grid"/> 里有没有块堆，有就挪到区外。
+        ///
+        /// 为什么按 grid 而不是按 zone：这朵花的地盘是 grid（半径圆），
+        /// 玩家可能还没建种植区，也可能种植区比半径小，按 grid 才和它的其它行为一致。
+        ///
+        /// 「块堆」的判定：def.thingCategories 含 ThingCategoryDefOf.Chunks。
+        /// 原版石块（ChunkGranite / ChunkSlagSteel 等）与金属块都在这个类别下。
+        /// 注意不能只看 def.building.isResourceRock 之类的标记——块堆是 Item，
+        /// 不是建筑，原版用 thingCategories 归类。
+        ///
+        /// 挪到哪：先在本花半径之外找最近的可站格（这样块堆会堆在种植区边上，
+        /// 玩家还能捡）；全找不到再放宽到全图。都不行就留着，下次结算再试。
+        /// 不扣魔力：整理土地不是产出。
+        /// </summary>
+        private bool CleanChunksInGrid(Map map)
+        {
+            if (!Props.clearChunks || grid.Count == 0 || map == null)
+            {
+                return false;
+            }
+            bool any = false;
+            int moved = 0;
+            // 每次结算最多挪这么多，避免一个大半径花在第一帧把全图块堆都搬走造成卡顿
+            const int MaxMovesPerSettle = 4;
+
+            for (int i = 0; i < grid.Count && moved < MaxMovesPerSettle; i++)
+            {
+                IntVec3 cell = grid[i];
+                if (!cell.InBounds(map))
+                {
+                    continue;
+                }
+                List<Thing> things = cell.GetThingList(map);
+                if (things == null || things.Count == 0)
+                {
+                    continue;
+                }
+                // 倒序：挪走会让 thingGrid 列表变化
+                for (int j = things.Count - 1; j >= 0 && moved < MaxMovesPerSettle; j--)
+                {
+                    Thing t = things[j];
+                    if (!IsChunk(t))
+                    {
+                        continue;
+                    }
+                    IntVec3 dest = FindChunkDumpCell(map, cell);
+                    if (!dest.IsValid)
+                    {
+                        continue;
+                    }
+                    // 用 DeSpawn + TryPlaceThing 而不是直接改 Position：
+                    // 直接改 Position 不会更新 thingGrid / region，会留下幽灵引用。
+                    t.DeSpawn(DestroyMode.Vanish);
+                    if (!GenPlace.TryPlaceThing(t, dest, map, ThingPlaceMode.Near))
+                    {
+                        // 放不回去就销毁，避免凭空消失导致物品丢失且不可见
+                        // （正常路径几乎不会走到这里，dest 已经过 Standable + CanReach 校验）
+                        if (!t.Destroyed)
+                        {
+                            t.Destroy(DestroyMode.Vanish);
+                        }
+                        continue;
+                    }
+                    moved++;
+                    any = true;
+                    FlashAmber(map, cell);
+                }
+            }
+            if (any)
+            {
+                BotaniaDebug.Log($"[Botania] 丰饶花整理土地：挪走 {moved} 处块堆");
+            }
+            return any;
+        }
+
+        /// <summary>是不是「块堆」：thingCategories 含 Chunks（原版 StoneChunks 的父类）。</summary>
+        private static bool IsChunk(Thing t)
+        {
+            if (t == null || t.Destroyed || t.def == null)
+            {
+                return false;
+            }
+            List<ThingCategoryDef> cats = t.def.thingCategories;
+            if (cats == null)
+            {
+                return false;
+            }
+            for (int i = 0; i < cats.Count; i++)
+            {
+                if (cats[i] == ThingCategoryDefOf.Chunks)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// 给一个块堆找落点：优先本花半径之外、离它最近的可站格；找不到再全图找。
+        /// 返回 IntVec3.Invalid 表示实在没地方放。
+        /// </summary>
+        private IntVec3 FindChunkDumpCell(Map map, IntVec3 from)
+        {
+            // 第一轮：以本花为中心，从半径外一圈开始向外扩着找
+            int startRing = Mathf.CeilToInt(EffectiveRadius) + 1;
+            int maxRing = Mathf.Min(map.Size.x, map.Size.z);
+            IntVec3 center = parent.Position;
+            for (int ring = startRing; ring <= maxRing; ring++)
+            {
+                foreach (IntVec3 c in GenRadial.RadialCellsAround(center, ring, true))
+                {
+                    if (!c.InBounds(map) || !c.Standable(map))
+                    {
+                        continue;
+                    }
+                    // 别放到别的种植区里，也别放到本花范围内
+                    if (EffectiveRadius > 0f && c.DistanceTo(center) <= EffectiveRadius)
+                    {
+                        continue;
+                    }
+                    Zone zone = c.GetZone(map);
+                    if (zone is Zone_Growing)
+                    {
+                        continue;
+                    }
+                    return c;
+                }
+            }
+            // 第二轮：全图任意可站格（极端情况：整张地图都被种植区铺满）
+            foreach (IntVec3 c in GenRadial.RadialCellsAround(center, maxRing, true))
+            {
+                if (c.InBounds(map) && c.Standable(map))
+                {
+                    return c;
+                }
+            }
+            return IntVec3.Invalid;
+        }
+
+        // ==================================================================
+        // [T21] 机制二：把贫瘠地块缓慢转成肥沃地块
+        // ==================================================================
+
+        /// <summary>
+        /// 每次结算给「当前正在改良的那一格」攒 1 点进度，攒够
+        /// <see cref="CompProperties_FertilityFlower.enrichTicksPerCell"/> 次就换地形，然后换下一格。
+        ///
+        /// 判定门槛用 <see cref="CompProperties_FertilityFlower.enrichBelowFertility"/>（默认 1.0）：
+        ///   · Soil（1.00）不转——已经是标准好地；
+        ///   · Gravel（0.70）、Sand（0.10）、PackedDirt / Mud / Marsh（0）转；
+        ///   · SoilRich（1.40）不转。
+        /// 目标地形默认 SoilRich（fertility 1.40，原版最高）。
+        ///
+        /// 不扣魔力：整理土地不是产出。
+        ///
+        /// 【为什么必须固定 pendingEnrichCell，而不是每帧换一格再累加】
+        ///   进度是「一格攒满才生效」的。如果每次结算都 enrichIndex++ 换新格，
+        ///   那第 1 次处理 A（进度 1）、第 2 次处理 B（进度 2）……第 40 次处理的是第 40 格，
+        ///   结果 A 一格都没攒到、却在第 40 格上突然转换 —— 完全错位。
+        ///   所以这里用 pendingEnrichCell 把「正在攒的那一格」钉住，
+        ///   只有它转完（或不再符合条件）才 enrichIndex++ 换下一格。
+        /// </summary>
+        private bool EnrichSoilInGrid(Map map)
+        {
+            if (!Props.enrichSoil || grid.Count == 0 || map == null)
+            {
+                return false;
+            }
+            TerrainDef target = Props.EnrichToTerrain;
+            if (target == null)
+            {
+                return false;
+            }
+
+            // 没有正在改良的格 → 从轮转游标取下一格
+            if (!pendingEnrichCell.IsValid)
+            {
+                if (enrichIndex >= grid.Count)
+                {
+                    enrichIndex = 0;
+                }
+                pendingEnrichCell = grid[enrichIndex];
+                enrichIndex++;
+                enrichProgress = 0;
+            }
+
+            IntVec3 cell = pendingEnrichCell;
+            if (!cell.InBounds(map))
+            {
+                pendingEnrichCell = IntVec3.Invalid;
+                enrichProgress = 0;
+                return false;
+            }
+            // 已经是目标地形或更好 / 本来就不贫瘠 / 有建筑 → 放弃这一格，下次换下一格
+            TerrainDef current = map.terrainGrid.TerrainAt(cell);
+            if (current == null || current == target
+                || cell.GetFertility(map) >= Props.enrichBelowFertility
+                || cell.GetEdifice(map) != null)
+            {
+                pendingEnrichCell = IntVec3.Invalid;
+                enrichProgress = 0;
+                return false;
+            }
+
+            enrichProgress++;
+            if (enrichProgress < Props.enrichTicksPerCell)
+            {
+                return false;
+            }
+
+            // 攒满了：换地形，然后清空当前格去接下一格
+            enrichProgress = 0;
+            pendingEnrichCell = IntVec3.Invalid;
+            map.terrainGrid.SetTerrain(cell, target);
+            // 改地形不会自动重刷网格（这版引擎的已知行为），手动标记。
+            // 正确入口是 map.mapDrawer.MapMeshDirty（Map 上没有同名方法）。
+            map.mapDrawer.MapMeshDirty(cell, MapMeshFlagDefOf.Terrain);
+            FlashAmber(map, cell);
+            BotaniaDebug.Log($"[Botania] 丰饶花改良土壤：{cell} → {target.defName}");
+            return true;
+        }
+
         /// <summary>
         /// 「能不能播种」：还没到该扣花瓣的株数（<c>sowsSincePetal &lt; sowsPerPetal</c>），
         /// 或者仓里还有花瓣（<see cref="CompRefuelable.HasFuel"/>）。
@@ -1647,6 +1948,12 @@ namespace Botania
             Scribe_Values.Look(ref weakScanIndex, "botaniaFertilityWeakScanIndex", 0);
             Scribe_Values.Look(ref pendingCell, "botaniaFertilityPendingCell", IntVec3.Invalid);
             Scribe_Values.Look(ref pendingWork, "botaniaFertilityPendingWork", 0f);
+
+            // [T21] 改良土壤的轮转进度：不存的话读档会从第一格重来，
+            // 表现为「每次读档都从同一格开始攒」，进度看起来像卡住。
+            Scribe_Values.Look(ref enrichIndex, "botaniaFertilityEnrichIndex", 0);
+            Scribe_Values.Look(ref enrichProgress, "botaniaFertilityEnrichProgress", 0);
+            Scribe_Values.Look(ref pendingEnrichCell, "botaniaFertilityPendingEnrichCell", IntVec3.Invalid);
 
             if (Scribe.mode == LoadSaveMode.LoadingVars)
             {
