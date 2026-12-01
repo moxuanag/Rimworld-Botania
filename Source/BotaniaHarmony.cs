@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -243,6 +244,65 @@ namespace Botania
             catch (Exception ex)
             {
                 Log.Warning("[Botania] psychic drone hook failed: " + ex.Message);
+            }
+        }
+    }
+
+    /// <summary>
+    /// 盖亚之魂蓝图不该被商人选中。
+    ///
+    /// 【为什么需要这个补丁】
+    ///   <c>Botania_GaiaSpirit</c> 的 ThingDef 写了 <c>tradeability=None</c>（终局蓝图不能用钱解决），
+    ///   但原版 <c>TechprintUtility.GetResearchProjectsNeedingTechprintsNow</c> **完全不看 tradeability**，
+    ///   它只按 <c>ResearchProjectDef.TechprintCount != 0</c> 挑研究项目，再把 <c>project.Techprint</c>
+    ///   交给 <c>StockGeneratorUtility.TryMakeForStockSingle</c>；后者一查 tradeability 不通过就
+    ///   <c>Log.Error("Tried to make non-trader-sellable thing for trader stock: ...")</c>。
+    ///
+    ///   更糟的是：<c>StockGenerator_Techprints.GenerateThings</c> 里 faction 可能为 null
+    ///   （轨道商船不属于地面派系），此时 <c>heldByFactionCategoryTags</c> 那整条判断被跳过
+    ///   （`if (faction != null && ...)`），所以靠假 tag「BotaniaGaiaBoss」挡不住。
+    ///   结果就是每次轨道商人来都刷一条错误日志，还白占一个库存名额。
+    ///
+    /// 【补丁点】
+    ///   直接在源头过滤：把「Techprint 不可交易」的研究项目从候选集里摘掉。
+    ///   返回类型是 IEnumerable（惰性），所以用 Postfix 重新包一层。
+    ///   这样 <c>TryGetTechprintDefToGenerate</c> 永远拿不到我们的蓝图，
+    ///   既不会报错，也不会白占名额，其它蓝图照常生成。
+    /// </summary>
+    [HarmonyPatch(typeof(TechprintUtility), nameof(TechprintUtility.GetResearchProjectsNeedingTechprintsNow))]
+    public static class Patch_TechprintTradability
+    {
+        public static void Postfix(ref IEnumerable<ResearchProjectDef> __result)
+        {
+            try
+            {
+                if (__result == null)
+                {
+                    return;
+                }
+                __result = Filter(__result);
+            }
+            catch (Exception ex)
+            {
+                Log.Warning("[Botania] techprint tradability hook failed: " + ex.Message);
+            }
+        }
+
+        private static IEnumerable<ResearchProjectDef> Filter(IEnumerable<ResearchProjectDef> source)
+        {
+            foreach (ResearchProjectDef project in source)
+            {
+                ThingDef techprint = project?.Techprint;
+                if (techprint == null)
+                {
+                    continue;
+                }
+                // 商人根本不能卖的东西，不要让它进入候选集。
+                if (!techprint.tradeability.TraderCanSell())
+                {
+                    continue;
+                }
+                yield return project;
             }
         }
     }

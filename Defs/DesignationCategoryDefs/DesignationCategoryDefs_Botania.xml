@@ -3,11 +3,29 @@
 
   <!-- 植物魔法建筑分类：紧跟在原版「杂项」(order 250) 后面，所以取 245。
        分类内的排列由各 ThingDef 的 uiOrder 决定（GizmoGridDrawer 按 Order 升序；
-       Designator_Build.Order => uiOrder，下拉按钮取组内第一个 def 的 uiOrder）。 -->
+       Designator_Build.Order => uiOrder，下拉按钮取组内第一个 def 的 uiOrder）。
+
+       specialDesignatorClasses 是「非建筑类」的建造命令，原版每个建造分类都会挂这几个
+       （见 Data/Core/Defs/Misc/Designations/DesignationCategories.xml 的 Structure 分类）。
+       不写就没有取消卡和拆除卡 —— 这两张卡不是 Designator_Build，不会被上面的
+       ThingDef 扫描自动加进来，必须在这里显式列出。
+       引擎侧见 DesignationCategoryDef.ResolveDesignators()：它遍历 specialDesignatorClasses，
+       Activator.CreateInstance 后设 isOrder = true，塞进 resolvedDesignators。
+
+       这里挂两张，与原版所有「建筑类」分类（Production / Furniture / Power /
+       Security / Misc / Joy / Ship / Temperature）完全一致：
+         · Designator_Cancel      —— 取消蓝图 / 取消已排队的拆除
+         · Designator_Deconstruct —— 拆除已建成的建筑
+       注意原版没有哪个分类挂 Designator_Uninstall（虽然类存在），所以这里也不挂，
+       保持与原版手感一致。顺序即显示顺序：取消 → 拆除。 -->
   <DesignationCategoryDef>
     <defName>Botania</defName>
     <label>植物魔法</label>
     <order>245</order>
+    <specialDesignatorClasses>
+      <li>Designator_Cancel</li>
+      <li>Designator_Deconstruct</li>
+    </specialDesignatorClasses>
   </DesignationCategoryDef>
 
   <!-- ============================================================
