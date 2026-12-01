@@ -899,6 +899,20 @@ namespace Botania
 
         // ---------- Gizmo / inspect ----------
 
+        /// <summary>
+        /// 三个搬运开关的图标。用原版现成的阵营图标：
+        ///   ForColonists  → 殖民者（原版用于「给殖民者」类命令）
+        ///   ForSlaves     → 友军（非殖民者的友好人类，原版「给奴隶」图标是通用的人形轮廓）
+        ///   ForPrisoners  → 敌人（原版「给囚犯」图标，同样是通用人形轮廓）
+        /// 这三个都是原版 UI/Commands 下的贴图，不需要我们自己做图。
+        /// 用 ContentFinder 带 false 参数 + BaseContent.BadTex 兜底：
+        /// 万一某个 DLC 没装导致贴图缺失，按钮会显示红叉而不是抛异常让整个 gizmo 排断掉。
+        /// </summary>
+        private static Texture2D IconFor(string texPath)
+        {
+            return ContentFinder<Texture2D>.Get(texPath, false) ?? BaseContent.BadTex;
+        }
+
         public override IEnumerable<Gizmo> CompGetGizmosExtra()
         {
             foreach (Gizmo gizmo in base.CompGetGizmosExtra())
@@ -909,6 +923,7 @@ namespace Botania
             {
                 defaultLabel = "Botania.HealingBloom.HaulColonists".Translate(),
                 defaultDesc = "Botania.HealingBloom.HaulColonistsDesc".Translate(),
+                icon = IconFor("UI/Commands/ForColonists"),
                 isActive = () => haulColonists,
                 toggleAction = () => haulColonists = !haulColonists
             };
@@ -916,6 +931,7 @@ namespace Botania
             {
                 defaultLabel = "Botania.HealingBloom.HaulAllies".Translate(),
                 defaultDesc = "Botania.HealingBloom.HaulAlliesDesc".Translate(),
+                icon = IconFor("UI/Commands/ForSlaves"),
                 isActive = () => haulAllies,
                 toggleAction = () => haulAllies = !haulAllies
             };
@@ -923,6 +939,7 @@ namespace Botania
             {
                 defaultLabel = "Botania.HealingBloom.HaulEnemies".Translate(),
                 defaultDesc = "Botania.HealingBloom.HaulEnemiesDesc".Translate(),
+                icon = IconFor("UI/Commands/ForPrisoners"),
                 isActive = () => haulEnemies,
                 toggleAction = () => haulEnemies = !haulEnemies
             };

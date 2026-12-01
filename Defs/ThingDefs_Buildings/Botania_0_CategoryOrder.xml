@@ -146,9 +146,19 @@
       <li Class="Botania.CompProperties_RadiusRing">
         <radius>6</radius>
       </li>
-      <!-- 内圈：它真正能转化的那 8 格（1x1 外扩一格，含斜角） [T3] radius 1.5→1.0，与 InputSearchCells 外扩 1 格对齐 -->
+      <!-- 内圈：它真正能转化的那 8 格（1x1 外扩一格，含斜角）。
+           radius 必须写 1.5，不能写 1.0：
+             InputSearchCells 用 OccupiedRect().ExpandedBy(1) 拿到的是**方形** 8 格，
+             而 CompSecondaryRing 走 GenDraw.DrawRadiusRing → GenRadial.NumCellsInRadius，
+             按**欧氏距离**筛格（RadialPatternRadii[i] = cell.LengthHorizontal，GenRadial.cs:120）。
+             上下左右距离 1.0，斜角距离 1.414 —— radius 写 1.0 只圈住上下左右 4 格，
+             斜角 4 格被排除，玩家看到的就是「只有四格」。
+             1.5 同时覆盖 1.0 与 1.414，正好是那 8 格。
+             这个 1.5 是 CompProperties_SecondaryRing.radius 的默认值，
+             其注释（CompRadiusRing.cs:62）也写明「1×1 建筑填 1.5 就能覆盖周围 8 格（含斜角）」。
+           [T3] 曾误改为 1.0，导致范围显示与真实转化范围不符，现已改回。 -->
       <li Class="Botania.CompProperties_SecondaryRing">
-        <radius>1.0</radius>
+        <radius>1.5</radius>
       </li>
     </comps>
     <!-- 放置时显示外圈（吸魔 6 格）与内圈（转化 1 格） -->
