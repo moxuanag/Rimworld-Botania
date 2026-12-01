@@ -279,7 +279,7 @@
       <li Class="CompProperties_Biocodable" />
       <li Class="Botania.CompProperties_ManaWeapon">
         <maxMana>800</maxMana>
-        <manaPerUse>60</manaPerUse>
+        <manaPerUse>50</manaPerUse>
         <rechargePerSecond>25</rechargePerSecond>
       </li>
     </comps>
@@ -384,7 +384,7 @@
       <li Class="CompProperties_Biocodable" />
       <li Class="Botania.CompProperties_ManaWeapon">
         <maxMana>700</maxMana>
-        <manaPerUse>60</manaPerUse>
+        <manaPerUse>50</manaPerUse>
         <rechargePerSecond>25</rechargePerSecond>
       </li>
     </comps>
