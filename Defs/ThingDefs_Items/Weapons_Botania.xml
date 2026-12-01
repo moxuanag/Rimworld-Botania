@@ -65,7 +65,12 @@
         <hasStandardCommand>true</hasStandardCommand>
         <defaultProjectile>Botania_ManaBolt</defaultProjectile>
         <warmupTime>1.0</warmupTime>
-        <range>30.9</range>
+        <range>31</range>
+        <!-- 2 连发：原版突击步枪是三连发（burstShotCount 3 / ticksBetweenBurstShots 10），
+             法杖单发会让 DPS 只有突击步枪的 1/3，狩猎效率还不如猎弓。
+             这里取 2 连发作为「法杖比步枪轻一点」的折中。 -->
+        <burstShotCount>2</burstShotCount>
+        <ticksBetweenBurstShots>10</ticksBetweenBurstShots>
         <soundCast>Shot_ChargeRifle</soundCast>
         <soundCastTail>GunTail_Heavy</soundCastTail>
         <muzzleFlashScale>3</muzzleFlashScale>
@@ -156,7 +161,7 @@
       <MaxHitPoints>50</MaxHitPoints>
     </statBases>
     <projectile>
-      <damageDef>Bullet</damageDef>
+      <damageDef>Botania_ManaDamage</damageDef>
       <damageAmountBase>11</damageAmountBase>
       <stoppingPower>1.5</stoppingPower>
       <speed>75</speed>
@@ -239,7 +244,7 @@
         <hasStandardCommand>true</hasStandardCommand>
         <defaultProjectile>Botania_ManaLance</defaultProjectile>
         <warmupTime>1.7</warmupTime>
-        <range>32.9</range>
+        <range>36</range>
         <soundCast>Shot_ChargeRifle</soundCast>
         <soundCastTail>GunTail_Heavy</soundCastTail>
         <muzzleFlashScale>3</muzzleFlashScale>
@@ -344,7 +349,7 @@
              「No StatDef named forcedMissRadius」+「verb 0 has incorrect forcedMiss settings」两条报错。 -->
         <forcedMissRadius>1.9</forcedMissRadius>
         <warmupTime>1.5</warmupTime>
-        <range>12.9</range>
+        <range>13</range>
         <soundCast>Shot_ChargeRifle</soundCast>
         <soundCastTail>GunTail_Heavy</soundCastTail>
         <muzzleFlashScale>3</muzzleFlashScale>
@@ -400,7 +405,7 @@
       <MaxHitPoints>50</MaxHitPoints>
     </statBases>
     <projectile>
-      <damageDef>Bullet</damageDef>
+      <damageDef>Botania_PiercingManaDamage</damageDef>
       <damageAmountBase>30</damageAmountBase>
       <armorPenetrationBase>2.4</armorPenetrationBase>
       <stoppingPower>2.0</stoppingPower>
@@ -428,7 +433,7 @@
       <MaxHitPoints>50</MaxHitPoints>
     </statBases>
     <projectile>
-      <damageDef>Bomb</damageDef>
+      <damageDef>Botania_BlastManaDamage</damageDef>
       <damageAmountBase>50</damageAmountBase>
       <armorPenetrationBase>0.5</armorPenetrationBase>
       <stoppingPower>0.5</stoppingPower>

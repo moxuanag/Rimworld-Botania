@@ -1,4 +1,15 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
   <Botania_HeavyManaBomb.label>heavy mana warhead</Botania_HeavyManaBomb.label>
+
+  <!-- 法杖伤害类型（T15）。中文 label 直接写在 Defs/DamageDefs/DamageDefs_Botania_Wands.xml 里，
+       这里只补英文语言环境下的显示名。 -->
+  <Botania_ManaDamage.label>mana damage</Botania_ManaDamage.label>
+  <Botania_ManaDamage.deathMessage>{0} was pierced through by mana.</Botania_ManaDamage.deathMessage>
+
+  <Botania_PiercingManaDamage.label>piercing mana damage</Botania_PiercingManaDamage.label>
+  <Botania_PiercingManaDamage.deathMessage>{0} was run through by piercing mana.</Botania_PiercingManaDamage.deathMessage>
+
+  <Botania_BlastManaDamage.label>blast mana damage</Botania_BlastManaDamage.label>
+  <Botania_BlastManaDamage.deathMessage>{0} was torn apart by blast mana.</Botania_BlastManaDamage.deathMessage>
 </LanguageData>

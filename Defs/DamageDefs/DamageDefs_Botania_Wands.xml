@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- ============================================================
+       法杖伤害类型（三个）。
+
+       为什么不用原版 Bullet：
+         Bullet 的 hediff 是 Gunshot，玩家看到「枪伤」会困惑——
+         明明是法杖打出的魔力弹，伤口却是枪伤。这里给每把法杖
+         各自一个语义正确的伤害类型。
+
+       为什么 hediff 都复用原版的：本引擎自定义 HediffDef 需要自己
+       配 stages/贴图/治疗难度，收益不抵成本；伤口名称由 DamageDef.label
+       决定（中文环境下显示下面的中文 label），hediff 只影响治疗难度
+       与流血速率等底层数值，所以复用原版 hediff 不影响「看到什么字」。
+
+       结构照原版 Damages_RangedWeapon.xml 的 Bullet：
+         workerClass=DamageWorker_AddInjury（原版枪械/箭矢都是这个）
+         externalViolence=true（会被算作外部暴力，触发社交/心情反应）
+         harmAllLayersUntilOutside=true（穿透衣物层）
+         armorCategory=Sharp（按利器算护甲）
+         isRanged=true + makesAnimalsFlee=true（远程伤害的通用语义）
+       ============================================================ -->
+
+  <!-- 森林法杖：普通魔力弹。伤口按「切割」算，魔力束掠过皮肉。 -->
+  <DamageDef>
+    <defName>Botania_ManaDamage</defName>
+    <label>魔力损伤</label>
+    <workerClass>DamageWorker_AddInjury</workerClass>
+    <externalViolence>true</externalViolence>
+    <deathMessage>{0} 被魔力击穿而亡。</deathMessage>
+    <hediff>Cut</hediff>
+    <harmAllLayersUntilOutside>true</harmAllLayersUntilOutside>
+    <impactSoundType>Bullet</impactSoundType>
+    <armorCategory>Sharp</armorCategory>
+    <overkillPctToDestroyPart>0~0.7</overkillPctToDestroyPart>
+    <isRanged>true</isRanged>
+    <makesAnimalsFlee>true</makesAnimalsFlee>
+  </DamageDef>
+
+  <!-- 狙击法杖：贯穿性。伤口按「刺伤」算，那根针穿透过去。 -->
+  <DamageDef>
+    <defName>Botania_PiercingManaDamage</defName>
+    <label>贯穿性魔力损伤</label>
+    <workerClass>DamageWorker_AddInjury</workerClass>
+    <externalViolence>true</externalViolence>
+    <deathMessage>{0} 被贯穿性魔力刺穿而亡。</deathMessage>
+    <hediff>Stab</hediff>
+    <harmAllLayersUntilOutside>true</harmAllLayersUntilOutside>
+    <impactSoundType>Bullet</impactSoundType>
+    <armorCategory>Sharp</armorCategory>
+    <overkillPctToDestroyPart>0~0.7</overkillPctToDestroyPart>
+    <isRanged>true</isRanged>
+    <makesAnimalsFlee>true</makesAnimalsFlee>
+  </DamageDef>
+
+  <!-- 爆裂法杖：爆炸。伤口按「撕裂」算，与原版 Bomb 一致。 -->
+  <DamageDef>
+    <defName>Botania_BlastManaDamage</defName>
+    <label>爆裂魔力损伤</label>
+    <workerClass>DamageWorker_AddInjury</workerClass>
+    <externalViolence>true</externalViolence>
+    <deathMessage>{0} 被爆裂魔力撕碎。</deathMessage>
+    <hediff>Shredded</hediff>
+    <harmAllLayersUntilOutside>true</harmAllLayersUntilOutside>
+    <impactSoundType>Blunt</impactSoundType>
+    <armorCategory>Sharp</armorCategory>
+    <isExplosive>true</isExplosive>
+    <overkillPctToDestroyPart>0~0.7</overkillPctToDestroyPart>
+    <isRanged>true</isRanged>
+    <makesAnimalsFlee>true</makesAnimalsFlee>
+  </DamageDef>
+
+</Defs>
