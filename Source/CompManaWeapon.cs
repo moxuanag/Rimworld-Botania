@@ -126,6 +126,18 @@ namespace Botania
             }
         }
 
+        /// <summary>
+        /// [T12] 每次充能该抽多少：rechargePerSecond × (RechargeIntervalTicks / 60)。
+        /// 30 tick = 0.5 秒，所以 25 点/秒 → 每次 12.5 点。
+        ///
+        /// 给「装备中的法杖」用：那种状态下 CompTick 不会执行
+        /// （Pawn.Tick → EquipmentTrackerTick 只对 tickerType != Normal 的装备调 VerbsTick，
+        ///   见 Verse/Pawn_EquipmentTracker.cs:108-110；法杖是 Normal，所以两者都不跑），
+        /// 因此由 MapComponent_ManaNetwork.RechargeEquippedWands 按同一间隔调
+        /// PullFromSource(RechargePerTick)，保证拿在手里与放在地上的充能速度一致。
+        /// </summary>
+        public float RechargePerTick => Props.rechargePerSecond * (CompProperties_ManaWeapon.RechargeIntervalTicks / 60f);
+
         public override void CompTick()
         {
             EnsureInitialized();
@@ -145,7 +157,7 @@ namespace Botania
             {
                 return;
             }
-            PullFromSource(Props.rechargePerSecond * 0.5f);
+            PullFromSource(RechargePerTick);
         }
 
         /// <summary>

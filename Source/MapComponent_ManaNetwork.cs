@@ -56,6 +56,9 @@ namespace Botania
         private const int MaxOutlineCells = 8000;
         // [T6] 魔力网络清理周期（约 1 分钟）；节流只此一处，见 MapComponentTick
         private const int FilthCleanIntervalTicks = 2500;
+        // [T12] 装备法杖充能周期：30 tick = 0.5 秒，与 CompManaWeapon.RechargeIntervalTicks 一致，
+        // 这样「拿在手里」和「放在地上」的充能速度完全相同（每秒 25 点，20 秒充满 500）。
+        private const int RechargeTickInterval = 30;
 
         private static readonly Color OutlineColor = new Color(0.55f, 0.85f, 1f, 0.55f);
         private static readonly Color IsolatedColor = new Color(0.95f, 0.45f, 0.4f, 0.85f);
@@ -94,12 +97,60 @@ namespace Botania
                 Rebuild();
             }
 
+            // [T12] 装备中的法杖充能：每 RechargeTickInterval 跑一次。
+            // 为什么必须在这里做、而不是 CompManaWeapon.CompTick：
+            //   Pawn.Tick → Pawn_EquipmentTracker.EquipmentTrackerTick()（Verse/Pawn.cs:1598）
+            //   只对 tickerType != Normal 的装备调 VerbsTick（Pawn_EquipmentTracker.cs:108-110），
+            //   法杖 tickerType=Normal 所以拿到手里后 CompTick / VerbTick 都不会执行
+            //   （Thing.DoTick 的 Normal 分支只在 Spawned 时走，Verse/Thing.cs:730）。
+            //   放在地图组件里就绕开了这个问题，且三把法杖共用同一条路径，不用各改 Def。
+            if (Find.TickManager.TicksGame % RechargeTickInterval == 0)
+            {
+                RechargeEquippedWands();
+            }
+
             // [T6] 节流只此一处：不与重建倒计时的 IsHashIntervalTick 叠加（AGENTS.md §6 铁律 3）
             if (Find.TickManager.TicksGame % FilthCleanIntervalTicks != 0)
             {
                 return;
             }
             CleanFilthInNetworks();
+        }
+
+        /// <summary>
+        /// [T12] 给「拿在手里」的法杖从所在格魔力网络补魔。
+        ///
+        /// 规则（与 CompManaWeapon.PullFromSource 完全一致，只是入口换成这里）：
+        ///   · 只充到 maxMana 为止；
+        ///   · 网络里不足 1 点视为空源，不充；
+        ///   · 绝不拿杖自身储量给自己充电（IsOwnStorageSource 判定）。
+        /// 三把法杖（森林 / 狙击 / 爆裂）都挂 CompManaWeapon，所以这一处覆盖全部。
+        /// </summary>
+        private void RechargeEquippedWands()
+        {
+            IReadOnlyList<Pawn> pawns = map.mapPawns.AllPawnsSpawned;
+            for (int i = 0; i < pawns.Count; i++)
+            {
+                Pawn pawn = pawns[i];
+                if (pawn == null || pawn.equipment == null || pawn.Dead || !pawn.Spawned)
+                {
+                    continue;
+                }
+                List<ThingWithComps> equipped = pawn.equipment.AllEquipmentListForReading;
+                if (equipped == null)
+                {
+                    continue;
+                }
+                for (int j = 0; j < equipped.Count; j++)
+                {
+                    CompManaWeapon weapon = equipped[j]?.TryGetComp<CompManaWeapon>();
+                    if (weapon == null)
+                    {
+                        continue;
+                    }
+                    weapon.PullFromSource(weapon.RechargePerTick);
+                }
+            }
         }
 
         // ---------------- 重建 ----------------
