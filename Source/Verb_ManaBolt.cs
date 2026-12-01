@@ -1,5 +1,6 @@
 using RimWorld;
 using Verse;
+using Verse.AI;
 
 namespace Botania
 {
@@ -40,38 +41,49 @@ namespace Botania
         }
 
         /// <summary>
-        /// 魔力不足时把整把武器的远程 verb 判为「不可用」。
+        /// [T13] 这里**不能**用「魔力不够就让 Available() 返回 false」来实现「不再重试」。
         ///
-        /// 为什么必须在这一层拦（而不是只在 TryCastShot 里返回 false）：
-        ///   狩猎/战斗的 JobDriver 会反复调 TryCastShot，失败就当成「这一发没打出去」继续重试；
-        ///   于是每 WarnIntervalTicks 就弹一次提示，玩家看到的是左上角刷屏。
-        ///   而 Verse/Verb.cs:437 Available() 是「这把武器现在能不能用」的总闸门：
-        ///     · Verse/Pawn.cs:2937 equipment.PrimaryEq.PrimaryVerb.Available() 决定小人是否进入远程战斗状态；
-        ///     · Verb_LaunchProjectile.cs:245 / Verb_SpewFire.cs:37 也都先查 base.Available()。
-        ///   返回 false 后小人不会尝试开火，狩猎会直接判定武器打不了。
+        /// 踩过的坑（栈溢出 0xc00000fd，狩猎时必崩）：
+        ///   JobDriver_Hunt 的 toil 顺序里有一对循环——
+        ///     gotoCastPos = Toils_Combat.GotoCastPosition(...)         （JobDriver_Hunt.cs:87）
+        ///     ...
+        ///     Toils_Jump.JumpIfTargetNotHittable(TargetIndex.A, gotoCastPos)  （:99）
+        ///   JumpIfTargetNotHittable 的判定是
+        ///     `curJob.verbToUse == null || !IsStillUsableBy(actor) || !CanHitTarget(target)`
+        ///     （Toils_Jump.cs:57-66），而 Verb.IsStillUsableBy 第一行就是 `if (!Available()) return false;`
+        ///     （Verse/Verb.cs:263-266）。
+        ///   于是 Available() 恒 false 时，这个 toil 每次都判定「打不到」→ JumpToToil 跳回 gotoCastPos；
+        ///   而 Toils_Jump 生成的 toil 是 Instant 完成模式，TryActuallyStartNextToil 结尾会
+        ///   同步递归调用 ReadyForNextToil（Verse/JobDriver.cs:565-568），
+        ///   所以跳转不是下一帧重来，而是在**同一个调用栈里**一层层压下去，直到栈耗尽。
         ///
-        /// 不影响近战：ThingDef.tools（法杖的 shaft，钝击 7）由引擎自动生成 Verb_MeleeAttack，
-        ///   与 verbs 是两套独立逻辑，Available() 只管远程那一个。
-        ///   所以魔力耗尽时小人仍会拿法杖当钝器砸（敌人贴近时）。
-        ///
-        /// 原版同类写法参考：Available() 里 verbProps.consumeFuelPerShot > 0 时查 CompRefuelable.Fuel。
+        /// 所以 Available() 保持原版语义（= base.Available()，只看燃料/装备角色限制）。
+        /// 「魔力不够时不反复开火」改由 TryCastShot 返回 false 实现——那条路径不会递归：
+        ///   TryCastNextBurstShot 在 TryCastShot 失败时把 burstShotsLeft 置 0 并回到 Idle
+        ///   （Verse/Verb.cs:517-520），狩猎随后按 FailOn(5000 tick) 超时结束。
+        /// 提示也不再弹窗（见下），因此不会刷屏。
         /// </summary>
         public override bool Available()
         {
-            if (!base.Available())
+            // [T13] 递归守卫：万一别的路径造成重入，这里挡住而不是让进程崩掉。
+            if (availableDepth > 4)
             {
-                return false;
-            }
-            CompManaWeapon weapon = FindWeapon();
-            if (weapon == null)
-            {
-                // 不是以法杖形态使用，交给原版判断
+                Log.ErrorOnce("[Botania] Verb_ManaBolt.Available() 递归深度异常，已强制返回 true。请把这条日志发给作者。",
+                    GetType().GetHashCode() ^ 0x5B17);
                 return true;
             }
-            // 一发都打不出去就不算「可用」。提示改由检视面板显示（CompManaWeapon.CompInspectStringExtra），
-            // 不再每次开火弹窗——那样狩猎时会刷屏。
-            return weapon.Mana >= weapon.Props.manaPerShot;
+            availableDepth++;
+            try
+            {
+                return base.Available();
+            }
+            finally
+            {
+                availableDepth--;
+            }
         }
+
+        private int availableDepth;
 
         protected override bool TryCastShot()
         {
@@ -85,9 +97,25 @@ namespace Botania
             float cost = weapon.Props.manaPerShot;
             if (!weapon.TrySpend(cost))
             {
-                // 正常路径下 Available() 已经拦住了「魔力不够」，走不到这里。
-                // 保留这个分支只作为兜底（例如 Available() 之后、真正开火之前魔力被别的东西抽走），
-                // 此时静默返回 false，不弹窗——提示统一由检视面板给出。
+                // [T13] 魔力不够这一发：返回 false 让本次射击失败，并**结束当前工作**。
+                //
+                // 为什么必须结束工作，而不能只返回 false：
+                //   狩猎/战斗的 toil 会在 TryCastShot 失败后继续循环重试，直到 JobDriver_Hunt
+                //   的 FailOn(TicksGame > jobStartTick + 5000)（:87/:100）超时为止——
+                //   那期间小人站着不动、每 0.5 秒试一次，白耗 5 秒。
+                //   直接结束工作，小人立刻去做别的事。
+                //
+                // 为什么用 EndCurrentJob 而不是别的：
+                //   Toils_Combat.TrySetJobToUseAttackVerb（Toils_Combat.cs:9-24）里
+                //   「拿不到 verb」的既有写法就是 actor.jobs.EndCurrentJob(JobCondition.Incompletable)，
+                //   这里沿用同一语义（打不了 → 这个工作做不下去）。
+                //   注意：这条路径**不经过** JumpIfTargetNotHittable 的 toil 跳转，
+                //   所以不会触发 Toils_Jump + Instant toil 的递归栈溢出（见 Available() 的注释）。
+                Pawn caster = CasterPawn;
+                if (caster != null && caster.jobs != null && caster.CurJob != null)
+                {
+                    caster.jobs.EndCurrentJob(JobCondition.Incompletable);
+                }
                 return false;
             }
 
