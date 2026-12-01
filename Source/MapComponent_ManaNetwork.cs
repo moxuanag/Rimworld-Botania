@@ -361,12 +361,14 @@ namespace Botania
             return new List<IntVec3>(cells);
         }
 
-        // ---------------- [T6] 周期性清理居住区污渍 ----------------
+        // ---------------- [T6] 周期性清理魔力网络范围内的污渍 ----------------
 
         /// <summary>
-        /// [T6] 每个连通网络扫一次：取组内所有节点覆盖格的并集（去重），
-        /// 只清理居住区内、非血迹的污渍（含采矿石屑 Filth_RubbleRock）。
+        /// [T6][T19] 每个连通网络扫一次：取组内所有节点覆盖格的并集（去重），
+        /// 清理范围内、非血迹的污渍（含采矿石屑 Filth_RubbleRock）。
         /// 节流在 MapComponentTick 里只做一处，这里不自带任何计数。
+        ///
+        /// [T19] 去掉了「只清理居住区」的限定，理由见下面 cell 循环处的注释。
         /// </summary>
         private void CleanFilthInNetworks()
         {
@@ -391,11 +393,18 @@ namespace Botania
                 int count = 0;
                 foreach (IntVec3 cell in cells)
                 {
-                    // [T6] 只清理居住区内的污渍
-                    if (!map.areaManager.Home[cell])
-                    {
-                        continue;
-                    }
+                    // [T19] 去掉了原先的「只清理居住区（map.areaManager.Home）内」限制。
+                    //
+                    // 为什么去掉：用户实机反馈「魔力范围内的岩屑一直不清理」。
+                    // 查存档实测：地图 325×325 = 105625 格，Home 区只圈了 1529 格
+                    // （x 122..181 / z 168..212），而全图有 2012 处 Filth_RubbleRock
+                    // 分布在 x 77..324 / z 0..324 —— **落在 Home 区内的岩屑是 0 处**。
+                    // 于是这条 continue 把每一次清理都跳过了，玩家盯着看当然毫无反应。
+                    // 用户的要求本来就是「魔力覆盖范围内自动清理」，不该再叠加居住区条件。
+                    //
+                    // 仍然保留的两道保护：
+                    //   1) 只处理 Filth（下面的 `t is Filth`）——不会动物品、建筑、植物；
+                    //   2) 跳过血迹（Filth_Blood / Filth_BloodInsect）——见下。
                     List<Thing> things = map.thingGrid.ThingsListAt(cell);
                     if (things == null || things.Count == 0)
                     {
