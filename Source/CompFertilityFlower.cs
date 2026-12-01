@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text;
 using RimWorld;
@@ -103,29 +104,44 @@ namespace Botania
         public bool enrichSoil = true;
 
         /// <summary>
-        /// 每转换一格需要的结算次数（一次结算 = 一次 workIntervalTicks）。
-        /// 数值越大越慢。默认 40 次结算 ≈ 40 分钟（按 workIntervalTicks=60 算）。
+        /// 一档（基础）每转换一格要多少秒游戏时间。默认 24 小时 = 86400 秒。
+        /// 二档见 <see cref="enrichSecondsAdvanced"/>，三档见 <see cref="enrichSecondsUltimate"/>。
         /// </summary>
-        public int enrichTicksPerCell = 40;
+        public float enrichSecondsBase = 86400f;
+
+        /// <summary>二档（进阶研究完成）每格秒数。默认 12 小时 = 43200 秒。</summary>
+        public float enrichSecondsAdvanced = 43200f;
+
+        /// <summary>三档（终极研究完成）每格秒数。默认 0.5 小时 = 1800 秒。</summary>
+        public float enrichSecondsUltimate = 1800f;
 
         /// <summary>
         /// 目标地形。不写则默认 SoilRich（原版肥沃土壤，fertility 1.40）。
-        /// 转换门槛见 <see cref="enrichBelowFertility"/>。
+        ///
+        /// [T22] 转换门槛直接拿「当前地形 fertility &lt; 目标地形 fertility」比，
+        /// 所以不再需要单独的 enrichBelowFertility 字段 —— 用户的原话就是
+        /// 「肥沃度比肥沃泥土低就转化为肥沃泥土」，这正好是目标地形自身的 fertility。
         /// </summary>
         public TerrainDef enrichToTerrain;
-
-        /// <summary>
-        /// 肥沃度低于这个值的格子才会被转换（默认 1.0）。
-        /// 用 1.0 当门槛：Soil=1.00 不转、Gravel=0.70 转、Sand=0.10 转、PackedDirt=0 转。
-        /// 这样「已经是好地」的格子不会被无意义地反复处理。
-        /// </summary>
-        public float enrichBelowFertility = 1.0f;
 
         public const string DefaultEnrichTerrain = "SoilRich";
 
         /// <summary>实际生效的目标地形：XML 显式配置优先，否则按 defName 解析 SoilRich。</summary>
         public TerrainDef EnrichToTerrain =>
             enrichToTerrain ?? DefDatabase<TerrainDef>.GetNamedSilentFail(DefaultEnrichTerrain);
+
+        /// <summary>
+        /// 按档位取「每格需要多少秒游戏时间」。档位由研究决定（0/1/2），
+        /// 与 <c>secondsPerPlantBase/Advanced/Ultimate</c> 用同一套档位。
+        /// </summary>
+        public float EnrichSecondsPerCell(int tier)
+        {
+            if (tier >= 2)
+            {
+                return enrichSecondsUltimate;
+            }
+            return tier == 1 ? enrichSecondsAdvanced : enrichSecondsBase;
+        }
 
         /// <summary>
         /// 进阶解锁研究。XML 不写时按 <see cref="DefaultAdvancedResearch"/> 兜底
@@ -411,16 +427,22 @@ namespace Botania
         private List<Plant> cachedHarvestables;
         private int cachedHarvestTick = -9999;
 
-        // ---- [T21] 改良土壤的进度状态 ----
-        /// <summary>下一格要检查 grid 里的第几号（轮转，避免总从第一格开始）。</summary>
-        private int enrichIndex;
-        /// <summary>当前格已经攒了多少次结算；换格或成功转换就归零。</summary>
-        private int enrichProgress;
+        // ---- [T22] 改良土壤的进度状态 ----
         /// <summary>
-        /// 正在攒进度的那一格。必须钉住：进度是「一格攒满才生效」的，
-        /// 每帧换格累加会让进度错位到别的格子上（详见 EnrichSoilInGrid 注释）。
+        /// 由内向外排好序的格子表（按到本花的欧氏距离升序）。
+        /// 只存编号，不存档 —— 每次需要时由 grid 重算即可，重算结果确定。
         /// </summary>
-        private IntVec3 pendingEnrichCell = IntVec3.Invalid;
+        private List<IntVec3> enrichOrder;
+        /// <summary>enrichOrder 是按哪个中心 / 半径算出来的，用于判断要不要重建。</summary>
+        private IntVec3 enrichOrderCenter = IntVec3.Invalid;
+        private float enrichOrderRadius = -1f;
+        /// <summary>当前正在处理 enrichOrder 的第几号。</summary>
+        private int enrichCursor;
+        /// <summary>
+        /// 当前这一格已经攒了多少「秒」。一格攒满 <see cref="CompProperties_FertilityFlower.EnrichSecondsPerCell"/>
+        /// 才转换。必须跟着格子走：换格就归零。
+        /// </summary>
+        private float enrichElapsedSeconds;
 
         public CompProperties_FertilityFlower Props => (CompProperties_FertilityFlower)props;
 
@@ -1737,27 +1759,31 @@ namespace Botania
         }
 
         // ==================================================================
-        // [T21] 机制二：把贫瘠地块缓慢转成肥沃地块
+        // [T22] 机制二：把贫瘠地块由内向外缓慢转成肥沃地块
         // ==================================================================
 
         /// <summary>
-        /// 每次结算给「当前正在改良的那一格」攒 1 点进度，攒够
-        /// <see cref="CompProperties_FertilityFlower.enrichTicksPerCell"/> 次就换地形，然后换下一格。
+        /// 每次结算给「当前正在改良的那一格」攒 1 秒，攒满
+        /// <see cref="CompProperties_FertilityFlower.EnrichSecondsPerCell"/> 就换地形，
+        /// 然后游标前进一格 —— 表现为**从花向外一圈一圈推进，每次一格**。
         ///
-        /// 判定门槛用 <see cref="CompProperties_FertilityFlower.enrichBelowFertility"/>（默认 1.0）：
-        ///   · Soil（1.00）不转——已经是标准好地；
-        ///   · Gravel（0.70）、Sand（0.10）、PackedDirt / Mud / Marsh（0）转；
-        ///   · SoilRich（1.40）不转。
-        /// 目标地形默认 SoilRich（fertility 1.40，原版最高）。
+        /// 三道判据（用户指定，顺序不可换）：
+        ///   ① 不是人造地板（有造价，或 defName 以 Ancient 开头）
+        ///   ② 不是水 / 冰 / 洪水 / 熔岩
+        ///   ③ fertility &lt; 目标地形（SoilRich = 1.4）
+        /// 三条全过才转换。
         ///
         /// 不扣魔力：整理土地不是产出。
         ///
-        /// 【为什么必须固定 pendingEnrichCell，而不是每帧换一格再累加】
-        ///   进度是「一格攒满才生效」的。如果每次结算都 enrichIndex++ 换新格，
-        ///   那第 1 次处理 A（进度 1）、第 2 次处理 B（进度 2）……第 40 次处理的是第 40 格，
-        ///   结果 A 一格都没攒到、却在第 40 格上突然转换 —— 完全错位。
-        ///   所以这里用 pendingEnrichCell 把「正在攒的那一格」钉住，
-        ///   只有它转完（或不再符合条件）才 enrichIndex++ 换下一格。
+        /// 【为什么不拆山体岩石】
+        ///   岩石是 <c>Mineable : Building</c>，不是地形。用户明确要求「不拆岩石，只转已挖开的地面」
+        ///   （原话：拆岩石不就成拆墙了吗）。所以格上有建筑（含岩石）就跳过，
+        ///   等玩家自己挖开、格上没建筑了，下一轮扫到时自然会转。
+        ///
+        /// 【为什么进度必须跟着格子走】
+        ///   一格攒满才生效。若每次结算都换新格再累加，第 1 次处理 A（1 秒）、第 2 次处理 B（2 秒）……
+        ///   结果 A 一秒没攒到、却在第 N 格上突然转换 —— 完全错位。
+        ///   所以游标只在「转换成功」或「该格不合格被跳过」时才前进，攒进度期间钉住同一格。
         /// </summary>
         private bool EnrichSoilInGrid(Map map)
         {
@@ -1770,53 +1796,171 @@ namespace Botania
             {
                 return false;
             }
-
-            // 没有正在改良的格 → 从轮转游标取下一格
-            if (!pendingEnrichCell.IsValid)
+            EnsureEnrichOrder();
+            if (enrichOrder == null || enrichOrder.Count == 0)
             {
-                if (enrichIndex >= grid.Count)
-                {
-                    enrichIndex = 0;
-                }
-                pendingEnrichCell = grid[enrichIndex];
-                enrichIndex++;
-                enrichProgress = 0;
-            }
-
-            IntVec3 cell = pendingEnrichCell;
-            if (!cell.InBounds(map))
-            {
-                pendingEnrichCell = IntVec3.Invalid;
-                enrichProgress = 0;
                 return false;
             }
-            // 已经是目标地形或更好 / 本来就不贫瘠 / 有建筑 → 放弃这一格，下次换下一格
-            TerrainDef current = map.terrainGrid.TerrainAt(cell);
-            if (current == null || current == target
-                || cell.GetFertility(map) >= Props.enrichBelowFertility
-                || cell.GetEdifice(map) != null)
+            if (enrichCursor >= enrichOrder.Count)
             {
-                pendingEnrichCell = IntVec3.Invalid;
-                enrichProgress = 0;
+                enrichCursor = 0;   // 扫完一轮，回到最内圈重新扫
+            }
+
+            IntVec3 cell = enrichOrder[enrichCursor];
+            if (!cell.InBounds(map) || !CanEnrichCell(cell, map, target))
+            {
+                // 不合格：跳过这一格，进度归零，下次结算看下一格
+                enrichCursor++;
+                enrichElapsedSeconds = 0f;
                 return false;
             }
 
-            enrichProgress++;
-            if (enrichProgress < Props.enrichTicksPerCell)
+            // 攒秒数（每次结算 = WorkIntervalTicks，即 1 秒）
+            enrichElapsedSeconds += Props.WorkIntervalTicks / 60f;
+            float need = Props.EnrichSecondsPerCell(Tier);
+            if (enrichElapsedSeconds < need)
             {
                 return false;
             }
 
-            // 攒满了：换地形，然后清空当前格去接下一格
-            enrichProgress = 0;
-            pendingEnrichCell = IntVec3.Invalid;
+            // 攒满：转换这一格，游标前进到下一格（下一格重新从 0 攒）
+            enrichElapsedSeconds = 0f;
+            enrichCursor++;
             map.terrainGrid.SetTerrain(cell, target);
-            // 改地形不会自动重刷网格（这版引擎的已知行为），手动标记。
-            // 正确入口是 map.mapDrawer.MapMeshDirty（Map 上没有同名方法）。
-            map.mapDrawer.MapMeshDirty(cell, MapMeshFlagDefOf.Terrain);
+            // SetTerrain 内部会经 DoTerrainChangedEffects 调 MapMeshDirty，无需手动刷新。
             FlashAmber(map, cell);
-            BotaniaDebug.Log($"[Botania] 丰饶花改良土壤：{cell} → {target.defName}");
+            BotaniaDebug.Log($"[Botania] 丰饶花改良土壤：{cell} → {target.defName}（本档 {need:0} 秒/格）");
             return true;
+        }
+
+        /// <summary>
+        /// 重建由内向外排序的格子表。只在「中心变了」或「半径变了」时重建，
+        /// 平时直接复用（排序是 O(n log n)，不该每秒做一次）。
+        /// </summary>
+        private void EnsureEnrichOrder()
+        {
+            IntVec3 center = parent.Position;
+            float radius = EffectiveRadius;
+            bool needRebuild = enrichOrder == null
+                || enrichOrderCenter != center
+                || !Mathf.Approximately(enrichOrderRadius, radius)
+                || enrichOrder.Count != grid.Count;
+            if (!needRebuild)
+            {
+                return;
+            }
+            enrichOrderCenter = center;
+            enrichOrderRadius = radius;
+            // 按到花的欧氏距离升序 = 由内向外一圈一圈。
+            // 同一环内顺序无所谓（都是同一圈），OrderBy 是稳定排序所以结果确定。
+            enrichOrder = new List<IntVec3>(grid);
+            enrichOrder.Sort((a, b) => a.DistanceToSquared(center).CompareTo(b.DistanceToSquared(center)));
+            // 游标按比例保留进度，别因为重排而从最内圈重来
+            if (enrichOrder.Count > 0)
+            {
+                enrichCursor = Mathf.Clamp(enrichCursor, 0, enrichOrder.Count - 1);
+            }
+            else
+            {
+                enrichCursor = 0;
+            }
+        }
+
+        /// <summary>
+        /// 三道判据：能不能把这一格改成 <paramref name="target"/>。
+        /// 顺序按用户指定：① 人造地板 → ② 水/冰 → ③ 肥沃度。
+        /// </summary>
+        private bool CanEnrichCell(IntVec3 cell, Map map, TerrainDef target)
+        {
+            // 格上有建筑（含山体岩石）→ 跳过。用户明确要求不拆岩石。
+            if (cell.GetEdifice(map) != null)
+            {
+                return false;
+            }
+            TerrainDef current = map.terrainGrid.TerrainAt(cell);
+            if (current == null || current == target)
+            {
+                return false;
+            }
+            // ① 人造地板
+            if (IsArtificialFloor(current))
+            {
+                return false;
+            }
+            // ② 水 / 冰 / 洪水 / 熔岩
+            if (IsWaterOrIce(cell, current, map))
+            {
+                return false;
+            }
+            // ③ 肥沃度已达目标 → 不用转
+            return current.fertility < target.fertility;
+        }
+
+        /// <summary>
+        /// 判据 ①：是不是人造地板。
+        ///
+        /// 这版引擎的 <c>TerrainDef</c> 没有 isConstructed 之类字段，实测：
+        ///   · <c>natural</c> —— 原版所有地形都是 false（默认值），区分不了；
+        ///   · <c>IsFloor</c>（HasTag("Floor")）—— 原版一个地形都没打这个 tag；
+        ///   · <c>CostList</c> —— 人造地板都有造价，自然地形都没有。**用这个**。
+        ///
+        /// 但远古遗迹地板（AncientConcrete / AncientTile / AncientWoodPlankFloor / AncientBridge…）
+        /// 没有 costList，靠 defName 前缀 "Ancient" 兜底 —— 用户明确要求把这些也排除。
+        /// </summary>
+        private static bool IsArtificialFloor(TerrainDef terrain)
+        {
+            if (terrain == null)
+            {
+                return false;
+            }
+            List<ThingDefCountClass> cost = terrain.CostList;
+            if (cost != null && cost.Count > 0)
+            {
+                return true;
+            }
+            string name = terrain.defName;
+            return name != null && name.StartsWith("Ancient", StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// 判据 ②：是不是水 / 冰 / 洪水 / 熔岩。
+        ///
+        /// 【为什么不用 TerrainDef.IsWater】实测这个属性是 <c>HasTag("Water")</c>，
+        /// 而原版水体的 tag 根本不是 "Water"：
+        ///   · WaterShallow  → WaterFreshShallow, WaterFreshShallowStill（认不出）
+        ///   · WaterDeep     → 完全没有 tag（认不出）
+        ///   · WaterOceanShallow → Ocean（认不出）
+        /// 所以水域改用引擎权威判定 <c>map.terrainGrid.WaterAt(cell)</c>（读 waterCells 集合，不看 tag）。
+        /// 冰 / 洪水 / 熔岩另用 tag 和 defName 补上。
+        /// </summary>
+        private static bool IsWaterOrIce(IntVec3 cell, TerrainDef terrain, Map map)
+        {
+            if (terrain == null)
+            {
+                return true;
+            }
+            // 引擎水域集合（最可靠，所有水体都在里面）
+            if (map.terrainGrid.WaterAt(cell))
+            {
+                return true;
+            }
+            // 冰
+            if (terrain.IsIce)
+            {
+                return true;
+            }
+            // 洪水（Odyssey 的 MarshFlood / ShallowFloodwater / SpringFlood / ToxicFlood）
+            if (terrain.IsFlood)
+            {
+                return true;
+            }
+            // 熔岩（没有专门 tag，按 defName 认：LavaShallow / LavaDeep）
+            string name = terrain.defName;
+            if (name != null && name.IndexOf("Lava", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return true;
+            }
+            return false;
         }
 
         /// <summary>
@@ -1949,11 +2093,10 @@ namespace Botania
             Scribe_Values.Look(ref pendingCell, "botaniaFertilityPendingCell", IntVec3.Invalid);
             Scribe_Values.Look(ref pendingWork, "botaniaFertilityPendingWork", 0f);
 
-            // [T21] 改良土壤的轮转进度：不存的话读档会从第一格重来，
-            // 表现为「每次读档都从同一格开始攒」，进度看起来像卡住。
-            Scribe_Values.Look(ref enrichIndex, "botaniaFertilityEnrichIndex", 0);
-            Scribe_Values.Look(ref enrichProgress, "botaniaFertilityEnrichProgress", 0);
-            Scribe_Values.Look(ref pendingEnrichCell, "botaniaFertilityPendingEnrichCell", IntVec3.Invalid);
+            // [T22] 改良土壤的进度：游标 + 当前格已攒秒数。
+            // enrichOrder 本身不存 —— 它由 grid + 花的位置确定性算出，读档后重建即可。
+            Scribe_Values.Look(ref enrichCursor, "botaniaFertilityEnrichCursor", 0);
+            Scribe_Values.Look(ref enrichElapsedSeconds, "botaniaFertilityEnrichElapsed", 0f);
 
             if (Scribe.mode == LoadSaveMode.LoadingVars)
             {

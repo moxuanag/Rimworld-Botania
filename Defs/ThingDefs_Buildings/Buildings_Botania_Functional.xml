@@ -79,9 +79,11 @@
         <clearChunks>true</clearChunks>
         <!-- [T21] 机制二：把贫瘠地块缓慢转成肥沃地块 -->
         <enrichSoil>true</enrichSoil>
-        <enrichTicksPerCell>40</enrichTicksPerCell>
+        <!-- 三档速度：一档 24h/格，二档 12h/格，三档 0.5h/格（单位：秒游戏时间） -->
+        <enrichSecondsBase>86400</enrichSecondsBase>
+        <enrichSecondsAdvanced>43200</enrichSecondsAdvanced>
+        <enrichSecondsUltimate>1800</enrichSecondsUltimate>
         <enrichToTerrain>SoilRich</enrichToTerrain>
-        <enrichBelowFertility>1.0</enrichBelowFertility>
         <advancedResearch>Botania_FuncAdvanced</advancedResearch>
         <ultimateResearch>Botania_FuncUltimate</ultimateResearch>
       </li>
