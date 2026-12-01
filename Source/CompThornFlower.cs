@@ -238,18 +238,27 @@ namespace Botania
             return result;
         }
 
+        /// <summary>
+        /// 这一轮最多付得起几个目标 = 缓冲 + 网络里的魔力。
+        ///
+        /// 【T23 修复：荆棘花完全不抽网络魔力】
+        ///   原实现是 <c>GenRadial.RadialDistinctThingsAround(origin, searchRadius=8)</c>
+        ///   + <c>ManaSourceUtil.AsSource</c> 求和。但 AsSource 现在**只认 CompManaStorage**，
+        ///   中继塔早已改成「纯网络扩展，不再作为魔力源」（见 IManaSource.cs:72 的实现），
+        ///   于是这个求和在花周围 8 格内没有魔力池建筑时恒为 0。
+        ///
+        ///   后果是致命的：缓冲空时 available = 0 → affordable = 0 →
+        ///   Pulse 直接 return false，**连 TryPayMana 都走不到**，网络里再满的魔力也抽不出来。
+        ///   玩家看到的就是「荆棘花不抽网络魔力」。
+        ///
+        ///   现在改成与其它花（愈伤花 / 物质花 / 治愈花）同一口径：
+        ///   直接问设备所在格的魔力网络 <c>Core.FindSource</c>，中继塔延伸出去的网络也算数。
+        ///   这同时修掉了「花旁边没池子就不工作」和「中继塔不算源」两个问题。
+        /// </summary>
         private float TotalAvailableMana(Map map, IntVec3 origin)
         {
-            float sum = 0f;
-            foreach (Thing thing in GenRadial.RadialDistinctThingsAround(origin, map, Props.searchRadius, true))
-            {
-                IManaSource source = ManaSourceUtil.AsSource(thing);
-                if (source != null)
-                {
-                    sum += source.ManaAmount;
-                }
-            }
-            return sum;
+            IManaSource source = Core.FindSource(0f);
+            return source == null ? 0f : source.ManaAmount;
         }
 
         /// <summary>
