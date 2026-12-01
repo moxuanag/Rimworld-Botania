@@ -2,6 +2,15 @@
 <Defs>
 
   <!-- 调查盖亚传送门：一项正式工作，归「研究」类型 -->
+  <!-- [T14] 法杖没魔了去最近的魔力池充能。只由 Verb_ManaBolt 在「狩猎 + 未征召」时派发。 -->
+  <JobDef>
+    <defName>Botania_RechargeWand</defName>
+    <driverClass>Botania.JobDriver_RechargeWand</driverClass>
+    <reportString>去魔力池给法杖充能。</reportString>
+    <casualInterruptible>true</casualInterruptible>
+    <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+  </JobDef>
+
   <JobDef>
     <defName>Botania_InvestigateGaiaPortal</defName>
     <driverClass>Botania.JobDriver_InvestigateGaiaPortal</driverClass>

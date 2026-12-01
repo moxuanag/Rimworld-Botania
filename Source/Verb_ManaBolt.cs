@@ -114,6 +114,33 @@ namespace Botania
                 Pawn caster = CasterPawn;
                 if (caster != null && caster.jobs != null && caster.CurJob != null)
                 {
+                    // [T14] 狩猎 + 未征召 + 附近有池子 → 转去充能，而不是单纯放弃。
+                    // 充能工作会占住小人，避免「领任务→放弃→再领」的每 tick 抖动
+                    // （工作分配器不看魔力，见 JobDriver_RechargeWand 的类注释）。
+                    // 征召模式下这里返回 false，保持原行为：小人改用近战砸。
+                    if (JobDriver_RechargeWand.ShouldRechargeInsteadOfGivingUp(caster, weapon))
+                    {
+                        Thing pool = JobDriver_RechargeWand.FindClosestManaPool(caster, weapon);
+                        if (pool != null)
+                        {
+                            Job recharge = JobMaker.MakeJob(BotaniaJobDefOf.Botania_RechargeWand, pool);
+                            caster.jobs.StartJob(
+                                recharge,
+                                JobCondition.InterruptForced,
+                                null,
+                                resumeCurJobAfterwards: false,
+                                cancelBusyStances: true,
+                                null,
+                                null,
+                                fromQueue: false,
+                                canReturnCurJobToPool: false,
+                                keepCarryingThingOverride: null,
+                                continueSleeping: false,
+                                addToJobsThisTick: false);
+                            BotaniaDebug.Log($"[Botania] {caster.LabelShort} 法杖没魔，转去 {pool.def?.label} 充能");
+                            return false;
+                        }
+                    }
                     caster.jobs.EndCurrentJob(JobCondition.Incompletable);
                 }
                 return false;
