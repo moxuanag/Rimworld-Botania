@@ -34,10 +34,9 @@
     </products>
     <workSkill>Crafting</workSkill>
     <researchPrerequisite>Botania_Garden</researchPrerequisite>
+    <!-- 用户定案：魔力尘改在花药台制作 -->
     <recipeUsers>
-      <li>CraftingSpot</li>
-      <li>FueledSmithy</li>
-      <li>ElectricSmithy</li>
+      <li>Botania_PetalApothecary</li>
     </recipeUsers>
   </RecipeDef>
 
@@ -83,9 +82,9 @@
     </skillRequirements>
     <workSkill>Crafting</workSkill>
     <researchPrerequisite>Botania_Manasteel</researchPrerequisite>
+    <!-- 用户定案：魔力钢锭改在花药台制作 -->
     <recipeUsers>
-      <li>FueledSmithy</li>
-      <li>ElectricSmithy</li>
+      <li>Botania_PetalApothecary</li>
     </recipeUsers>
   </RecipeDef>
 
