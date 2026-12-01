@@ -563,6 +563,23 @@ namespace Botania
             {
                 return null;
             }
+            // 状态行（原逻辑不变），转换表附在状态行之后
+            string status = BuildStatusLine();
+            string table = BuildConversionTable();
+            if (table.NullOrEmpty())
+            {
+                return status;
+            }
+            if (status.NullOrEmpty())
+            {
+                return table;
+            }
+            return status + "\n" + table;
+        }
+
+        /// <summary>原来 CompInspectStringExtra 里的那一行状态，逻辑一字未改。</summary>
+        private string BuildStatusLine()
+        {
             if (!enabled)
             {
                 return "Botania.GateDisabled".Translate();
@@ -586,6 +603,81 @@ namespace Botania
             sb.Append("Botania.GateWorking".Translate(name, (int)Math.Round(pct * 100f)));
             sb.Append("（").Append((int)Math.Round(rule.manaCost)).Append(" 魔力/件）");
             return sb.ToString();
+        }
+
+        /// <summary>
+        /// 面板上的「可转化材料表」：把 XML 里 rules 的全部配方逐条列出来，
+        /// 让玩家不翻文档就知道这扇门能做什么。
+        ///
+        /// 每行格式：
+        ///   活木 ×4 → 梦木（200 魔力 · 10 秒）
+        ///   任意花瓣 ×2 → 精灵之尘（100 魔力 · 5 秒）
+        ///   魔力钢锭 ×2 + 精灵之尘 ×1 → 元素锭（300 魔力 · 30 秒）
+        ///
+        /// 用中文直接拼（本模组规则：Def 与面板里能用中文就写中文），
+        /// 只有「可转化」「秒」这类固定词走 Keyed，方便以后换语言。
+        /// </summary>
+        private string BuildConversionTable()
+        {
+            List<ManaGateRule> rules = Props.rules;
+            if (rules == null || rules.Count == 0)
+            {
+                return null;
+            }
+            StringBuilder sb = new StringBuilder();
+            sb.Append("Botania.GateCanConvert".Translate());
+            for (int i = 0; i < rules.Count; i++)
+            {
+                ManaGateRule rule = rules[i];
+                if (rule == null || rule.toDef == null)
+                {
+                    continue;
+                }
+                sb.Append('\n');
+                // 投入侧：多个用 " + " 连接
+                if (rule.inputs != null && rule.inputs.Count > 0)
+                {
+                    for (int j = 0; j < rule.inputs.Count; j++)
+                    {
+                        ManaGateIngredient ing = rule.inputs[j];
+                        if (ing == null)
+                        {
+                            continue;
+                        }
+                        if (j > 0)
+                        {
+                            sb.Append(" + ");
+                        }
+                        sb.Append(IngredientLabel(ing));
+                        sb.Append(" ×").Append(Math.Max(1, ing.count));
+                    }
+                    sb.Append(" → ");
+                }
+                // 产出侧
+                sb.Append(rule.toDef.label);
+                if (rule.outputCount > 1)
+                {
+                    sb.Append(" ×").Append(rule.outputCount);
+                }
+                // 代价
+                sb.Append("（").Append((int)Math.Round(rule.manaCost)).Append(" 魔力 · ");
+                sb.Append((rule.workTicks / 60f).ToString("0.#")).Append(" 秒）");
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>投入料的显示名：fromDef 用它自己的 label；fromCategory 显示「任意{类别}」。</summary>
+        private static string IngredientLabel(ManaGateIngredient ing)
+        {
+            if (ing.fromDef != null)
+            {
+                return ing.fromDef.label;
+            }
+            if (ing.fromCategory != null)
+            {
+                return "Botania.GateAnyOfCategory".Translate(ing.fromCategory.label);
+            }
+            return "?";
         }
 
         public override IEnumerable<Gizmo> CompGetGizmosExtra()

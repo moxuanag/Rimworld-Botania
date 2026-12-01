@@ -364,6 +364,24 @@ namespace Botania
 
         public override string CompInspectStringExtra()
         {
+            // 状态行 + 转换表。状态行逻辑一字未改，只是拆到 BuildStatusLine 里，
+            // 这样每条 return 都不用手动拼表，避免漏掉某条分支。
+            string status = BuildStatusLine();
+            string table = BuildConversionTable();
+            if (table.NullOrEmpty())
+            {
+                return status;
+            }
+            if (status.NullOrEmpty())
+            {
+                return table;
+            }
+            return status + "\n" + table;
+        }
+
+        /// <summary>原来 CompInspectStringExtra 的全部状态分支，逻辑与文案完全保持原样。</summary>
+        private string BuildStatusLine()
+        {
             StringBuilder sb = new StringBuilder();
             if (running)
             {
@@ -398,6 +416,50 @@ namespace Botania
             }
             sb.Append("Botania.TerraAltarReady".Translate());
             AppendHaulLine(sb);
+            return sb.ToString();
+        }
+
+        /// <summary>
+        /// 面板上的「可转化材料表」：这台的配方是单一的（A + B → 产物），
+        /// 直接从 CompProperties 的字段拼出来，不写死在文案里 —— 以后改 XML 数值，
+        /// 面板会自动跟着变，不会出现「面板写着 1 个、实际要 2 个」的错位。
+        ///
+        /// 格式：可转化：魔力钢锭 ×1 + 精灵石英 ×1 → 泰拉钢锭（20000 魔力 · 40 秒）
+        /// </summary>
+        private string BuildConversionTable()
+        {
+            ThingDef a = Props.ingredientA;
+            ThingDef b = Props.ingredientB;
+            ThingDef product = Props.product;
+            if (product == null)
+            {
+                return null;
+            }
+            StringBuilder sb = new StringBuilder();
+            sb.Append("Botania.TerraAltarCanConvert".Translate());
+            sb.Append('\n');
+            bool wroteAny = false;
+            if (a != null)
+            {
+                sb.Append(a.label).Append(" ×").Append(Mathf.Max(1, Props.countA));
+                wroteAny = true;
+            }
+            if (b != null)
+            {
+                if (wroteAny)
+                {
+                    sb.Append(" + ");
+                }
+                sb.Append(b.label).Append(" ×").Append(Mathf.Max(1, Props.countB));
+                wroteAny = true;
+            }
+            if (!wroteAny)
+            {
+                return null;
+            }
+            sb.Append(" → ").Append(product.label);
+            sb.Append("（").Append(DeviceProps.manaPerWork.ToString("F0")).Append(" 魔力 · ");
+            sb.Append((Props.ticksPerIngot / 60f).ToString("0.#")).Append(" 秒）");
             return sb.ToString();
         }
 

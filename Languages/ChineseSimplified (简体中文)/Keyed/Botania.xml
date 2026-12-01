@@ -86,6 +86,9 @@
   <Botania.GateWorking>正在转化 {0}：{1}%</Botania.GateWorking>
   <Botania.GateToggle>精灵门开关</Botania.GateToggle>
   <Botania.GateToggleDesc>关闭后精灵门会停下，不再消耗魔力与材料。</Botania.GateToggleDesc>
+  <Botania.GateCanConvert>可转化：</Botania.GateCanConvert>
+  <Botania.GateAnyOfCategory>任意{0}</Botania.GateAnyOfCategory>
+  <Botania.TerraAltarCanConvert>可转化：</Botania.TerraAltarCanConvert>
   <Botania.BlightEaterIdle>半径 {0} 格内没有枯萎作物</Botania.BlightEaterIdle>
   <Botania.BlightEaterWorking>半径内 {0} 株枯萎作物 · 已吃 {1} 株</Botania.BlightEaterWorking>
   <Botania.BitterBloomStatus>半径 {0} 格 · 已喂 {1} 次 · 上次 +{2} 魔力</Botania.BitterBloomStatus>

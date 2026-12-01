@@ -86,6 +86,9 @@
   <Botania.GateWorking>Converting {0}: {1}%</Botania.GateWorking>
   <Botania.GateToggle>Gate on/off</Botania.GateToggle>
   <Botania.GateToggleDesc>When off, the gate stops and consumes neither mana nor materials.</Botania.GateToggleDesc>
+  <Botania.GateCanConvert>Converts:</Botania.GateCanConvert>
+  <Botania.GateAnyOfCategory>Any {0}</Botania.GateAnyOfCategory>
+  <Botania.TerraAltarCanConvert>Converts:</Botania.TerraAltarCanConvert>
   <Botania.BlightEaterIdle>No blighted plants within {0} tiles</Botania.BlightEaterIdle>
   <Botania.BlightEaterWorking>{0} blighted plant(s) in range · {1} eaten so far</Botania.BlightEaterWorking>
   <Botania.BitterBloomStatus>{0}-tile radius · fed {1} time(s) · last +{2} mana</Botania.BitterBloomStatus>
