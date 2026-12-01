@@ -48,7 +48,8 @@
     <useHitPoints>True</useHitPoints>
     <size>(1,1)</size>
 
-    <!-- 造价：原版任意石砖 75（照 TableStonecutter 的写法，无 costList） -->
+    <!-- 造价：任意石砖 75（costStuffCount + stuffCategories，照原版 TableStonecutter 的写法）。
+         注意：石块（ChunkGranite 等）不能当造价——它们没有 stuffProps，原版 0 个建筑这么用。 -->
     <costStuffCount>75</costStuffCount>
     <stuffCategories>
       <li>Stony</li>

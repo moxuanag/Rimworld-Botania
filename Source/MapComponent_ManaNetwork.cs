@@ -54,6 +54,8 @@ namespace Botania
     {
         private const int RebuildIntervalTicks = 250;
         private const int MaxOutlineCells = 8000;
+        // [T6] 魔力网络清理周期（约 1 分钟）；节流只此一处，见 MapComponentTick
+        private const int FilthCleanIntervalTicks = 2500;
 
         private static readonly Color OutlineColor = new Color(0.55f, 0.85f, 1f, 0.55f);
         private static readonly Color IsolatedColor = new Color(0.95f, 0.45f, 0.4f, 0.85f);
@@ -91,6 +93,13 @@ namespace Botania
             {
                 Rebuild();
             }
+
+            // [T6] 节流只此一处：不与重建倒计时的 IsHashIntervalTick 叠加（AGENTS.md §6 铁律 3）
+            if (Find.TickManager.TicksGame % FilthCleanIntervalTicks != 0)
+            {
+                return;
+            }
+            CleanFilthInNetworks();
         }
 
         // ---------------- 重建 ----------------
@@ -299,6 +308,72 @@ namespace Botania
                 }
             }
             return new List<IntVec3>(cells);
+        }
+
+        // ---------------- [T6] 周期性清理居住区污渍 ----------------
+
+        /// <summary>
+        /// [T6] 每个连通网络扫一次：取组内所有节点覆盖格的并集（去重），
+        /// 只清理居住区内、非血迹的污渍（含采矿石屑 Filth_RubbleRock）。
+        /// 节流在 MapComponentTick 里只做一处，这里不自带任何计数。
+        /// </summary>
+        private void CleanFilthInNetworks()
+        {
+            // [T6] groups 是 Rebuild() 里并查集重建后缓存的连通分量列表（每个网络恰好一个 group），
+            // 直接按 group 遍历一遍 = 每个网络只扫一次；内部用 HashSet 合并组内节点覆盖格并去重，
+            // 避免同一网络被多个节点重复扫描。
+            for (int groupIndex = 0; groupIndex < groups.Count; groupIndex++)
+            {
+                ManaNetworkGroup group = groups[groupIndex];
+                HashSet<IntVec3> cells = new HashSet<IntVec3>();
+                foreach (ManaNetworkNode n in group.Nodes)
+                {
+                    foreach (IntVec3 c in GenRadial.RadialCellsAround(n.cell, n.radius, true))
+                    {
+                        if (c.InBounds(map))
+                        {
+                            cells.Add(c); // HashSet 去重：组内重叠覆盖只算一次
+                        }
+                    }
+                }
+
+                int count = 0;
+                foreach (IntVec3 cell in cells)
+                {
+                    // [T6] 只清理居住区内的污渍
+                    if (!map.areaManager.Home[cell])
+                    {
+                        continue;
+                    }
+                    List<Thing> things = map.thingGrid.ThingsListAt(cell);
+                    if (things == null || things.Count == 0)
+                    {
+                        continue;
+                    }
+                    // [T6] 倒序遍历：Destroy 会把污渍从 thingGrid 列表移除，正序会漏检
+                    for (int i = things.Count - 1; i >= 0; i--)
+                    {
+                        Thing t = things[i];
+                        if (t == null || t.Destroyed || !(t is Filth))
+                        {
+                            continue;
+                        }
+                        // [T6] 排除血迹：Filth_Blood / Filth_BloodInsect 不自动清理
+                        if (t.def == ThingDefOf.Filth_Blood || t.def == ThingDefOf.Filth_BloodInsect)
+                        {
+                            continue;
+                        }
+                        // [T6] 消失式销毁，不留残骸
+                        t.Destroy(DestroyMode.Vanish);
+                        count++;
+                    }
+                }
+                // [T6] 只在真正清理了 ≥1 处时输出（BotaniaDebug 内部已读调试开关）
+                if (count > 0)
+                {
+                    BotaniaDebug.Log($"[Botania] 魔力网络清理: 网络#{groupIndex} 清理 {count} 处污渍");
+                }
+            }
         }
 
         // ---------------- 绘制 ----------------

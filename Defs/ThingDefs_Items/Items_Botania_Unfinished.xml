@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- ============================================================
+       [T9] 未完成的法杖 —— Botania_UnfinishedWand
+
+       为什么需要它：森林法杖继承 BaseHumanMakeableGun → BaseMakeableGun，
+       原版模板在 recipeMaker 里写死了 unfinishedThingDef = UnfinishedGun
+       （Data/Core/Defs/ThingDefs_Misc/Weapons/BaseWeapons.xml），
+       于是法杖做一半时地上躺着一个「枪械图标」的东西，和法杖完全不搭。
+
+       本 Def 就是法杖自己的中间产物，贴图是「木杆 + 新切出的浅色端面」。
+       父模板 UnfinishedBase 已给全：thingClass=UnfinishedThing、
+       isUnfinishedThing=true、thingCategories=Unfinished、可搬运、不可交易。
+       ============================================================ -->
+
+  <ThingDef ParentName="UnfinishedBase">
+    <defName>Botania_UnfinishedWand</defName>
+    <label>未完成的法杖</label>
+    <description>一根切好的活木杆，端面还是新茬。等杖头凝出那团光，它才算一根法杖。</description>
+    <graphicData>
+      <texPath>Things/Item/Unfinished/UnfinishedWand</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <!-- 法杖不吃可塑材料（madeFromStuff=false），中间产物也就不该有 stuffCategories -->
+    <stuffCategories Inherit="false" />
+  </ThingDef>
+
+</Defs>

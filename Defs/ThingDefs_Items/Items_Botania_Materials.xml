@@ -76,7 +76,7 @@
       <BluntDamageMultiplier>1.0</BluntDamageMultiplier>
     </statBases>
     <stuffProps>
-      <stuffAdjective>manasteel</stuffAdjective>
+      <stuffAdjective>魔力钢</stuffAdjective>
       <categories>
         <li>Metallic</li>
       </categories>
@@ -125,7 +125,7 @@
       <BluntDamageMultiplier>0.95</BluntDamageMultiplier>
     </statBases>
     <stuffProps>
-      <stuffAdjective>livingwood</stuffAdjective>
+      <stuffAdjective>活木</stuffAdjective>
       <categories>
         <li>Woody</li>
       </categories>
@@ -176,7 +176,7 @@
       <BluntDamageMultiplier>1.05</BluntDamageMultiplier>
     </statBases>
     <stuffProps>
-      <stuffAdjective>livingrock</stuffAdjective>
+      <stuffAdjective>活石</stuffAdjective>
       <categories>
         <li>Stony</li>
       </categories>

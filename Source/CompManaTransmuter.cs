@@ -152,6 +152,19 @@ namespace Botania
         /// <summary>本轮匹配到的规则（TryFindInput 找到输入时记下，DoConvert 用）。</summary>
         private ManaConversionRule pendingRule;
 
+        /// <summary>
+        /// [T3] 魔力状态通知去重：覆写 SettleOnce 后要自己维护（基类的 lastReportedHasMana 是 private）。
+        /// </summary>
+        private bool? lastReportedManaForMulti;
+
+        /// <summary>[T3] 一堆待转化的输入 + 它匹配到的规则 + 要转化的数量。</summary>
+        private class PendingConversion
+        {
+            public Thing input;
+            public ManaConversionRule rule;
+            public int count;
+        }
+
         public CompProperties_ManaTransmuter Props => (CompProperties_ManaTransmuter)props;
 
         public bool Enabled => enabled;
@@ -211,10 +224,165 @@ namespace Botania
             return false;
         }
 
+        /// <summary>
+        /// [T3] 扫描 InputSearchCells()（1x1 外扩 1 格 = 相邻 8 格，含斜角），
+        /// 收集本轮所有满足条件的堆。过滤条件与旧版 TryFindInput 逐条一致：
+        ///   · 地上物品（ParentHolder is Map）；
+        ///   · 未被玩家禁用（!IsForbidden）；
+        ///   · 匹配某条 rules 且堆叠数 >= rule.count。
+        /// 一轮只在这里扫一次图（AGENTS.md §6 节流只一处，不新增 tick 计数）。
+        /// </summary>
+        private List<PendingConversion> CollectInputs()
+        {
+            List<PendingConversion> result = new List<PendingConversion>();
+            Map map = parent.Map;
+            if (map == null)
+            {
+                return result;
+            }
+            foreach (IntVec3 cell in InputSearchCells())
+            {
+                List<Thing> things = cell.GetThingList(map);
+                for (int i = 0; i < things.Count; i++)
+                {
+                    Thing thing = things[i];
+                    if (thing.def.category != ThingCategory.Item)
+                    {
+                        continue;
+                    }
+                    // [T3] 只处理直接躺在地上的物品：容器/角色身上的不动
+                    if (!(thing.ParentHolder is Map))
+                    {
+                        continue;
+                    }
+                    // [T3] 玩家手动禁用的物品不动，避免偷走不该动的库存
+                    if (thing.IsForbidden(Faction.OfPlayerSilentFail))
+                    {
+                        continue;
+                    }
+                    ManaConversionRule rule = ManaTransmutation.FindRule(Props.rules, thing.def);
+                    if (rule == null || thing.stackCount < rule.count)
+                    {
+                        continue;
+                    }
+                    // [T3] 匹配：记录这一堆及它自己的规则/数量，继续扫描下一堆（不再 return）
+                    result.Add(new PendingConversion
+                    {
+                        input = thing,
+                        rule = rule,
+                        count = Math.Max(1, rule.count)
+                    });
+                }
+            }
+            return result;
+        }
+
         /// <summary>按匹配到的规则数量处理（与旧版 TryConvert 的 rule.count 一致）。</summary>
         protected override int CountForInput(Thing input)
         {
             return pendingRule != null ? pendingRule.count : 1;
+        }
+
+        /// <summary>
+        /// [T3] 覆写框架的单堆周期，改成「一轮扫描所有堆，逐堆付款、能转几堆转几堆」。
+        ///
+        /// 为什么覆写：基类 ManaRecipeCore.SettleOnce()（ManaRecipeCore.cs:176-214）把流程写死成
+        ///   TryFindInput → CountForInput → TryPay → DoConvert → ScheduleNextCycle 的单堆结构，
+        ///   一轮只会转第一堆。任务要「每轮把 8 格内所有匹配的堆各转 1 个」，
+        ///   且不改基类付款逻辑，所以在本类用 CollectInputs() 取代 TryFindInput 做循环骨架。
+        /// 节流仍然只有一处：末尾仍走 ScheduleNextCycle → Core.ScheduleNext（不自建 tick 计数）。
+        ///
+        /// 魔力结算顺序（每堆独立）：
+        ///   · TryPay 成功 → 立刻 DoConvert 这一堆，anyPaid = true；
+        ///   · TryPay 失败 → continue 到下一堆（不整轮中断、不免费兜底）；
+        ///   一轮结束后按 anyPaid 决定下次间隔（沿用 ScheduleNextCycle 语义）。
+        /// </summary>
+        protected override bool SettleOnce()
+        {
+            if (!CanWork)
+            {
+                // 关闭时连计时都不推进（与旧版一致）
+                return false;
+            }
+
+            List<PendingConversion> batch = CollectInputs();
+            bool foundInput = batch.Count > 0;
+            bool anyPaid = false;
+            bool anyConverted = false;
+
+            for (int i = 0; i < batch.Count; i++)
+            {
+                PendingConversion entry = batch[i];
+                // [T3] 防御：上一堆的转化可能销毁了同一格其它堆，付款前再确认还活着
+                if (entry.input == null || entry.input.Destroyed || entry.input.stackCount < entry.count)
+                {
+                    continue;
+                }
+                // [T3] 付款：每堆单独尝试，凑够才扣（ManaDeviceCore.TryPay 不改）
+                bool paid = Core.TryPay(ManaPerWork);
+                if (!paid)
+                {
+                    // [T3] 付款失败 → 跳过这一堆，继续尝试下一堆（不是整轮中断）
+                    continue;
+                }
+                anyPaid = true;
+                // [T3] 转化：pendingRule 指向这堆自己的规则，DoConvert 读它
+                pendingRule = entry.rule;
+                hasInput = true;
+                if (ManaTransmutation.TryConvert(entry.input, entry.rule, entry.count))
+                {
+                    anyConverted = true;
+                }
+            }
+
+            // [T3-C] 断魔免费兜底：本轮一堆都没付成功时，免费转 1 堆（保留旧版慢速起量语义）。
+            //
+            // 为什么用 anyPaid 判断而不是「有没有魔力网络」：
+            //   ManaDeviceCore.TryPay（:177-199）只看 source 是否存在且够扣，
+            //   「无网络」与「余额不足」两种情况它都返回 false，代码里分不开。
+            //   而这两种情况的共同后果正是「本轮一堆都没转成」，用 anyPaid 一次覆盖，不需要区分。
+            //
+            // 三个场景的实际结果（对应 task-16 断言 2 / 3 / 3b）：
+            //   · 3 堆 + 魔力充足      → 3 堆全付款成功 → anyPaid=true  → 不兜底 → 转 3 堆，正常速度
+            //   · 3 堆 + 余额只够 1 次 → 1 成功 2 失败  → anyPaid=true  → 不兜底 → 转 1 堆，正常速度
+            //   · 3 堆 + 无网络/池空   → 3 堆全失败     → anyPaid=false → 兜底   → 免费转 1 堆，慢速
+            //
+            // 兜底只转 1 堆（不是转所有堆），否则断魔时反而比有魔更快。
+            // 取哪一堆：按 CollectInputs 的遍历顺序取第一个仍存活的，行为可预测。
+            if (!anyPaid && foundInput)
+            {
+                for (int i = 0; i < batch.Count; i++)
+                {
+                    PendingConversion entry = batch[i];
+                    if (entry.input == null || entry.input.Destroyed || entry.input.stackCount < entry.count)
+                    {
+                        continue;
+                    }
+                    // [T3-C] 免费转化：不调 TryPay，直接走白雏菊的 ConvertWhenNoMana 语义
+                    if (ConvertWhenNoMana(entry.input, entry.count))
+                    {
+                        pendingRule = entry.rule;
+                        if (ManaTransmutation.TryConvert(entry.input, entry.rule, entry.count))
+                        {
+                            anyConverted = true;
+                        }
+                    }
+                    break; // 兜底只转 1 堆
+                }
+            }
+
+            hasInput = foundInput;
+            // [T3] 排程：按「本轮是否有任何一堆付款成功」决定间隔（沿用基类语义，节流只一处）
+            ScheduleNextCycle(foundInput, anyPaid);
+            // [T3] 魔力状态变化通知（基类的 lastReportedHasMana 是 private，这里自己维护一份）
+            if (lastReportedManaForMulti != Core.HasMana)
+            {
+                lastReportedManaForMulti = Core.HasMana;
+                OnManaStateChanged(Core.HasMana);
+            }
+            // [T3] 结算回调：本轮是否真的转成了至少一堆
+            OnSettled(anyConverted);
+            return anyConverted;
         }
 
         /// <summary>

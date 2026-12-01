@@ -48,6 +48,7 @@
       <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
       <workSkill>Crafting</workSkill>
       <soundWorking>Recipe_Machining</soundWorking>
+      <unfinishedThingDef>Botania_UnfinishedWand</unfinishedThingDef>
       <recipeUsers>
         <li>Botania_PetalApothecary</li>
       </recipeUsers>
@@ -112,7 +113,7 @@
       <li Class="CompProperties_Biocodable" />
       <li Class="Botania.CompProperties_ManaWeapon">
         <maxMana>500</maxMana>
-        <manaPerUse>100</manaPerUse>
+        <manaPerUse>25</manaPerUse>
         <rechargePerSecond>25</rechargePerSecond>
       </li>
       <li Class="Botania.CompProperties_Wand">
@@ -223,6 +224,7 @@
       <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
       <workSkill>Crafting</workSkill>
       <soundWorking>Recipe_Machining</soundWorking>
+      <unfinishedThingDef>Botania_UnfinishedWand</unfinishedThingDef>
       <recipeUsers>
         <li>Botania_PetalApothecary</li>
       </recipeUsers>
@@ -323,6 +325,7 @@
       <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
       <workSkill>Crafting</workSkill>
       <soundWorking>Recipe_Machining</soundWorking>
+      <unfinishedThingDef>Botania_UnfinishedWand</unfinishedThingDef>
       <recipeUsers>
         <li>Botania_PetalApothecary</li>
       </recipeUsers>

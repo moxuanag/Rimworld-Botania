@@ -65,11 +65,11 @@
         <initialMana>0</initialMana>
         <acceptsMana>true</acceptsMana>
         <balanceWithAdjacentPools>true</balanceWithAdjacentPools>
-        <networkRadius>7</networkRadius>
+        <networkRadius>8</networkRadius>
       </li>
       <!-- 选中时常驻环 + 放置蓝图时预览环，半径与 networkRadius 一致 -->
       <li Class="Botania.CompProperties_RadiusRing">
-        <radius>7</radius>
+        <radius>8</radius>
       </li>
     </comps>
     <placeWorkers>
@@ -146,9 +146,9 @@
       <li Class="Botania.CompProperties_RadiusRing">
         <radius>6</radius>
       </li>
-      <!-- 内圈：它真正能转化的那 8 格（1x1 外扩一格，含斜角） -->
+      <!-- 内圈：它真正能转化的那 8 格（1x1 外扩一格，含斜角） [T3] radius 1.5→1.0，与 InputSearchCells 外扩 1 格对齐 -->
       <li Class="Botania.CompProperties_SecondaryRing">
-        <radius>1.5</radius>
+        <radius>1.0</radius>
       </li>
     </comps>
     <!-- 放置时显示外圈（吸魔 6 格）与内圈（转化 1 格） -->
@@ -228,6 +228,19 @@
         <fuelPerSecond>0.01</fuelPerSecond>
         <radius>6</radius>
         <burnFuelWithoutPool>false</burnFuelWithoutPool>
+      </li>
+      <!-- [T4] 3 格淡黄光，原版火把色 (184,136,83)。
+           「没燃料就熄灭」不需要额外的 comp：
+             · CompRefuelable 自己就是 IThingGlower，ShouldBeLitNow() 返回 HasFuel
+               （RimWorld/CompRefuelable.cs:9、:107-110）；
+             · CompGlower.ShouldBeLitNow 会遍历 AllComps 的 IThingGlower
+               （Verse/CompGlower.cs:82-88）；
+             · CompGlower.ReceiveCompSignal 监听 "Refueled" / "RanOutOfFuel" 并调 UpdateLit
+               （Verse/CompGlower.cs:151-170）。
+           所以挂上 Refuelable + Glower 即可，多加一层闸门只会让语义重复。 -->
+      <li Class="CompProperties_Glower">
+        <glowRadius>3</glowRadius>
+        <glowColor>(184,136,83,0)</glowColor>
       </li>
       <li Class="Botania.CompProperties_RadiusRing">
         <radius>6</radius>

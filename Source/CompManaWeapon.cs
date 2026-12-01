@@ -238,7 +238,15 @@ namespace Botania
 
         public override string CompInspectStringExtra()
         {
-            return "Botania.WandMana".Translate(mana.ToString("F0"), Props.maxMana.ToString("F0"));
+            string line = "Botania.WandMana".Translate(mana.ToString("F0"), Props.maxMana.ToString("F0"));
+            // [T11] 魔力不足一次射击时在检视面板追加一行说明。
+            // 为什么放这里而不是弹窗：Verb_ManaBolt.Available() 已经把这种状态判为「武器不可用」，
+            // 小人不会尝试开火，弹窗只会在狩猎时刷屏。状态说明放在检视面板，玩家选中法杖就能看到。
+            if (mana < Props.manaPerShot)
+            {
+                line += "\n" + "Botania.WandLowMana".Translate(Props.manaPerShot.ToString("F0"));
+            }
+            return line;
         }
 
         public override IEnumerable<Gizmo> CompGetGizmosExtra()

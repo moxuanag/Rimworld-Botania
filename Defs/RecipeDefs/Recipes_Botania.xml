@@ -94,7 +94,7 @@
   <RecipeDef>
     <defName>Botania_DyePetal_Orange</defName>
     <label>染出橙色花瓣</label>
-    <description>把白色神秘花瓣浸进染料，染出橙色花瓣。</description>
+    <description>把白色神秘花瓣浸进魔力，染出橙色花瓣。</description>
     <jobString>Dyeing petals.</jobString>
     <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
     <workAmount>600</workAmount>
@@ -105,19 +105,19 @@
             <li>Botania_Petal_White</li>
           </thingDefs>
         </filter>
-        <count>4</count>
+        <count>20</count>
       </li>
       <li>
         <filter>
           <thingDefs>
-            <li>Dye</li>
+            <li>Botania_ManaPowder</li>
           </thingDefs>
         </filter>
-        <count>2</count>
+        <count>5</count>
       </li>
     </ingredients>
     <products>
-      <Botania_Petal_Orange>1</Botania_Petal_Orange>
+      <Botania_Petal_Orange>5</Botania_Petal_Orange>
     </products>
     <workSkill>Crafting</workSkill>
     <researchPrerequisite>Botania_Garden</researchPrerequisite>
@@ -130,7 +130,7 @@
   <RecipeDef>
     <defName>Botania_DyePetal_Yellow</defName>
     <label>染出黄色花瓣</label>
-    <description>把白色神秘花瓣浸进染料，染出黄色花瓣。</description>
+    <description>把白色神秘花瓣浸进魔力，染出黄色花瓣。</description>
     <jobString>Dyeing petals.</jobString>
     <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
     <workAmount>600</workAmount>
@@ -141,19 +141,19 @@
             <li>Botania_Petal_White</li>
           </thingDefs>
         </filter>
-        <count>4</count>
+        <count>20</count>
       </li>
       <li>
         <filter>
           <thingDefs>
-            <li>Dye</li>
+            <li>Botania_ManaPowder</li>
           </thingDefs>
         </filter>
-        <count>2</count>
+        <count>5</count>
       </li>
     </ingredients>
     <products>
-      <Botania_Petal_Yellow>1</Botania_Petal_Yellow>
+      <Botania_Petal_Yellow>5</Botania_Petal_Yellow>
     </products>
     <workSkill>Crafting</workSkill>
     <researchPrerequisite>Botania_Garden</researchPrerequisite>
@@ -166,7 +166,7 @@
   <RecipeDef>
     <defName>Botania_DyePetal_Cyan</defName>
     <label>染出青色花瓣</label>
-    <description>把白色神秘花瓣浸进染料，染出青色花瓣。</description>
+    <description>把白色神秘花瓣浸进魔力，染出青色花瓣。</description>
     <jobString>Dyeing petals.</jobString>
     <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
     <workAmount>600</workAmount>
@@ -177,19 +177,19 @@
             <li>Botania_Petal_White</li>
           </thingDefs>
         </filter>
-        <count>4</count>
+        <count>20</count>
       </li>
       <li>
         <filter>
           <thingDefs>
-            <li>Dye</li>
+            <li>Botania_ManaPowder</li>
           </thingDefs>
         </filter>
-        <count>2</count>
+        <count>5</count>
       </li>
     </ingredients>
     <products>
-      <Botania_Petal_Cyan>1</Botania_Petal_Cyan>
+      <Botania_Petal_Cyan>5</Botania_Petal_Cyan>
     </products>
     <workSkill>Crafting</workSkill>
     <researchPrerequisite>Botania_Garden</researchPrerequisite>
@@ -202,7 +202,7 @@
   <RecipeDef>
     <defName>Botania_DyePetal_Purple</defName>
     <label>染出紫色花瓣</label>
-    <description>把白色神秘花瓣浸进染料，染出紫色花瓣。</description>
+    <description>把白色神秘花瓣浸进魔力，染出紫色花瓣。</description>
     <jobString>Dyeing petals.</jobString>
     <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
     <workAmount>600</workAmount>
@@ -213,19 +213,19 @@
             <li>Botania_Petal_White</li>
           </thingDefs>
         </filter>
-        <count>4</count>
+        <count>20</count>
       </li>
       <li>
         <filter>
           <thingDefs>
-            <li>Dye</li>
+            <li>Botania_ManaPowder</li>
           </thingDefs>
         </filter>
-        <count>2</count>
+        <count>5</count>
       </li>
     </ingredients>
     <products>
-      <Botania_Petal_Purple>1</Botania_Petal_Purple>
+      <Botania_Petal_Purple>5</Botania_Petal_Purple>
     </products>
     <workSkill>Crafting</workSkill>
     <researchPrerequisite>Botania_Garden</researchPrerequisite>
@@ -238,7 +238,7 @@
   <RecipeDef>
     <defName>Botania_DyePetal_Green</defName>
     <label>染出绿色花瓣</label>
-    <description>把白色神秘花瓣浸进染料，染出绿色花瓣。</description>
+    <description>把白色神秘花瓣浸进魔力，染出绿色花瓣。</description>
     <jobString>Dyeing petals.</jobString>
     <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
     <workAmount>600</workAmount>
@@ -249,19 +249,19 @@
             <li>Botania_Petal_White</li>
           </thingDefs>
         </filter>
-        <count>4</count>
+        <count>20</count>
       </li>
       <li>
         <filter>
           <thingDefs>
-            <li>Dye</li>
+            <li>Botania_ManaPowder</li>
           </thingDefs>
         </filter>
-        <count>2</count>
+        <count>5</count>
       </li>
     </ingredients>
     <products>
-      <Botania_Petal_Green>1</Botania_Petal_Green>
+      <Botania_Petal_Green>5</Botania_Petal_Green>
     </products>
     <workSkill>Crafting</workSkill>
     <researchPrerequisite>Botania_Garden</researchPrerequisite>
@@ -274,7 +274,7 @@
   <RecipeDef>
     <defName>Botania_DyePetal_Red</defName>
     <label>染出红色花瓣</label>
-    <description>把白色神秘花瓣浸进染料，染出红色花瓣。</description>
+    <description>把白色神秘花瓣浸进魔力，染出红色花瓣。</description>
     <jobString>Dyeing petals.</jobString>
     <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
     <workAmount>600</workAmount>
@@ -285,19 +285,19 @@
             <li>Botania_Petal_White</li>
           </thingDefs>
         </filter>
-        <count>4</count>
+        <count>20</count>
       </li>
       <li>
         <filter>
           <thingDefs>
-            <li>Dye</li>
+            <li>Botania_ManaPowder</li>
           </thingDefs>
         </filter>
-        <count>2</count>
+        <count>5</count>
       </li>
     </ingredients>
     <products>
-      <Botania_Petal_Red>1</Botania_Petal_Red>
+      <Botania_Petal_Red>5</Botania_Petal_Red>
     </products>
     <workSkill>Crafting</workSkill>
     <researchPrerequisite>Botania_Garden</researchPrerequisite>
@@ -310,7 +310,7 @@
   <RecipeDef>
     <defName>Botania_DyePetal_Black</defName>
     <label>染出黑色花瓣</label>
-    <description>把白色神秘花瓣浸进染料，染出黑色花瓣。</description>
+    <description>把白色神秘花瓣浸进魔力，染出黑色花瓣。</description>
     <jobString>Dyeing petals.</jobString>
     <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
     <workAmount>600</workAmount>
@@ -321,19 +321,19 @@
             <li>Botania_Petal_White</li>
           </thingDefs>
         </filter>
-        <count>4</count>
+        <count>20</count>
       </li>
       <li>
         <filter>
           <thingDefs>
-            <li>Dye</li>
+            <li>Botania_ManaPowder</li>
           </thingDefs>
         </filter>
-        <count>2</count>
+        <count>5</count>
       </li>
     </ingredients>
     <products>
-      <Botania_Petal_Black>1</Botania_Petal_Black>
+      <Botania_Petal_Black>5</Botania_Petal_Black>
     </products>
     <workSkill>Crafting</workSkill>
     <researchPrerequisite>Botania_Garden</researchPrerequisite>

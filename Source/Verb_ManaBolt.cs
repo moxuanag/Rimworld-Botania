@@ -39,6 +39,40 @@ namespace Botania
             base.OrderForceTarget(target);
         }
 
+        /// <summary>
+        /// 魔力不足时把整把武器的远程 verb 判为「不可用」。
+        ///
+        /// 为什么必须在这一层拦（而不是只在 TryCastShot 里返回 false）：
+        ///   狩猎/战斗的 JobDriver 会反复调 TryCastShot，失败就当成「这一发没打出去」继续重试；
+        ///   于是每 WarnIntervalTicks 就弹一次提示，玩家看到的是左上角刷屏。
+        ///   而 Verse/Verb.cs:437 Available() 是「这把武器现在能不能用」的总闸门：
+        ///     · Verse/Pawn.cs:2937 equipment.PrimaryEq.PrimaryVerb.Available() 决定小人是否进入远程战斗状态；
+        ///     · Verb_LaunchProjectile.cs:245 / Verb_SpewFire.cs:37 也都先查 base.Available()。
+        ///   返回 false 后小人不会尝试开火，狩猎会直接判定武器打不了。
+        ///
+        /// 不影响近战：ThingDef.tools（法杖的 shaft，钝击 7）由引擎自动生成 Verb_MeleeAttack，
+        ///   与 verbs 是两套独立逻辑，Available() 只管远程那一个。
+        ///   所以魔力耗尽时小人仍会拿法杖当钝器砸（敌人贴近时）。
+        ///
+        /// 原版同类写法参考：Available() 里 verbProps.consumeFuelPerShot > 0 时查 CompRefuelable.Fuel。
+        /// </summary>
+        public override bool Available()
+        {
+            if (!base.Available())
+            {
+                return false;
+            }
+            CompManaWeapon weapon = FindWeapon();
+            if (weapon == null)
+            {
+                // 不是以法杖形态使用，交给原版判断
+                return true;
+            }
+            // 一发都打不出去就不算「可用」。提示改由检视面板显示（CompManaWeapon.CompInspectStringExtra），
+            // 不再每次开火弹窗——那样狩猎时会刷屏。
+            return weapon.Mana >= weapon.Props.manaPerShot;
+        }
+
         protected override bool TryCastShot()
         {
             CompManaWeapon weapon = FindWeapon();
@@ -51,13 +85,9 @@ namespace Botania
             float cost = weapon.Props.manaPerShot;
             if (!weapon.TrySpend(cost))
             {
-                if (Find.TickManager != null && Find.TickManager.TicksGame - lastWarnTick > WarnIntervalTicks)
-                {
-                    lastWarnTick = Find.TickManager.TicksGame;
-                    Messages.Message(
-                        "Botania.WandOutOfMana".Translate(cost.ToString("F0"), weapon.Mana.ToString("F0")),
-                        MessageTypeDefOf.RejectInput, false);
-                }
+                // 正常路径下 Available() 已经拦住了「魔力不够」，走不到这里。
+                // 保留这个分支只作为兜底（例如 Available() 之后、真正开火之前魔力被别的东西抽走），
+                // 此时静默返回 false，不弹窗——提示统一由检视面板给出。
                 return false;
             }
 

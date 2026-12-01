@@ -33,7 +33,7 @@
       <BluntDamageMultiplier>1.0</BluntDamageMultiplier>
     </statBases>
     <stuffProps>
-      <stuffAdjective>dreamwood</stuffAdjective>
+      <stuffAdjective>梦木</stuffAdjective>
       <categories>
         <li>Woody</li>
       </categories>
@@ -124,7 +124,7 @@
       <BluntDamageMultiplier>1.05</BluntDamageMultiplier>
     </statBases>
     <stuffProps>
-      <stuffAdjective>elementium</stuffAdjective>
+      <stuffAdjective>元素</stuffAdjective>
       <categories>
         <li>Metallic</li>
       </categories>

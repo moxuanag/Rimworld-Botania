@@ -30,6 +30,7 @@
   <Botania.WandCharged>Charged: {0} / {1}</Botania.WandCharged>
   <Botania.WandNoSource>No mana pool or relay in range</Botania.WandNoSource>
   <Botania.WandOutOfMana>Not enough mana to fire: need {0}, wand holds {1}</Botania.WandOutOfMana>
+  <Botania.WandLowMana>Too little mana to fire a shot ({0} each). It still works as a club; keep it near a mana pool to recharge.</Botania.WandLowMana>
   <Botania.FurnaceStatus>Room {0}°C · {1} cells per flower · {2} mana/s</Botania.FurnaceStatus>
   <Botania.FurnaceOpenAir>Needs an enclosed, roofed room</Botania.FurnaceOpenAir>
   <Botania.FurnaceTooClose>Too close to another furnace orchid — leave one cell between them</Botania.FurnaceTooClose>
@@ -400,4 +401,6 @@
   <Botania.HealingBloom.Inspect>Tier {0} · tending {1} · aura on {2}</Botania.HealingBloom.Inspect>
   <Botania.HealingBloomWorking>Tending and caring for the wounded</Botania.HealingBloomWorking>
   <Botania.HealingBloomNoMana>Not enough mana; healing has stopped</Botania.HealingBloomNoMana>
+
+  <!-- [T8] 异色花瓣配方消耗魔力 -->
 </LanguageData>

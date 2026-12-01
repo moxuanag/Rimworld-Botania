@@ -16,7 +16,7 @@
   <Botania.BotaniaResearchGiftDef>
     <defName>BotaniaGift_GenBasic</defName>
     <research>Botania_GenBasic</research>
-    <gift>Botania_Endoflame</gift>
+    <gift>Botania_Daybloom</gift>
     <letter>Botania_GiftLetter</letter>
   </Botania.BotaniaResearchGiftDef>
 
@@ -31,6 +31,14 @@
     <defName>BotaniaGift_DefenseFlowers</defName>
     <research>Botania_DefenseFlowers</research>
     <gift>Botania_ThornFlower</gift>
+    <letter>Botania_GiftLetter</letter>
+  </Botania.BotaniaResearchGiftDef>
+
+  <!-- [T5] 花园工艺：送一朵火红莲（原先挂在基础产能花上，移到这里） -->
+  <Botania.BotaniaResearchGiftDef>
+    <defName>BotaniaGift_Garden</defName>
+    <research>Botania_Garden</research>
+    <gift>Botania_Endoflame</gift>
     <letter>Botania_GiftLetter</letter>
   </Botania.BotaniaResearchGiftDef>
 

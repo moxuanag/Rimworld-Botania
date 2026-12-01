@@ -30,6 +30,7 @@
   <Botania.WandCharged>充能完成：{0} / {1}</Botania.WandCharged>
   <Botania.WandNoSource>附近没有可用的魔力池或中继塔</Botania.WandNoSource>
   <Botania.WandOutOfMana>魔力不足，打不出这一发：需要 {0}，杖内只有 {1}</Botania.WandOutOfMana>
+  <Botania.WandLowMana>杖内魔力不足一次射击（每发 {0}），已无法开火；可用近战，或带在身边靠近魔力池充能。</Botania.WandLowMana>
   <Botania.FurnaceStatus>室温 {0}°C · 每朵 {1} 格 · {2} 魔力/秒</Botania.FurnaceStatus>
   <Botania.FurnaceOpenAir>需要封闭且有屋顶的房间</Botania.FurnaceOpenAir>
   <Botania.FurnaceTooClose>和另一朵炉心蕙贴太近——中间要留一格</Botania.FurnaceTooClose>
@@ -400,4 +401,5 @@
   <Botania.HealingBloom.Inspect>等级 {0} · 包扎中 {1} 人 · 光环覆盖 {2} 人</Botania.HealingBloom.Inspect>
   <Botania.HealingBloomWorking>正在包扎与照顾伤员</Botania.HealingBloomWorking>
   <Botania.HealingBloomNoMana>魔力不足，疗愈停摆</Botania.HealingBloomNoMana>
+
 </LanguageData>
