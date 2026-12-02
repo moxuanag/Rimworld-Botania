@@ -63,8 +63,8 @@ namespace Botania
         /// <summary>每收获一株消耗的魔力。</summary>
         public float manaPerHarvest = 6f;
 
-        /// <summary>每播种 N 次扣 1 片花瓣（花瓣由 CompRefuelable 管；Def 里是 7）。</summary>
-        public int sowsPerPetal = 7;
+        /// <summary>每播种 N 次扣 1 片花瓣（花瓣由 CompRefuelable 管；Def 里是 20）。</summary>
+        public int sowsPerPetal = 20;
 
         /// <summary>催熟一次固定消耗的魔力（与株数无关）。</summary>
         public float manaPerRipen = 1000f;

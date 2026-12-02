@@ -10,7 +10,7 @@
            与 CompProperties_RadiusRing 共同决定（两处 radius 必须一致 5，
            否则放置预览环与选中常驻环会和实际工作范围脱节）。
            绿花瓣既是造价也是燃料：<fuelFilter> 只收 Botania_Petal_Green，
-           播种按 sowsPerPetal 消耗，采下来直接掉在花脚下。
+           播种按 sowsPerPetal 消耗（当前 20 = 每片花瓣可播 20 株），采下来直接掉在花脚下。
        ============================================================ -->
 
   <ThingDef ParentName="BuildingBase">
@@ -68,7 +68,7 @@
         <wipeWork>0</wipeWork>
         <manaPerSow>12</manaPerSow>
         <manaPerHarvest>6</manaPerHarvest>
-        <sowsPerPetal>7</sowsPerPetal>
+        <sowsPerPetal>20</sowsPerPetal>
         <manaPerRipen>1000</manaPerRipen>
         <ripenGrowth>0.30</ripenGrowth>
         <ripenCooldownTicks>180</ripenCooldownTicks>
