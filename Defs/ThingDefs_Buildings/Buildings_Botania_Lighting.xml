@@ -28,8 +28,17 @@
     </statBases>
     <tickerType>Normal</tickerType>
     <uiOrder>3312</uiOrder>
-    <!-- 允许床、物品架等建筑盖在地灯上（地灯 fillPercent=0，本质是发光地板） -->
+    <!--
+      placeWorkers 是**整体替换**，不会与父类 LampBase 的合并。
+      所以这里必须把 LampBase 自带的 PlaceWorker_GlowRadius 一并写上，
+      否则放置地灯时看不到光照半径预览环。
+
+        · PlaceWorker_GlowRadius    原版的光照预览环（用原版实现，兼容性更好）
+        · PlaceWorker_FloorLamp     允许床、物品架等建筑盖在地灯上
+                                    （地灯 fillPercent=0，本质是发光地板）
+    -->
     <placeWorkers>
+      <li>PlaceWorker_GlowRadius</li>
       <li>Botania.PlaceWorker_FloorLamp</li>
     </placeWorkers>
     <researchPrerequisites>
