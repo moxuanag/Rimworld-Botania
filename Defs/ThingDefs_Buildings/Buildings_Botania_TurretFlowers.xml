@@ -99,6 +99,16 @@
         <saveKeyPrefix>botaniaThornbell</saveKeyPrefix>
       </li>
     </comps>
+    <!-- [T50] 建造时显示攻击范围预览环，半径现读炮管的 VerbProperties.range。
+         必须用 Botania.PlaceWorker_TurretRadius 而不是原版的
+         PlaceWorker_ShowTurretRadius —— 后者用 verbClass == typeof(Verb_Shoot)
+         做精确相等判断，认不出我们的 Verb_ManaTurretShot（它是 Verb_Shoot 的子类），
+         Verbs.Find 会返回 null 然后抛 NullReferenceException。
+         详见 Source/PlaceWorker_TurretRadius.cs 的注释。
+         荆棘钟花炮管 range=30，预览环就是 30 格。 -->
+    <placeWorkers>
+      <li>Botania.PlaceWorker_TurretRadius</li>
+    </placeWorkers>
 <researchPrerequisites>
       <li>Botania_DefenseI</li>
     </researchPrerequisites>
@@ -157,6 +167,11 @@
         <saveKeyPrefix>botaniaBlastcalyx</saveKeyPrefix>
       </li>
     </comps>
+    <!-- [T50] 建造时显示攻击范围预览环（半径现读炮管 range）。
+         用自定义 PlaceWorker_TurretRadius，理由见荆棘钟花那一段注释。 -->
+    <placeWorkers>
+      <li>Botania.PlaceWorker_TurretRadius</li>
+    </placeWorkers>
 <researchPrerequisites>
       <li>Botania_DefenseII</li>
     </researchPrerequisites>
@@ -214,6 +229,11 @@
         <saveKeyPrefix>botaniaHeavyMortarFlower</saveKeyPrefix>
       </li>
     </comps>
+    <!-- [T50] 建造时显示攻击范围预览环（半径现读炮管 range）。
+         用自定义 PlaceWorker_TurretRadius，理由见荆棘钟花那一段注释。 -->
+    <placeWorkers>
+      <li>Botania.PlaceWorker_TurretRadius</li>
+    </placeWorkers>
     <researchPrerequisites>
       <li>Botania_DefenseIII</li>
     </researchPrerequisites>
