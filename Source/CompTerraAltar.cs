@@ -113,6 +113,94 @@ namespace Botania
             return HasAllInputs();
         }
 
+        /// <summary>
+        /// 每 tick 一次的轻量维护：把落在台面上的**原料**设为「禁用」。
+        ///
+        /// <para><b>为什么必须这么做</b></para>
+        ///
+        /// <para>台面是**普通地面**，不是储物区。材料落在台面上时
+        /// <c>ListerHaulables.ShouldBeHaulable</c>（ListerHaulables.cs:194）会这样判：</para>
+        ///
+        /// <code>
+        /// if (t.IsForbidden(Faction.OfPlayer)) return false;                  // 行 196
+        /// if (!t.def.alwaysHaulable)
+        ///     if (map.designationManager.DesignationOn(t, Haul) == null &amp;&amp; !t.IsInAnyStorage())
+        ///         return false;                                              // 行 206
+        /// if (t.IsInValidBestStorage()) return false;                         // 行 211
+        /// return true;                                                        // → 需要搬运
+        /// </code>
+        ///
+        /// <para><c>Botania_MaterialBase</c> 设了 <c>alwaysHaulable = true</c>
+        /// （Items_Botania_Materials.xml:24），所以行 200-210 整块被跳过，
+        /// 直接落到行 211：台面物品不在任何 SlotGroup 里，
+        /// <c>IsInValidBestStorage()</c> 恒为 false → 判定「需要搬运」。
+        /// 于是通用搬运工作（<c>WorkGiver_HaulGeneral</c>）把它搬回仓库，
+        /// 本组件的 <see cref="TryGetNeed"/> 见台面缺料又派人送回来 —— 死循环。</para>
+        ///
+        /// <para><b>为什么用「禁用」而不是做成储物区</b></para>
+        ///
+        /// <para>做成 <c>IHaulDestination</c> / <c>IHaulSource</c> 需要同时实现
+        /// <c>IThingHolder</c>、<c>IStoreSettingsParent</c>、<c>SlotGroup</c> 等一整套接口
+        /// （参考 <c>Building_OutfitStand</c>），会把「材料摊在台面上」变成
+        /// 「材料装进容器里」，改变 <see cref="CountOnPlatform"/>、
+        /// <see cref="ConsumeFromPlatform"/> 和台面可视化，牵动面太大。</para>
+        ///
+        /// <para>而 <c>ShouldBeHaulable</c> 的**第一句**就是
+        /// <c>if (t.IsForbidden(Faction.OfPlayer)) return false;</c>（行 196），
+        /// 且 <c>CompForbiddable.Forbidden</c> 的 setter 会立刻
+        /// <c>listerHaulables.Notify_Forbidden/Unforbidden</c>（CompForbiddable.cs:30-38），
+        /// 缓存同步更新。只要把台面原料设成禁用，
+        /// 通用搬运就再也不会来碰它，而本组件的送料工作照常运作。</para>
+        ///
+        /// <para><b>只禁用原料，不禁用产物</b>：<see cref="FinishIngot"/>
+        /// 在中心格生成 <c>Props.product</c>（行 443-459），
+        /// 那是玩家要拿走的成品。如果连产物一起禁用，
+        /// 成品会永远躺在台面上搬不走 —— 所以这里按 def 精确匹配
+        /// <c>ingredientA</c> / <c>ingredientB</c>。</para>
+        ///
+        /// <para><b>为什么每 tick 都要扫</b>：材料是任意时刻被放上去的，
+        /// 玩家也可能手动右键「允许」。逐 tick 扫描保证下一 tick 就被重新禁用。
+        /// 台面只有 3×3、通常就两摞东西，开销可以忽略。</para>
+        /// </summary>
+        private void SuppressHaulingFromPlatform()
+        {
+            Map map = Map;
+            if (map == null)
+            {
+                return;
+            }
+            ThingDef ingredientA = Props.ingredientA;
+            ThingDef ingredientB = Props.ingredientB;
+            if (ingredientA == null && ingredientB == null)
+            {
+                return;
+            }
+            foreach (IntVec3 cell in parent.OccupiedRect())
+            {
+                List<Thing> things = cell.GetThingList(map);
+                for (int i = 0; i < things.Count; i++)
+                {
+                    Thing t = things[i];
+                    if (t.Destroyed || t.def.category != ThingCategory.Item)
+                    {
+                        continue;
+                    }
+                    // 只锁原料。产物（Props.product）必须能被搬走，
+                    // 否则成品会永远堆在台面上。
+                    if (t.def != ingredientA && t.def != ingredientB)
+                    {
+                        continue;
+                    }
+                    CompForbiddable forbiddable = t.TryGetComp<CompForbiddable>();
+                    if (forbiddable != null && !forbiddable.Forbidden)
+                    {
+                        // setter 内部会通知 listerHaulables，缓存立刻同步
+                        forbiddable.Forbidden = true;
+                    }
+                }
+            }
+        }
+
         /// <summary>开工动作：扣掉台面上的材料、进入 2400 tick 计时。付款已在 TryStart 里完成。</summary>
         protected override void DoWork(int ticks)
         {
@@ -120,6 +208,26 @@ namespace Botania
             ConsumeFromPlatform(Props.ingredientB, Props.countB);
             running = true;
             progress = 0;
+        }
+
+        /// <summary>
+        /// 每 tick 入口。除了基类的结算调度，这里还要维护「台面材料禁用」。
+        ///
+        /// <para><b>为什么放在 CompTick 而不是 SettleOnce</b>：
+        /// <c>SettleOnce</c> 只在 <c>Core.ShouldWorkNow()</c> 为真时才被基类调用
+        /// （ManaDeviceCore.cs:369-377），而台面材料是在**任意时刻**被放上去的，
+        /// 必须每 tick 都扫一遍才能保证下一 tick 就被禁用。
+        /// 材料数量很少（台面 3×3、通常就两摞），逐 tick 扫描开销可以忽略。</para>
+        ///
+        /// <para><b>为什么在 base.CompTick() 之前</b>：
+        /// 禁用是「防止被搬走」的维护动作，越早做越好 ——
+        /// 万一这个 tick 里就有搬运工在扫描 <c>listerHaulables</c>，
+        /// 先禁用能让它立刻看到最新状态。</para>
+        /// </summary>
+        public override void CompTick()
+        {
+            SuppressHaulingFromPlatform();
+            base.CompTick();
         }
 
         /// <summary>
