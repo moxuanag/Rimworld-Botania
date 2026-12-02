@@ -69,6 +69,18 @@ namespace Botania
         public int framePillarHeight = 3;
 
         /// <summary>
+        /// [T42] 在精灵门上梁的 Gizmo 栏里挂出「立柱建造卡」。
+        ///
+        /// <para>为什么需要：三件套（上梁 + 左右柱）缺一根柱子门就不工作，
+        /// 但三张建造卡原本散落在建造菜单里，玩家容易只放一边。
+        /// 在上梁的 Gizmo 栏直接给出两根柱子的建造卡，
+        /// 选中上梁 → 点一下就进入立柱的放置模式，不用回建造菜单翻找。</para>
+        ///
+        /// <para>关闭它就不会显示这两张卡（例如未来想换成收纳卡方案）。</para>
+        /// </summary>
+        public bool showPillarBuildGizmos = true;
+
+        /// <summary>
         /// 专用存档键（带 <see cref="CompProperties_ManaDevice.saveKeyPrefix"/> 前缀）。
         /// 本引擎把组件字段平铺在 Thing 节点下，不带前缀会跟同物件其它组件撞键。
         /// 这三个键名与迁移前**逐字相同**（botaniaGateEnabled / botaniaGateRule / botaniaGateProgress），
@@ -698,6 +710,17 @@ namespace Botania
                 toggleAction = () => enabled = !enabled
             };
 
+            // ---- [T42] 立柱建造卡：直接挂在 Gizmo 栏 ----
+            // 三件套缺一根柱子门就不工作，把两根柱子的建造卡放到上梁的 Gizmo 栏里，
+            // 玩家选中上梁就能直接补柱，不用回建造菜单翻找。
+            if (Props.showPillarBuildGizmos)
+            {
+                foreach (Gizmo gizmo in PillarBuildGizmos())
+                {
+                    yield return gizmo;
+                }
+            }
+
             // ---- 精灵门专用调试按钮（仅开发者模式）----
             // 基类 CompManaDevice 已不再提供「立刻结算一次 / 跳过冷却」这类通用按钮；
             // 这里只放精灵门自己的三个真实路径按钮。Preference 门控与其它迁移设备一致。
@@ -723,6 +746,46 @@ namespace Botania
                 defaultDesc = "Botania.Dev.GateFillManaDesc".Translate(),
                 action = DebugFillNearestManaSource
             };
+        }
+
+        /// <summary>
+        /// [T42] 生成「左右立柱」的建造 Gizmo。
+        ///
+        /// <para><b>为什么 Designator_Build 能当 Gizmo 用：</b>
+        /// 继承链是 <c>Designator_Build : Designator_Place : Designator : Command : Gizmo</c>，
+        /// 本身就是个 Gizmo。原版 <c>DesignationCategoryDef.ResolveDesignators</c>
+        /// （DesignationCategoryDef.cs:160）也是直接 <c>new Designator_Build(def)</c>，
+        /// 所以这样构造是官方路径，不是取巧。</para>
+        ///
+        /// <para><b>点击后的行为：</b><c>Designator_Build.ProcessInput</c> 会调
+        /// <c>Find.DesignatorManager.Select(this)</c>，也就是进入该建筑的正常放置模式
+        /// （带绿/红预览、可旋转、按 Esc 取消）。与从建造菜单点进去完全一致。</para>
+        ///
+        /// <para><b>为什么每次新建而不是缓存：</b>Designator 有内部状态
+        /// （<c>placingRot</c>、<c>stuffDef</c> 等），复用同一个实例会让上一次的
+        /// 旋转/材料残留到下一次。原版每次进分类都新建，这里照做。</para>
+        /// </summary>
+        private IEnumerable<Gizmo> PillarBuildGizmos()
+        {
+            CompProperties_ManaGate p = Props;
+            if (p.framePillarDefs == null)
+            {
+                yield break;
+            }
+            for (int i = 0; i < p.framePillarDefs.Count; i++)
+            {
+                ThingDef pillarDef = p.framePillarDefs[i];
+                if (pillarDef == null)
+                {
+                    continue;
+                }
+                // 研究没做完时不给这张卡（与原版建造菜单的可见性一致）
+                if (!pillarDef.IsResearchFinished)
+                {
+                    continue;
+                }
+                yield return new Designator_Build(pillarDef);
+            }
         }
 
         // ── 调试工具实现 ────────────────────────────────────────────
