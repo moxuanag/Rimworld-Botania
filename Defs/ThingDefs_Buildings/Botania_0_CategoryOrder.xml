@@ -328,7 +328,7 @@
         <!-- [T34] 等级机制：进阶研究完成后 2 级，获得消化尸体的能力 -->
         <advancedResearch>Botania_FuncAdvanced</advancedResearch>
         <devourCorpses>true</devourCorpses>
-        <devourTicksPerCorpse>5000</devourTicksPerCorpse>
+        <devourDaysPerCorpse>1</devourDaysPerCorpse>
         <manaPerCorpse>200</manaPerCorpse>
         <!-- [T35] 消化期间缠在尸体上的藤蔓（MoteAttached，跟着尸体走） -->
         <devourVineMote>Botania_Mote_ThornVine</devourVineMote>

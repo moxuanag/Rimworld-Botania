@@ -76,7 +76,7 @@
   <Botania.Thorn.Status>范围内 {0} 个敌人，魔力够打 {1} 个（储能 {2}/{3}，每次 {4} 点伤害）</Botania.Thorn.Status>
   <Botania.Thorn.Tier>等级：{0}</Botania.Thorn.Tier>
   <Botania.Thorn.DevourLocked>藤蔓还不够深，暂时吃不掉尸体</Botania.Thorn.DevourLocked>
-  <Botania.Thorn.Devouring>正在消化：{0}（{1}%）</Botania.Thorn.Devouring>
+  <Botania.Thorn.Devouring>正在消化：{0}（{1}/{2} 块）</Botania.Thorn.Devouring>
   <Botania.BlueprintStudy>解读蓝图（{0}）</Botania.BlueprintStudy>
   <Botania.BlueprintAlreadyApplied>已经解读过</Botania.BlueprintAlreadyApplied>
   <Botania.BlueprintCantStudy>无法进行智力工作</Botania.BlueprintCantStudy>
