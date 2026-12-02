@@ -483,18 +483,14 @@ namespace Botania
         //     尸体外观会真的少一块，玩家能看出进度；
         //   · 吃完最后一块才销毁尸体。
         //
-        // 【与预兆树的关键差异：不掉装备】
-        // 预兆树走的是 Corpse.Destroy()，而 Corpse.Destroy 内部会调
+        // 【装备一起吃掉，不掉落】
+        // 预兆树吃干净后直接走 Corpse.Destroy()，而 Corpse.Destroy 内部会调
         // PostCorpseDestroy(pawn)（Corpse.cs:259），里面是：
         //     pawn.equipment?.DestroyAllEquipment();
         //     pawn.inventory.DestroyAll();
         //     pawn.apparel?.DestroyAll();
-        // 也就是**直接销毁**装备与衣服。用户明确要求「不会掉落尸体上的衣服装备」，
-        // 所以这里必须绕开 Corpse.Destroy：
-        //   · 先搬空装备 → 让它们掉在原地（装备变成可用战利品，不是销毁）；
-        //   · 再走 Corpse.Destroy。
-        // 这样「不掉落」= 不凭空生成额外掉落物，而原有的装备仍在原地 —— 与预兆树
-        // 那种「连衣服一起吞掉」不同，符合用户描述。
+        // 也就是**武器、护甲、衣服、背包物品全部销毁**。
+        // 本实现与预兆树保持一致：藤蔓把尸体连同身上的东西一起吞掉，什么都不掉。
         // ==================================================================
 
         /// <summary>
@@ -687,16 +683,16 @@ namespace Botania
         }
 
         /// <summary>
-        /// 销毁尸体，但**先把装备与物品搬出来掉在原地**。
+        /// 销毁尸体。装备、衣服、背包物品**一起被吃掉**，不掉落。
         ///
-        /// <para>为什么必须这么做：<c>Corpse.Destroy()</c> → <c>PostCorpseDestroy(pawn)</c>
-        /// （Corpse.cs:259）里有三行销毁：
+        /// <para><c>Corpse.Destroy()</c> 内部会调 <c>PostCorpseDestroy(pawn)</c>
+        /// （Corpse.cs:259），里面三行把身上东西全部销毁：
         ///     pawn.equipment?.DestroyAllEquipment();
         ///     pawn.inventory.DestroyAll();
         ///     pawn.apparel?.DestroyAll();
-        /// 直接调 Destroy 会把尸体身上的武器、护甲、背包里的东西全部抹掉。
-        /// 用户要求「不会掉落尸体上的衣服装备」，这里按「不让它们凭空消失」处理：
-        /// 先让它们落到地上（玩家还能捡），再销毁尸体。</para>
+        /// 这正是「连装备一起吃掉」想要的效果，与预兆树的行为一致
+        /// （HarbingerTree 吃干净后也是直接 corpse.Destroy()）。
+        /// 所以这里不需要任何额外处理，直接销毁即可。</para>
         /// </summary>
         private void SafeDestroyCorpse(Corpse corpse)
         {
@@ -704,79 +700,7 @@ namespace Botania
             {
                 return;
             }
-            Map map = corpse.Map;
-            IntVec3 pos = corpse.Position;
-
-            // 搬出装备 / 衣服 / 背包：让它们变成地面上的独立物品。
-            // 顺序无所谓，但每一项都要判空（有些尸体没有装备栏）。
-            if (map != null)
-            {
-                DropPawnContents(corpse.InnerPawn, map, pos);
-            }
-
             corpse.Destroy(DestroyMode.Vanish);
-        }
-
-        /// <summary>
-        /// 把尸体内小人的装备、衣服、背包物品全部掉到指定格。
-        /// 只处理「还在身上」的东西；已经在地上 / 已被销毁的跳过。
-        ///
-        /// <para>API 说明（本引擎实测，不是原版经验）：</para>
-        /// <list type="bullet">
-        ///   <item><c>Pawn_EquipmentTracker</c> **没有** <c>MakeEquipmentDrop</c>；
-        ///         要掉装备用 <c>TryDropEquipment(eq, out result, pos, forbid)</c>，
-        ///         或一次性 <c>DropAllEquipment(pos, forbid)</c>。</item>
-        ///   <item><c>Pawn_ApparelTracker.TryDrop(ap, out result)</c> 存在；
-        ///         也有 <c>DropAll(pos, forbid)</c> 一把梭。</item>
-        ///   <item>背包是 <c>pawn.inventory.innerContainer</c>（ThingOwner）。</item>
-        /// </list>
-        /// <c>forbid: false</c> 让掉落物可以直接被搬运 —— 玩家要求「不会掉落」的语义是
-        /// 「不额外生成掉落物」，而原本就穿在身上的东西当然应该留在地上可用。
-        /// </summary>
-        private static void DropPawnContents(Pawn pawn, Map map, IntVec3 pos)
-        {
-            if (pawn == null)
-            {
-                return;
-            }
-
-            // 装备（武器）：一次性全掉到脚下
-            if (pawn.equipment != null && pawn.equipment.HasAnything())
-            {
-                pawn.equipment.DropAllEquipment(pos, forbid: false);
-            }
-
-            // 衣服 / 护甲：一次性全掉到脚下
-            if (pawn.apparel != null && pawn.apparel.WornApparelCount > 0)
-            {
-                pawn.apparel.DropAll(pos, forbid: false);
-            }
-
-            // 背包里的物品：逐件取出再放到地上
-            if (pawn.inventory != null && pawn.inventory.innerContainer != null)
-            {
-                List<Thing> items = new List<Thing>();
-                foreach (Thing t in pawn.inventory.innerContainer)
-                {
-                    if (t != null && !t.Destroyed)
-                    {
-                        items.Add(t);
-                    }
-                }
-                for (int i = 0; i < items.Count; i++)
-                {
-                    Thing t = items[i];
-                    if (t.Destroyed || t.holdingOwner != pawn.inventory.innerContainer)
-                    {
-                        continue;
-                    }
-                    Thing taken = pawn.inventory.innerContainer.Take(t);
-                    if (taken != null)
-                    {
-                        GenPlace.TryPlaceThing(taken, pos, map, ThingPlaceMode.Near);
-                    }
-                }
-            }
         }
 
         /// <summary>
