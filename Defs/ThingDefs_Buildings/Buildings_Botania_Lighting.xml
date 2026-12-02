@@ -29,17 +29,40 @@
     <tickerType>Normal</tickerType>
     <uiOrder>3312</uiOrder>
     <!--
+      ★ 关键：isEdifice = false
+
+      地灯本质是「发光地板」，必须让床、物品架这类建筑能盖在它上面。
+      但 LampBase 继承来的 building.isEdifice 默认是 true，
+      于是 GenConstruct.CanPlaceBlueprintOver（GenConstruct.cs:543）走到
+      「新旧都是 edifice」那条分支，判定为冲突，床放不上去。
+
+      设成 false 后走的是 IsEdificeOverNonEdifice 分支（行 559-569）：
+        · newThingDef（床）是 edifice          -> true
+        · oldDef（地灯）是 Building 且 !IsEdifice -> true
+        · newThingDef.building.canBuildNonEdificesUnder 默认 true -> 不拦
+        · 地灯不是 attachment，且床的 Fillage 不是 Full     -> 不拦
+        · return true  => 放行，且地灯保留不消失
+
+      原版同样的做法（都是 altitudeLayer=Floor / 低矮建筑 + isEdifice=false）：
+        · SteamGeyser   —— altitudeLayer=Floor，isEdifice=false
+        · PowerConduit  —— altitudeLayer=Conduits，isEdifice=false
+        · WallLamp / TorchWallLamp —— altitudeLayer=BuildingOnTop，isEdifice=false
+
+      isEdifice=false 的唯一副作用：不注册到 map.edificeGrid
+      （Building.cs:117 / 192 两处 SpawnSetup / DeSpawn）。
+      地灯本来就不该占据 edifice 格 —— 它不挡路、不遮挡视线、
+      也不参与「这个格子有没有建筑」的判定，正是想要的行为。
+    -->
+    <building>
+      <isEdifice>false</isEdifice>
+    </building>
+    <!--
       placeWorkers 是**整体替换**，不会与父类 LampBase 的合并。
       所以这里必须把 LampBase 自带的 PlaceWorker_GlowRadius 一并写上，
       否则放置地灯时看不到光照半径预览环。
-
-        · PlaceWorker_GlowRadius    原版的光照预览环（用原版实现，兼容性更好）
-        · PlaceWorker_FloorLamp     允许床、物品架等建筑盖在地灯上
-                                    （地灯 fillPercent=0，本质是发光地板）
     -->
     <placeWorkers>
       <li>PlaceWorker_GlowRadius</li>
-      <li>Botania.PlaceWorker_FloorLamp</li>
     </placeWorkers>
     <researchPrerequisites>
       <li>Botania_ManaLampStudy</li>
