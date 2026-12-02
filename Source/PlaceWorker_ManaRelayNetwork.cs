@@ -29,9 +29,17 @@ namespace Botania
             {
                 for (int i = 0; i < def.comps.Count; i++)
                 {
+                    // 中继塔：CompProperties_ManaRelay.radius
                     if (def.comps[i] is CompProperties_ManaRelay relay)
                     {
                         return relay.radius;
+                    }
+                    // 魔力池 / 简易池：CompProperties_ManaStorage.networkRadius
+                    // 早先只认 ManaRelay，魔力池会掉进 fallback(6)，预览圈比真实半径小，
+                    // 玩家以为接不上、实际接得上（或反过来）。
+                    if (def.comps[i] is CompProperties_ManaStorage storage)
+                    {
+                        return storage.networkRadius;
                     }
                 }
             }
