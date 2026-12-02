@@ -55,7 +55,14 @@ namespace Botania
         // ---- 角冲（伤害 + 控制）----
         /// <summary>冲锋距离（格）。</summary>
         public const float ChargeRange = 8f;
-        /// <summary>预警时长（tick，1.5 秒）。</summary>
+        /// <summary>
+        /// 预警时长（tick，1.5 秒）。
+        ///
+        /// 可逃性验算（引擎 Pawn.TicksPerMove：走 1 格 = 60 / MoveSpeed tick）：
+        ///   玩家标准移速 3.0 -> 20 tick/格；扣除 20 tick 反应时间后可动 70 tick = 3.5 格。
+        ///   角冲是直线走廊，玩家只需侧移出半宽 1.2 格（含安全余量算 1.7 格）。
+        ///   3.5 > 1.7，能逃。受伤减速 2.4 速时 2.8 格，仍能逃。
+        /// </summary>
         public const int ChargeWarn = 90;
         /// <summary>冷却（tick，6 秒）。</summary>
         public const int ChargeCd = 360;
@@ -75,18 +82,34 @@ namespace Botania
         public const int FleetDuration = 240;
         /// <summary>冷却（tick，12 秒）。</summary>
         public const int FleetCd = 720;
+        /// <summary>拖尾粒子间隔（tick）。4 秒内撒 12 个，够看出残影。</summary>
+        public const int FleetTrailInterval = 20;
+        /// <summary>光环粒子间隔（tick）。</summary>
+        public const int FleetAuraInterval = 40;
 
         // ---- 惊鹿回望（减益）----
         /// <summary>作用半径（格）。</summary>
         public const float DreadRadius = 12f;
-        /// <summary>预警时长（tick，2 秒）。</summary>
-        public const int DreadWarn = 120;
+        /// <summary>
+        /// 预警时长（tick，4 秒）。**方案 A：让它能逃。**
+        ///
+        /// 为什么从 120 改成 240：半径 12 格，玩家通常站在交战距离 6 格处，
+        /// 要跑到圈外得跑 6 格。
+        ///   原 120 tick：扣反应后 100 tick = 5.0 格 &lt; 6.0 格 -> 标准移速玩家逃不掉。
+        ///   现 240 tick：扣反应后 220 tick = 11.0 格 &gt; 6.0 格 -> 轻松逃，4.6 速更不用说。
+        /// 它是减益不是伤害，玩家有机会规避才有博弈；逃不掉的减益等于必然命中，体验最差。
+        /// 对照盖亚：缠绕 1 级前摇 5 秒（半径 7）、3 级前摇 3 秒（半径 13，故意逃不掉）。
+        /// 4 秒落在两者之间，符合「快 Boss 但给足预判」。
+        /// </summary>
+        public const int DreadWarn = 240;
         /// <summary>冷却（tick，25 秒）。</summary>
         public const int DreadCd = 1500;
         /// <summary>减益 Hediff 持续（tick，20 秒）。</summary>
         public const int DreadHediffTicks = 1200;
         /// <summary>减益 Hediff 的 defName。</summary>
         public const string DreadHediffDef = "Botania_StagDread";
+        /// <summary>圆周撒点间隔（tick）。4 秒内撒 24 个，绕圆一圈。</summary>
+        public const int DreadRingInterval = 10;
 
         /// <summary>疾驰 Hediff 的 defName（提供移速倍率 + 闪避）。</summary>
         public const string FleetHediffDef = "Botania_StagFleet";
@@ -95,6 +118,41 @@ namespace Botania
         public const float EngageRange = 6f;
         /// <summary>索敌半径。</summary>
         public const float MaxAggroRange = 60f;
+
+        // ================= 表现层：音效 =================
+        // 全部复用原版 SoundDef（Data/Core/Defs 里实测存在，subSound=1，onCamera=false）。
+        // 自制音效需要 .ogg 素材，本机没有；原版的已经过混音、音量、距离衰减、maxVoices 抢占配置，
+        // 直接 PlayOneShot 就是成品级。
+
+        /// <summary>角冲预警：鹿发怒的低吼。</summary>
+        public const string ChargeWarnSound = "Pawn_Deer_Angry";
+        /// <summary>角冲发动：鹿鸣。</summary>
+        public const string ChargeCastSound = "Pawn_Deer_Call";
+        /// <summary>角冲命中：闷响。</summary>
+        public const string ChargeHitSound = "Explosion_Thump";
+        /// <summary>惊鹿回望预警：精神类动物的蓄力音。</summary>
+        public const string DreadWarnSound = "PsychicAnimalPulserCast";
+        /// <summary>惊鹿回望生效：眩晕爆。</summary>
+        public const string DreadCastSound = "Explosion_Stun";
+        /// <summary>林间疾驰开始：鹿鸣（音调抬高，听感更轻）。</summary>
+        public const string FleetSound = "Pawn_Deer_Call";
+
+        // ================= 表现层：粒子 =================
+        // 全部复用本模组已有的 Mote ThingDef，不新建。
+        // 尺寸实测：GaiaSpark 64x64、GaiaSwing 128x128、GaiaCrack 128x128、Thorn 64x64。
+
+        /// <summary>通用光点。用于路径标记、圆周标记、拖尾。</summary>
+        public const string MoteSpark = "Botania_Mote_GaiaSpark";
+        /// <summary>挥击弧光。用于角冲沿途。</summary>
+        public const string MoteSwing = "Botania_Mote_GaiaSwing";
+        /// <summary>地面裂纹。用于命中落点。</summary>
+        public const string MoteCrack = "Botania_Mote_GaiaCrack";
+        /// <summary>荆棘（青绿色，和鹿的配色一致）。用于蹄下。</summary>
+        public const string MoteThorn = "Botania_Mote_Thorn";
+
+        // ================= 表现层：预警闪烁 =================
+        /// <summary>闪烁周期（tick）。24 tick = 0.4 秒一个明暗循环。</summary>
+        public const int BlinkPeriod = 24;
     }
 
     /// <summary>守望者数值表。</summary>
