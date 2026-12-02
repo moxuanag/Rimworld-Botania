@@ -28,6 +28,10 @@
     </statBases>
     <tickerType>Normal</tickerType>
     <uiOrder>3312</uiOrder>
+    <!-- 允许床、物品架等建筑盖在地灯上（地灯 fillPercent=0，本质是发光地板） -->
+    <placeWorkers>
+      <li>Botania.PlaceWorker_FloorLamp</li>
+    </placeWorkers>
     <researchPrerequisites>
       <li>Botania_ManaLampStudy</li>
     </researchPrerequisites>
