@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- ============================================================
+       活石地板三件套：石板 / 地砖 / 精致地砖
+
+       全部**继承原版的抽象基类**，不复制任何贴图、声音、工作量、研究：
+         · FlagstoneBase      石板（Core，无研究门槛，WorkToBuild 500）
+         · TileStoneBase      地砖（Core，Stonecutting，WorkToBuild 1100）
+         · FineTileStoneBase  精致地砖（Royalty，Stonecutting，WorkToBuild 5000）
+
+       基类上已经带了 <designatorDropdown>，所以这三项会**自动出现在原版的
+       石板 / 地砖 / 精致地砖下拉组里**，和砂岩、花岗岩并列，
+       不会在建造菜单里多出一堆独立按钮。
+
+       验证依据（DesignationCategoryDef.ResolveDesignators）：
+         行 294  IEnumerable<BuildableDef> enumerable =
+                   TerrainDef.AllDefs.Concat(ThingDef.AllDefs)
+         行 295  where tDef.designationCategory == this && tDef.canGenerateDefaultDesignator
+         行 300  if (item.designatorDropdown != null)
+         行 308      dictionary[item.designatorDropdown].Add(new Designator_Build(item))
+       → designationCategory 继承自 FloorBase 的 Floors，
+         canGenerateDefaultDesignator 默认 true（BuildableDef.cs:80），
+         designatorDropdown 继承自各自的抽象基类。
+         三条全部满足，所以自动归组。
+
+       造价参考原版同类（都是 4 / 2 / 20，只是材料换成活石）：
+         原版 FlagstoneSandstone   BlocksSandstone × 4
+         原版 PavedTile            Steel × 2
+         原版 FineTileSandstone    BlocksSandstone × 20
+
+       活石本身带 stuffProps（categories 含 Stony、appearance Bricks），
+       但这三种地板走的是**固定 costList**，不参与 stuff 选择，
+       所以这里直接写死 Botania_Livingrock，与玩家预期一致。
+       ============================================================ -->
+
+  <!-- ── 活石石板：粗切石板，不好看但适合道路和室外走道 ── -->
+  <TerrainDef ParentName="FlagstoneBase">
+    <defName>Botania_FlagstoneLivingrock</defName>
+    <label>活石石板</label>
+    <description>把活石粗粗切开铺在地上。石面上那层活气还在，踩上去比寻常石板略暖一点。不好看，但铺路、走道都合用。</description>
+    <!-- 活石自己的颜色 (126,132,140)，比砂岩偏灰、比花岗岩偏青 -->
+    <color>(126,132,140)</color>
+    <costList>
+      <Botania_Livingrock>4</Botania_Livingrock>
+    </costList>
+    <!-- 原版石板是 2070，活石排在砂岩(2070)之后 -->
+    <uiOrder>2071</uiOrder>
+  </TerrainDef>
+
+  <!-- ── 活石地砖：光洁的方形地砖 ── -->
+  <TerrainDef ParentName="TileStoneBase">
+    <defName>Botania_TileLivingrock</defName>
+    <label>活石地砖</label>
+    <description>活石磨成的方砖，切得平，接缝很细。铺在屋里，地面会泛出一层很淡的青灰光泽。</description>
+    <color>(126,132,140)</color>
+    <costList>
+      <Botania_Livingrock>4</Botania_Livingrock>
+    </costList>
+    <!-- 原版 TileStoneBase 是 2060，实例都不覆写 uiOrder。
+         这里给 2061，让活石地砖排在原版石材地砖之后。 -->
+    <uiOrder>2061</uiOrder>
+  </TerrainDef>
+
+  <!-- ── 活石精致地砖：极致打磨，用来彰显财力 ── -->
+  <TerrainDef ParentName="FineTileStoneBase">
+    <defName>Botania_FineTileLivingrock</defName>
+    <label>活石精致地砖</label>
+    <description>不计工本地打磨出来的活石地砖，每一块都要磨到能照出人影。铺下去很慢，可铺完之后，整间屋子的地面都像一潭静水。</description>
+    <color>(126,132,140)</color>
+    <costList>
+      <Botania_Livingrock>20</Botania_Livingrock>
+    </costList>
+    <!-- 原版精致石材地砖是 2080 起，活石排在最后 -->
+    <uiOrder>2086</uiOrder>
+  </TerrainDef>
+
+</Defs>
