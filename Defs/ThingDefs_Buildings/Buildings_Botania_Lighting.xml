@@ -60,9 +60,18 @@
       placeWorkers 是**整体替换**，不会与父类 LampBase 的合并。
       所以这里必须把 LampBase 自带的 PlaceWorker_GlowRadius 一并写上，
       否则放置地灯时看不到光照半径预览环。
+
+        · PlaceWorker_GlowRadius    原版的光照预览环（用原版实现，兼容性更好）
+        · Botania.PlaceWorker_FloorLamp
+              让地灯可以被床、物品架、花等盖上去，**且不擦除被盖住的东西**。
+              它拦的是 GenConstruct.BlocksConstruction 行 726 那条路径
+              （判断「要不要先把这格的东西拆掉」），
+              与 isEdifice 管的 CanPlaceBlueprintOver 是两条不同的路径，
+              两者都需要，缺一个就会出现「能放但先被拆」或「放不上去」。
     -->
     <placeWorkers>
       <li>PlaceWorker_GlowRadius</li>
+      <li>Botania.PlaceWorker_FloorLamp</li>
     </placeWorkers>
     <researchPrerequisites>
       <li>Botania_ManaLampStudy</li>
