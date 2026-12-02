@@ -21,4 +21,41 @@
     </mote>
   </ThingDef>
 
+  <!-- ============================================================
+       [T35] 2 级荆棘花消化尸体时，缠在尸体上的藤蔓。
+
+       参考异象 DLC 的 Mote_HarbingerTreeRoots（预兆树吃尸体时的根须）：
+         · thingClass = MoteAttached，跟着目标走
+         · altitudeLayer = Pawn，盖在尸体上面
+         · solidTime 极长 + needsMaintenance = false，一直贴着不淡出
+
+       与预兆树的差别：预兆树用 MoteMaker.MakeStaticMote 一次性丢在原地，
+       尸体被搬走后藤蔓留在原地。这里用 MoteMaker.MakeAttachedOverlay 真正挂到
+       尸体身上，尸体挪到哪藤蔓跟到哪；尸体被吃干净销毁后由
+       CompThornFlower.DestroyDevourMote 主动收掉。
+
+       贴图是 128x128 的绿色粗藤（四角向中心汇聚、带刺），
+       与预兆树那张深褐色的形成区分，同时贴合 Botania 的绿色调。
+       ============================================================ -->
+
+  <ThingDef ParentName="MoteBase">
+    <defName>Botania_Mote_ThornVine</defName>
+    <label>荆棘藤蔓</label>
+    <category>Mote</category>
+    <useHitPoints>false</useHitPoints>
+    <thingClass>MoteAttached</thingClass>
+    <altitudeLayer>Pawn</altitudeLayer>
+    <graphicData>
+      <texPath>Things/Mote/Botania/ThornVine</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.3,1.3)</drawSize>
+    </graphicData>
+    <mote>
+      <fadeInTime>0.3</fadeInTime>
+      <solidTime>999999</solidTime>
+      <fadeOutTime>0.3</fadeOutTime>
+      <needsMaintenance>false</needsMaintenance>
+    </mote>
+  </ThingDef>
+
 </Defs>

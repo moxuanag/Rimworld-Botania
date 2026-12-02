@@ -79,6 +79,13 @@ namespace Botania
         /// <summary>消化时在尸体脚下生成的 Mote（可空）。</summary>
         public ThingDef devourMote;
 
+        /// <summary>
+        /// [T35] 消化期间缠在尸体上的藤蔓 Mote（可空）。
+        /// 与 <see cref="devourMote"/> 不同：这个是 MoteAttached，会一直跟着尸体走，
+        /// 直到尸体被吃干净或目标失效才收掉。
+        /// </summary>
+        public ThingDef devourVineMote;
+
         /// <summary>消化进度存档键。</summary>
         public string DevourProgressSaveKey => saveKeyPrefix + "DevourProgress";
 
@@ -149,6 +156,14 @@ namespace Botania
         // ---- [T34] 消化尸体的进度（不存档字段见 PostExposeData）----
         private Corpse devourTarget;
         private int devourProgress;
+
+        /// <summary>
+        /// [T35] 缠在当前目标尸体上的藤蔓 Mote。
+        ///
+        /// <para>为什么不存档：Mote 是纯视觉对象，不进存档也不该进。
+        /// 读档后 <see cref="EnsureDevourVineMote"/> 会在下一次结算时自动重建。</para>
+        /// </summary>
+        private Mote devourVineMote;
 
         private ResearchProjectDef advancedResearchCached;
         private bool advancedResearchResolved;
@@ -509,6 +524,10 @@ namespace Botania
                 devourProgress = 0;
             }
 
+            // [T35] 藤蔓贴图：一盯上尸体就缠上去，不等攒满进度。
+            // 这样玩家把尸体丢进范围立刻能看到「花已经锁定了它」。
+            EnsureDevourVineMote();
+
             // 攒进度：每结算一次加一个结算间隔
             devourProgress += DeviceProps.workIntervalTicks;
             if (devourProgress < Props.devourTicksPerCorpse)
@@ -533,9 +552,54 @@ namespace Botania
             bool finished = BiteCorpse(corpse, map);
             if (finished)
             {
+                // 吃干净了：藤蔓跟着尸体一起收掉
+                DestroyDevourVineMote();
                 devourTarget = null;
             }
             return true;
+        }
+
+        /// <summary>
+        /// [T35] 确保当前目标尸体上挂着藤蔓。
+        ///
+        /// <para>三种情况会重建：
+        /// ① 还没建过（第一次盯上这具尸体 / 刚读档）；
+        /// ② Mote 已被销毁（地图切换、被引擎回收）；
+        /// ③ 藤蔓还挂在**旧的**尸体上（目标换了）。</para>
+        ///
+        /// <para>用 <c>MoteMaker.MakeAttachedOverlay</c> 而不是 <c>MakeStaticMote</c>：
+        /// 前者内部调 <c>mote.Attach(thing, offset)</c>，Mote 会每帧把位置刷成
+        /// <c>link1.LastDrawPos + offset</c>，尸体被搬运 / 被拖走时藤蔓跟着走。
+        /// 预兆树用的是 MakeStaticMote，尸体一挪藤蔓就留在原地 —— 那个行为不好。</para>
+        /// </summary>
+        private void EnsureDevourVineMote()
+        {
+            if (Props.devourVineMote == null || devourTarget == null)
+            {
+                return;
+            }
+            if (!devourTarget.Spawned || devourTarget.Map == null)
+            {
+                DestroyDevourVineMote();
+                return;
+            }
+            // 还活着就什么都不做（正常路径，绝大多数结算走这里）
+            if (devourVineMote != null && !devourVineMote.Destroyed && devourVineMote.Spawned)
+            {
+                return;
+            }
+            devourVineMote = MoteMaker.MakeAttachedOverlay(
+                devourTarget, Props.devourVineMote, Vector3.zero, 1f);
+        }
+
+        /// <summary>[T35] 收掉当前藤蔓（目标失效 / 吃完 / 花被拆）。</summary>
+        private void DestroyDevourVineMote()
+        {
+            if (devourVineMote != null && !devourVineMote.Destroyed)
+            {
+                devourVineMote.Destroy();
+            }
+            devourVineMote = null;
         }
 
         /// <summary>
@@ -773,8 +837,19 @@ namespace Botania
 
         private void ClearDevourTarget()
         {
+            DestroyDevourVineMote();
             devourTarget = null;
             devourProgress = 0;
+        }
+
+        /// <summary>
+        /// [T35] 花被拆除 / 被摧毁时，把还缠在尸体上的藤蔓一起收掉。
+        /// 不清理的话会留下一层没有主人的藤蔓贴在尸体上，永远不消失。
+        /// </summary>
+        public override void PostDeSpawn(Map map, DestroyMode mode = DestroyMode.Vanish)
+        {
+            DestroyDevourVineMote();
+            base.PostDeSpawn(map, mode);
         }
 
         /// <summary>

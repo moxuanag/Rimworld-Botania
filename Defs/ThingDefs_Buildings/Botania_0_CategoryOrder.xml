@@ -330,6 +330,8 @@
         <devourCorpses>true</devourCorpses>
         <devourTicksPerCorpse>5000</devourTicksPerCorpse>
         <manaPerCorpse>200</manaPerCorpse>
+        <!-- [T35] 消化期间缠在尸体上的藤蔓（MoteAttached，跟着尸体走） -->
+        <devourVineMote>Botania_Mote_ThornVine</devourVineMote>
       </li>
       <!-- 作用范围环：选中时常驻显示，放置时预览（半径与上面一致） -->
       <li Class="Botania.CompProperties_RadiusRing">
