@@ -84,6 +84,13 @@
         <enrichSecondsAdvanced>43200</enrichSecondsAdvanced>
         <enrichSecondsUltimate>1800</enrichSecondsUltimate>
         <enrichToTerrain>SoilRich</enrichToTerrain>
+        <!-- [T48] 铲除枯萎病作物：合并自噬草花（Botania_BlightEater，已删除）。
+             用户要求「把这个吃作物的功能合并到 2 级丰饶花的机制里」。
+             · 只在二档及以上生效（Tier >= 1），一档不做。
+             · 速度复用 workPerPlant，所以二档 8 秒/株、三档 1 秒/株，
+               与各档正常播种 / 收获速度完全一致（用户明确要求三档要对齐）。
+             · 不产魔力、不扣魔力、不给产物 —— 纯清理。 -->
+        <wipeBlightedCrops>true</wipeBlightedCrops>
         <advancedResearch>Botania_FuncAdvanced</advancedResearch>
         <ultimateResearch>Botania_FuncUltimate</ultimateResearch>
       </li>

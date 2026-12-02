@@ -98,6 +98,23 @@ namespace Botania
         /// </summary>
         public float chunkDumpRadius = 0f;
 
+        // ---------------- [T48] 新机制：铲除枯萎病作物 ----------------
+
+        /// <summary>
+        /// 是否启用「扫到枯萎病作物就先铲掉」。
+        ///
+        /// <para><b>合并自噬草花（Botania_BlightEater）</b>：用户要求把噬草花的
+        /// 吃作物功能并进丰饶花二档。噬草花本身已删除，这套逻辑现在归丰饶花。</para>
+        ///
+        /// <para><b>只在二档及以上生效</b>：一档不做，二档（进阶）与三档（终极）都做。
+        /// 三档的铲除速度与三档的正常工作速度一致（都用 <c>SecondsPerPlant</c>），
+        /// 不会出现「升级后铲得更慢」。</para>
+        ///
+        /// <para><b>不产魔力</b>：铲除只是清理，不扣魔也不产魔。
+        /// 玩家不会因为病株被清掉而多出或损失魔力。</para>
+        /// </summary>
+        public bool wipeBlightedCrops = true;
+
         // ---------------- [T21] 新机制二：把非肥沃地块转成肥沃地块 ----------------
 
         /// <summary>是否启用「缓慢把种植区内的贫瘠地块变肥沃」。</summary>
@@ -1149,7 +1166,25 @@ namespace Botania
             bool canSow = CanSowNow();
             bool canHarvest = CachedHarvestables(map).Count > 0;
 
-            if (canSow || canHarvest)
+            // [T48] 铲除枯萎病作物（二档及以上）。
+            //
+            // 放在这里、而不是塞进阶段机，有三个原因：
+            //   ① 它是「无论当前走到哪个阶段都该做的事」—— 病株会传染，
+            //      等主扫描走完一圈再清就晚了；阶段机是「按格推进」的，插进去会打乱编号。
+            //   ② 它和播种 / 收获共用同一份 workCarry 预算与封顶规则，
+            //      所以三档铲一株就是 1 秒，与三档工作速度完全一致（用户明确要求）。
+            //   ③ 它不产魔也不扣魔，不影响下面「要不要 AccrueWork」的判定。
+            //
+            // 预算从哪来：workCarry 只在「有活可干」时才累积。如果半径内全是病株、
+            // 没有播种 / 收获的活，预算永远是 0，病株就清不掉。所以下面把
+            // 「有活可干」的范围也扩到「有病株」，让它能攒到第一株的预算。
+            //
+            // 性能：HasBlightedInGrid 遇到第一株就返回，且 Tier < 1 时因短路根本不调用。
+            // 三档半径 7 = 149 格，每 60 tick 一次 cell.GetPlant（本质是 thingGrid 数组取值），
+            // 开销可以忽略；这里刻意不做缓存 —— 缓存会让「病株刚出现」延迟一个周期才被发现。
+            bool hasBlighted = CanWipeBlighted && HasBlightedInGrid(map);
+
+            if (canSow || canHarvest || hasBlighted)
             {
                 // 二 / 三态：能干活 → 按秒累积收获预算（速度 15 / 8 / 1 秒一株）。
                 AccrueWork(ref workCarry);
@@ -1160,6 +1195,15 @@ namespace Botania
                 // 注意这里仍然 return，但地形整理已经在上方跑过了。
                 Core.ScheduleNext(any);
                 return any;
+            }
+
+            // [T48] 预算够了就先清病株。清理成功也算「干了活」，把 any 置真。
+            //
+            // 铲完的格子会变空，下一轮主扫描 / 弱扫描补种时会自动种上
+            // （TryWipeBlightedAt 里已经 UnmarkUnplantable，把「人工种植」那条标记撤掉了）。
+            if (hasBlighted && WipeBlightedInGrid(map, MaxActionsPerSettle))
+            {
+                any = true;
             }
             // 注意：弱扫描流程本身「就算没活也要推进」（否则会卡在收完那一格、永远到不了补种），
             // 这时不攒预算、只把阶段往前推。
@@ -1753,6 +1797,135 @@ namespace Botania
                 }
             }
             plant.Destroy(DestroyMode.Vanish);
+        }
+
+        // ------------------------------------------------------------------
+        // [T48] 铲除枯萎病作物（合并自噬草花 Botania_BlightEater）
+        // ------------------------------------------------------------------
+
+        /// <summary>
+        /// 这一档能不能铲病株：<b>二档及以上</b>。
+        ///
+        /// <para>用户要求「合并到 2 级丰饶花的机制里」，并补充
+        /// 「二档及以上，而且保证三档的铲除作物速度也要和三档的工作速度一致」。
+        /// 所以判定用 <c>Tier &gt;= 1</c>（1 = 进阶，2 = 终极），一档不做。</para>
+        /// </summary>
+        private bool CanWipeBlighted => Props.wipeBlightedCrops && HasAdvancedTier;
+
+        /// <summary>
+        /// 铲一株病株要多少工作点。与播种 / 收获**同一把尺子**
+        /// （<see cref="Props"/>.workPerPlant），所以速度自动跟随档位：
+        /// 一档 15 秒 / 二档 8 秒 / 三档 1 秒（见 <see cref="SecondsPerPlant"/>）。
+        ///
+        /// <para>用户明确要求「三档的铲除作物速度也要和三档的工作速度一致」，
+        /// 所以这里**不**另设一套速度参数，直接复用 workPerPlant，
+        /// 三档铲一株就是 1 秒，与播种 / 收获完全同速。</para>
+        /// </summary>
+        private float WorkPerBlightWipe => Props.workPerPlant;
+
+        /// <summary>
+        /// 在 <paramref name="cell"/> 上铲掉一株枯萎病作物。
+        ///
+        /// <para><b>不产魔力、不扣魔力</b>：用户选择「不产魔力，纯清理」。
+        /// 噬草花原来每株产 1500 魔力，合并后这项产出被去掉 ——
+        /// 丰饶花的价值在于种与收，清病只是附带能力。</para>
+        ///
+        /// <para><b>不给产物</b>：病株是坏的，<c>YieldNow()</c> 对枯萎植物返回 0，
+        /// 这里也刻意不走 <see cref="WipeCellPlant"/> 的产量折算分支，
+        /// 免得玩家以为能靠病株刷物资。</para>
+        ///
+        /// <para><b>为什么用 <c>Destroy(DestroyMode.Vanish)</c></b>：
+        /// 病株必须整株消失（而不是像收割那样回退成长度），
+        /// 否则这一格还被占着，同格再 <c>SowAt</c> 会两株叠在一起。
+        /// 这与 <see cref="WipeCellPlant"/> 的收尾方式一致。</para>
+        ///
+        /// <para>返回 true 表示真的铲掉了一株。</para>
+        /// </summary>
+        private bool TryWipeBlightedAt(IntVec3 cell, Map map)
+        {
+            if (!cell.IsValid || map == null)
+            {
+                return false;
+            }
+            Plant plant = cell.GetPlant(map);
+            if (plant == null || plant.Destroyed || !plant.Blighted)
+            {
+                return false;
+            }
+            plant.Destroy(DestroyMode.Vanish);
+            // 这一格原来可能被标成「不可种」（因为人工种植的作物占着），
+            // 病株一铲就空了，得把标记撤掉，否则主扫描会一直跳过它。
+            UnmarkUnplantable(cell);
+            cachedHarvestables = null;
+            return true;
+        }
+
+        /// <summary>
+        /// 半径内还有没有枯萎病作物。用于决定要不要为「清病」攒工作预算。
+        ///
+        /// <para>比 <see cref="WipeBlightedInGrid"/> 便宜：只看不动手，遇到第一株就返回。
+        /// 每 tick 结算时调用一次，<see cref="grid"/> 通常几百格，
+        /// 但 <c>cell.GetPlant</c> 是 O(1) 取 thingGrid，实测开销可以接受。</para>
+        /// </summary>
+        private bool HasBlightedInGrid(Map map)
+        {
+            if (map == null)
+            {
+                return false;
+            }
+            for (int i = 0; i < grid.Count; i++)
+            {
+                Plant plant = grid[i].GetPlant(map);
+                if (plant != null && !plant.Destroyed && plant.Blighted)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// 扫一遍 <see cref="grid"/>，把半径内所有枯萎病作物铲掉。
+        /// 每次结算最多铲 <paramref name="maxCount"/> 株（沿用 <see cref="MaxActionsPerSettle"/> 的量级）。
+        ///
+        /// <para><b>速度门控</b>：每铲一株要攒够 <see cref="WorkPerBlightWipe"/> 工作点，
+        /// 与播种 / 收获共用 <see cref="workCarry"/> 预算和 <see cref="AccrueWork"/> 的封顶规则。
+        /// 所以三档铲一株就是 1 秒，与三档正常工作速度一致。</para>
+        ///
+        /// <para>返回 true 表示这一轮至少铲了一株（调用方据此把 <c>any</c> 置真，
+        /// 让 <c>Core.ScheduleNext</c> 走「成功」分支）。</para>
+        /// </summary>
+        private bool WipeBlightedInGrid(Map map, int maxCount)
+        {
+            if (!CanWipeBlighted || map == null || grid.Count == 0)
+            {
+                return false;
+            }
+            bool any = false;
+            int done = 0;
+            for (int i = 0; i < grid.Count && done < maxCount; i++)
+            {
+                IntVec3 cell = grid[i];
+                Plant plant = cell.GetPlant(map);
+                if (plant == null || plant.Destroyed || !plant.Blighted)
+                {
+                    continue;
+                }
+                // 速度门控：攒够一株的工作点才动手，否则留到下次结算。
+                // 注意这里**不**调用 AccrueWork（调用方已经在攒），只做扣减判断。
+                if (workCarry < WorkPerBlightWipe)
+                {
+                    break;
+                }
+                if (!TryWipeBlightedAt(cell, map))
+                {
+                    continue;
+                }
+                workCarry -= WorkPerBlightWipe;
+                done++;
+                any = true;
+            }
+            return any;
         }
 
         /// <summary>R6.1：任何扫描路径判定失败都要标记（去重）。</summary>

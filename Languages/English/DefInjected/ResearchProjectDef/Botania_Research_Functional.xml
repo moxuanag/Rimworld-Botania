@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
-  <Botania_BlightEaterStudy.description>A cleanup flower that feeds on blighted crops. Unlocks the blight eater, swallowing whole diseased plants nearby and turning them into mana.</Botania_BlightEaterStudy.description>
-  <Botania_BlightEaterStudy.label>blight eater</Botania_BlightEaterStudy.label>
   <Botania_ClearMindLotusStudy.description>A lotus that quiets mental noise. Unlocks the clear mind lotus, buying off psychic interference for each person in range at no cost when there is none.</Botania_ClearMindLotusStudy.description>
   <Botania_ClearMindLotusStudy.label>clear mind lotus</Botania_ClearMindLotusStudy.label>
   <Botania_FertilityFlowerStudy.description>Let a flower do the farming. Unlocks the fertility flower: it sows the crop you choose and harvests it within range, leaving the yield at its feet.</Botania_FertilityFlowerStudy.description>

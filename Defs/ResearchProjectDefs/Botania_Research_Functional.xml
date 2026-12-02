@@ -10,7 +10,6 @@
        分类卡在它那几行花正中（+0.3）。
 
          y=3.1  x=x=3.7    Botania_FunctionalI          基础功能花（分类卡）
-         y=2.8  x=x=4.6  Botania_BlightEaterStudy     噬草花
          y=3.4  x=x=4.6  Botania_FertilityFlowerStudy 丰饶花（0.9.3 新增）
          y=4.5  x=x=3.7    Botania_FuncAdvanced         进阶功能花（分类卡）
          y=4.2  x=x=4.6  Botania_StormBloomStudy      电暴花
@@ -20,7 +19,7 @@
 
        前置结构（树上的可见线）：
          FunctionalI        <- Garden
-         BlightEaterStudy / FertilityFlowerStudy <- FunctionalI
+         FertilityFlowerStudy <- FunctionalI
          FuncAdvanced       <- FunctionalI（隐藏 Terrasteel）
          StormBloomStudy / ClearMindLotusStudy   <- FuncAdvanced
          FuncUltimate       <- FuncAdvanced（隐藏 Gaia）
@@ -35,7 +34,7 @@
   <ResearchProjectDef>
     <defName>Botania_FunctionalI</defName>
     <label>基础功能花</label>
-    <description>功能花把魔力换成劳动，而不是造魔力。它本身不挂物品，只开启噬草花与丰饶花的卡片。</description>
+    <description>功能花把魔力换成劳动，而不是造魔力。它本身不挂物品，只开启丰饶花的卡片。</description>
     <baseCost>200</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>Botania</tab>
@@ -65,23 +64,7 @@
     <researchViewY>4.50</researchViewY>
   </ResearchProjectDef>
 
-  <!-- ===== 噬草花：6 格内吃枯萎病作物，3 秒一株 1500 魔力（x=4.6, y=2.8） ===== -->
-
-  <ResearchProjectDef>
-    <defName>Botania_BlightEaterStudy</defName>
-    <label>噬草花</label>
-    <description>专吃枯萎病作物的清扫花。解锁噬草花，把附近染病的作物整株吞下，换成魔力。</description>
-    <baseCost>1000</baseCost>
-    <techLevel>Industrial</techLevel>
-    <tab>Botania</tab>
-    <prerequisites>
-      <li>Botania_FunctionalI</li>
-    </prerequisites>
-    <researchViewX>4.60</researchViewX>
-    <researchViewY>2.80</researchViewY>
-  </ResearchProjectDef>
-
-  <!-- ===== 丰饶花：半径 4，自选作物播种 / 收割 / 加速成熟，绿花瓣当种子（x=4.6, y=3.4） ===== -->
+<!-- ===== 丰饶花：半径 4，自选作物播种 / 收割 / 加速成熟，绿花瓣当种子（x=4.6, y=3.4） ===== -->
 
   <ResearchProjectDef>
     <defName>Botania_FertilityFlowerStudy</defName>

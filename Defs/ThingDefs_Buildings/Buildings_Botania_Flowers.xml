@@ -3,98 +3,11 @@
 
   <!-- ============================================================
        新增花（0.7 花线）：
-         噬草花   —— 吃枯萎病作物产魔（产能花，归「进阶产能花」）
          苦丽花   —— 半径内小人完成一件工作，就抽一份劳累换魔力（产能花）
          明心莲   —— 抵挡心灵干扰（功能花，归「功能花」），吃魔很凶
        ============================================================ -->
 
-  <ThingDef ParentName="BuildingBase">
-    <defName>Botania_BlightEater</defName>
-    <designatorDropdown>Botania_ManaFlowers</designatorDropdown>
-    <label>噬草花</label>
-    <description>她以病为食。闻到腐坏的味道就找过去，把染了枯萎病的作物整株吞下，从烂掉的部分里榨出魔力。健康的植株她一概不碰。
-
-它只对病株感兴趣，田里干净的时候就像一株普通的草。</description>
-    <thingClass>Building</thingClass>
-    <drawerType>MapMeshAndRealTime</drawerType>
-    <graphicData>
-      <texPath>Things/Building/Botania/BlightEater</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(1,1)</drawSize>
-      <shadowData>
-        <volume>(0.6,0.3,0.6)</volume>
-      </shadowData>
-    </graphicData>
-    <altitudeLayer>Building</altitudeLayer>
-    <passability>PassThroughOnly</passability>
-    <pathCost>50</pathCost>
-    <fillPercent>0.15</fillPercent>
-    <rotatable>false</rotatable>
-    <blockWind>false</blockWind>
-    <castEdgeShadows>false</castEdgeShadows>
-    <tickerType>Normal</tickerType>
-    <minifiedDef>MinifiedThing</minifiedDef>
-    <size>(1,1)</size>
-    <statBases>
-      <MaxHitPoints>80</MaxHitPoints>
-      <WorkToBuild>500</WorkToBuild>
-      <Mass>2</Mass>
-      <Flammability>1.0</Flammability>
-      <Beauty>1</Beauty>
-      <MarketValue>147</MarketValue>
-    </statBases>
-    <building>
-      <destroySound>BuildingDestroyed_Soft_Small</destroySound>
-    </building>
-    <costList>
-      <Botania_Petal_Green>4</Botania_Petal_Green>
-      <Botania_ManaPowder>4</Botania_ManaPowder>
-    </costList>
-    <comps>
-      <li Class="Botania.CompProperties_ManaBlightEater">
-        <!-- [T46] 找病株半径改为三档：6 / 7 / 8。
-             丰饶花是 5 / 6 / 7，公式为 radius + radiusAdvancedBonus + radiusUltimateBonus
-             （CompFertilityFlower.cs:196-208，两个 bonus 都是**增量**、不是累计值）。
-             按用户要求「每一级都比丰饶花半径大 1 格」，这里基准取 6，
-             进阶 +1 -> 7，终极再 +1 -> 8。
-             档位研究沿用丰饶花那两条：Botania_FuncAdvanced / Botania_FuncUltimate。 -->
-        <plantRadius>6</plantRadius>
-        <radiusAdvancedBonus>1</radiusAdvancedBonus>
-        <radiusUltimateBonus>1</radiusUltimateBonus>
-        <advancedResearch>Botania_FuncAdvanced</advancedResearch>
-        <ultimateResearch>Botania_FuncUltimate</ultimateResearch>
-        <manaPerPlant>1500</manaPerPlant>
-        <!-- [T47] 进食间隔 180 -> 60（3 秒 -> 1 秒/株，3 倍速）。
-             用户反馈「噬草花工作太慢了」，指定是「吃得太慢（间隔太长）」。
-             ProducePerSettle 里 ticks 参数完全没用、固定返回 manaPerPlant，
-             所以缩短间隔**不减少每株魔力**，只是吃得更快。
-             mealsPerBatch / restTicks 保持不动（用户没提消化）。 -->
-        <settleIntervalTicks>60</settleIntervalTicks>
-        <mealsPerBatch>10</mealsPerBatch>
-        <restTicks>1800</restTicks>
-        <radius>6</radius>
-      </li>
-      <li Class="Botania.CompProperties_RadiusRing">
-        <!-- 这里的 6 只是兜底：CompManaBlightEater 实现了 IDynamicRingRadius，
-             选中时 CompRadiusRing 会优先问它，实际画的是当前档位半径 6/7/8。 -->
-        <radius>6</radius>
-      </li>
-    </comps>
-    <placeWorkers>
-      <li>Botania.PlaceWorker_RadiusFromComp</li>
-    </placeWorkers>
-    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
-    <designationCategory>Botania</designationCategory>
-    <thingCategories>
-      <li>BotaniaBuildings</li>
-    </thingCategories>
-    <researchPrerequisites>
-      <li>Botania_BlightEaterStudy</li>
-    </researchPrerequisites>
-    <uiOrder>3206</uiOrder>
-  </ThingDef>
-
-  <ThingDef ParentName="BuildingBase">
+<ThingDef ParentName="BuildingBase">
     <defName>Botania_BitterBloom</defName>
     <designatorDropdown>Botania_ManaFlowers</designatorDropdown>
     <label>苦丽花</label>

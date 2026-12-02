@@ -92,8 +92,6 @@
   <Botania.GateCanConvert>Converts:</Botania.GateCanConvert>
   <Botania.GateAnyOfCategory>Any {0}</Botania.GateAnyOfCategory>
   <Botania.TerraAltarCanConvert>Converts:</Botania.TerraAltarCanConvert>
-  <Botania.BlightEaterIdle>No blighted plants within {0} tiles</Botania.BlightEaterIdle>
-  <Botania.BlightEaterWorking>{0} blighted plant(s) in range · {1} eaten so far</Botania.BlightEaterWorking>
   <Botania.BitterBloomStatus>{0}-tile radius · fed {1} time(s) · last +{2} mana</Botania.BitterBloomStatus>
   <Botania.ClearMindLotusActive>Blocking psychic drone ({0} mana/s per pawn)</Botania.ClearMindLotusActive>
   <Botania.ClearMindLotusWeaken>Weakening an event psychic drone (mood penalty halved, {0} mana/s per pawn)</Botania.ClearMindLotusWeaken>
