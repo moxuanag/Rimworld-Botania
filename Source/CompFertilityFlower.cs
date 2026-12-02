@@ -738,7 +738,7 @@ namespace Botania
         /// G6 有效性判定（三条全满足才算有效）：
         /// ① 非 null、未被删除、仍在本图 <c>zoneManager.AllZones</c> 里；
         /// ② 仍是 <see cref="Zone_Growing"/>；
-        /// ③ 覆盖本花所在格（<see cref="Zone.ContainsCell"/>）。
+        /// ③ 这个区域确实是「本花的那一个」—— 见 <see cref="ZoneBelongsToThisFlower"/>。
         ///
         /// 关于「未被删除」：本引擎的 <see cref="Zone"/> 没有 <c>Deleted</c> 成员，
         /// 删除 = <see cref="ZoneManager.DeregisterZone"/> 把它从 <c>AllZones</c> 里摘掉
@@ -765,8 +765,126 @@ namespace Botania
             {
                 return false;
             }
-            // ③ 覆盖本花所在格：花被搬走后旧区域就不再算「本花的区域」（G6.1 / G9.2）。
-            return growZone.ContainsCell(parent.Position);
+            // ③ 确实是本花的区域。
+            return ZoneBelongsToThisFlower(growZone);
+        }
+
+        /// <summary>
+        /// 判据 ③：这个种植区是不是「本花建的」。
+        ///
+        /// <para><b>为什么不能再用 <c>growZone.ContainsCell(parent.Position)</c></b></para>
+        /// 早先用的是「区域必须覆盖花所在格」。这个判据在本引擎里<b>永远不成立</b>，
+        /// 因为花自己那一格根本进不了区域：
+        /// <list type="number">
+        ///   <item>丰饶花 <c>fillPercent = 0.15</c> → <c>ThingDef.Fillage == FillCategory.Partial</c>（枚举值 1）；</item>
+        ///   <item><c>ThingDef.BlocksPlanting()</c> 里有一条 <c>if ((int)Fillage &gt; 0) return true;</c>；</item>
+        ///   <item>于是 <c>PlantUtility.CanEverPlantAt(花所在格)</c> 返回 false，
+        ///         <see cref="CollectGrowZoneCells"/> 不会收这一格；</item>
+        ///   <item>新建的区域天然不含花所在格 → <c>ContainsCell</c> 恒 false。</item>
+        /// </list>
+        /// 结果就是：每次点「生成种植区」都判定「没有有效区域」→ 走新建分支 →
+        /// 生成第二个、第三个区域（用户报的就是这个）。升级时触发的自动补齐也一样失效。
+        ///
+        /// <para><b>现在的判据</b></para>
+        /// 「本花半径内的格子里，有多少已经属于这个区域」。只要有<b>任意一格</b>重叠，
+        /// 就认定它是本花的区域。这样：
+        /// <list type="bullet">
+        ///   <item>新建的区域立刻满足（它本来就是按本花半径铺的）；</item>
+        ///   <item>升级后半径变大，旧区域仍然满足 → 走补齐分支，把新增那圈加进去，
+        ///         不会再新建第二个；</item>
+        ///   <item>玩家手工删掉区域里几格也仍然满足（只要还剩一格）；</item>
+        ///   <item>两朵花挨得很近时，各自引用的 <c>growZone</c> 字段是分开存的（读档由
+        ///         <c>Scribe_References</c> 精确恢复），所以不会互相认领。</item>
+        /// </list>
+        /// </summary>
+        private bool ZoneBelongsToThisFlower(Zone_Growing zone)
+        {
+            if (zone == null || !parent.Spawned)
+            {
+                return false;
+            }
+            Map map = Map;
+            if (map == null)
+            {
+                return false;
+            }
+            foreach (IntVec3 cell in GenRadial.RadialCellsAround(parent.Position, EffectiveRadius, true))
+            {
+                if (!cell.InBounds(map))
+                {
+                    continue;
+                }
+                if (zone.ContainsCell(cell))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// 在本花半径内找一个「已经存在、且没有被别的丰饶花认领」的种植区。
+        /// 用于 <see cref="CreateOrExtendGrowZone"/> 的兜底认领，避免叠出第二个区域。
+        ///
+        /// <para>挑选规则：</para>
+        /// <list type="bullet">
+        ///   <item>只考虑 <see cref="Zone_Growing"/>；</item>
+        ///   <item>必须与本花半径有格子重叠；</item>
+        ///   <item>跳过已经被别的丰饶花用 <c>growZone</c> 字段认领的 ——
+        ///         这样两朵花挨着放时不会抢同一个区域；</item>
+        ///   <item>多个候选时取「重叠格数最多」的那个，最像本花自己的。</item>
+        /// </list>
+        /// </summary>
+        private Zone_Growing FindGrowZoneInRange()
+        {
+            Map map = Map;
+            if (map == null || map.zoneManager == null || !parent.Spawned)
+            {
+                return null;
+            }
+
+            // 先收集「别的丰饶花已经认领的区域」，避免抢。
+            HashSet<Zone> claimedByOthers = new HashSet<Zone>();
+            foreach (Building b in map.listerBuildings.AllBuildingsColonistOfDef(parent.def))
+            {
+                if (b == parent)
+                {
+                    continue;
+                }
+                CompFertilityFlower other = b.TryGetComp<CompFertilityFlower>();
+                if (other != null && other.growZone != null && other.growZone != growZone)
+                {
+                    claimedByOthers.Add(other.growZone);
+                }
+            }
+
+            Zone_Growing best = null;
+            int bestOverlap = 0;
+            foreach (Zone zone in map.zoneManager.AllZones)
+            {
+                if (!(zone is Zone_Growing candidate))
+                {
+                    continue;
+                }
+                if (claimedByOthers.Contains(candidate))
+                {
+                    continue;
+                }
+                int overlap = 0;
+                foreach (IntVec3 cell in GenRadial.RadialCellsAround(parent.Position, EffectiveRadius, true))
+                {
+                    if (cell.InBounds(map) && candidate.ContainsCell(cell))
+                    {
+                        overlap++;
+                    }
+                }
+                if (overlap > bestOverlap)
+                {
+                    bestOverlap = overlap;
+                    best = candidate;
+                }
+            }
+            return best;
         }
 
         /// <summary>
@@ -856,6 +974,18 @@ namespace Botania
             }
             if (ValidGrowZone())
             {
+                ExtendGrowZone(silent: !showMessages);
+                return;
+            }
+
+            // 兜底：字段为空（旧存档 / 引用丢失 / 上一版因判据 bug 没认领回来）时，
+            // 先看看本花半径内是不是已经有一个种植区了 —— 有就认领它，绝不新建。
+            // 这条专门收拾「升级时生成了第二个种植区」留下的现场：
+            // 老存档里可能已经有两三个重叠区域，玩家点一下按钮至少不会再叠第四个。
+            Zone_Growing existing = FindGrowZoneInRange();
+            if (existing != null)
+            {
+                growZone = existing;
                 ExtendGrowZone(silent: !showMessages);
                 return;
             }
