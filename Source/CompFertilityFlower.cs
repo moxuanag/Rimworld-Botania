@@ -1837,13 +1837,27 @@ namespace Botania
                     // 用 DeSpawn + TryPlaceThing 而不是直接改 Position：
                     // 直接改 Position 不会更新 thingGrid / region，会留下幽灵引用。
                     t.DeSpawn(DestroyMode.Vanish);
-                    if (!GenPlace.TryPlaceThing(t, dest, map, ThingPlaceMode.Near))
+
+                    // ThingPlaceMode.Near 会在 dest 周围一圈里另挑位置，可能又挑回半径内
+                    // （dest 本身在半径外，但它的邻居未必）。用 extraValidator 把落点钉死：
+                    // 必须在半径外，且不能落在种植区里。校验不过 Near 会继续往外找。
+                    float keepOut = EffectiveRadius;
+                    IntVec3 center = parent.Position;
+                    if (!GenPlace.TryPlaceThing(t, dest, map, ThingPlaceMode.Near,
+                            extraValidator: c => c.InBounds(map)
+                                              && c.DistanceTo(center) > keepOut
+                                              && !(c.GetZone(map) is Zone_Growing)))
                     {
-                        // 放不回去就销毁，避免凭空消失导致物品丢失且不可见
-                        // （正常路径几乎不会走到这里，dest 已经过 Standable + CanReach 校验）
-                        if (!t.Destroyed)
+                        // 放不回去就退回原格 —— 绝不能 Destroy。
+                        // 块堆是玩家的资源（可切石砖），销毁等于凭空吞掉，
+                        // 而且玩家看不到任何提示，只会觉得东西丢了。
+                        if (!t.Destroyed && !GenPlace.TryPlaceThing(t, cell, map, ThingPlaceMode.Direct))
                         {
-                            t.Destroy(DestroyMode.Vanish);
+                            // 连原格都放不回去（极端情况：原格被建筑占了）→ 扔到地图上随便一个可站格
+                            if (!t.Destroyed)
+                            {
+                                GenPlace.TryPlaceThing(t, center, map, ThingPlaceMode.Near);
+                            }
                         }
                         continue;
                     }
@@ -1859,7 +1873,34 @@ namespace Botania
             return any;
         }
 
-        /// <summary>是不是「块堆」：thingCategories 含 Chunks（原版 StoneChunks 的父类）。</summary>
+        /// <summary>
+        /// 是不是「块堆」：thingCategories 里某一项<b>就是</b> <c>Chunks</c>，
+        /// 或者<b>沿父链能走到</b> <c>Chunks</c>。
+        ///
+        /// <para><b>为什么必须沿父链查，不能只比相等</b></para>
+        /// 本引擎的类别树是分层的：
+        /// <code>
+        /// Root
+        ///  └─ Chunks
+        ///      └─ StoneChunks
+        /// </code>
+        /// 而原版各类块堆挂的类别并不一致：
+        /// <list type="bullet">
+        ///   <item><c>ChunkSlagSteel</c> / <c>ChunkMechanoidSlag</c> → 直接挂 <c>Chunks</c>；</item>
+        ///   <item><c>ChunkGranite</c> / <c>ChunkLimestone</c> / <c>ChunkMarble</c> /
+        ///         <c>ChunkSandstone</c> / <c>ChunkSlate</c> / <c>ChunkVacstone</c>
+        ///         → 继承 <c>ChunkRockBase</c>，挂的是子类别 <c>StoneChunks</c>。</item>
+        /// </list>
+        /// 早先这里写的是 <c>cats[i] == ThingCategoryDefOf.Chunks</c>（精确相等），
+        /// 于是<b>只有钢渣块和机械渣块被搬走，所有岩石块一个都不动</b> —— 用户报的
+        /// 「黄岗岩石块没被搬出去」就是这个（黄岗岩 = ChunkGranite → StoneChunks）。
+        ///
+        /// <para>父链用 <see cref="ThingCategoryDef.Parents"/>（含全部祖先，自带递归），
+        /// 不依赖 <c>allChildThingDefsCached</c> 缓存，任何加载时序下都成立。</para>
+        ///
+        /// <para>不会误判：<c>ShipChunk</c> 系列没有 thingCategories，
+        /// <c>RevenantFleshChunk</c> 挂在 <c>ItemsMisc</c>，都到不了 <c>Chunks</c>。</para>
+        /// </summary>
         private static bool IsChunk(Thing t)
         {
             if (t == null || t.Destroyed || t.def == null)
@@ -1873,25 +1914,71 @@ namespace Botania
             }
             for (int i = 0; i < cats.Count; i++)
             {
-                if (cats[i] == ThingCategoryDefOf.Chunks)
+                ThingCategoryDef cat = cats[i];
+                if (cat == null)
+                {
+                    continue;
+                }
+                if (cat == ThingCategoryDefOf.Chunks)
                 {
                     return true;
+                }
+                foreach (ThingCategoryDef ancestor in cat.Parents)
+                {
+                    if (ancestor == ThingCategoryDefOf.Chunks)
+                    {
+                        return true;
+                    }
                 }
             }
             return false;
         }
 
         /// <summary>
-        /// 给一个块堆找落点：优先本花半径之外、离它最近的可站格；找不到再全图找。
+        /// 给一个块堆找落点：优先本花半径之外、离花最近的可站格；找不到再全图找。
         /// 返回 IntVec3.Invalid 表示实在没地方放。
+        ///
+        /// <para><b>为什么用环带重载而不是逐圈全圆</b></para>
+        /// <c>RadialCellsAround(center, ring, true)</c> 返回的是<b>整个圆盘</b>（含内圈），
+        /// 循环 ring 从 startRing 到 maxRing 会把内圈反复扫 N 遍，复杂度 O(n²)，
+        /// 半径大时一次结算能卡住主线程。改用 <c>RadialCellsAround(center, min, max)</c>
+        /// 只取环带，每格只扫一次。
         /// </summary>
         private IntVec3 FindChunkDumpCell(Map map, IntVec3 from)
         {
-            // 第一轮：以本花为中心，从半径外一圈开始向外扩着找
-            int startRing = Mathf.CeilToInt(EffectiveRadius) + 1;
-            int maxRing = Mathf.Min(map.Size.x, map.Size.z);
             IntVec3 center = parent.Position;
-            for (int ring = startRing; ring <= maxRing; ring++)
+            int maxRing = Mathf.Min(map.Size.x, map.Size.z);
+            float keepOut = EffectiveRadius;
+
+            // 第一轮：从半径外一圈起，一圈一圈向外扩（只扫环带，不重扫内圈）
+            float inner = keepOut;
+            for (int ring = Mathf.CeilToInt(keepOut) + 1; ring <= maxRing; ring++)
+            {
+                foreach (IntVec3 c in GenRadial.RadialCellsAround(center, inner, ring))
+                {
+                    if (!c.InBounds(map) || !c.Standable(map))
+                    {
+                        continue;
+                    }
+                    // 兜底：浮点边界可能漏一格
+                    if (keepOut > 0f && c.DistanceTo(center) <= keepOut)
+                    {
+                        continue;
+                    }
+                    // 别放到种植区里（任何种植区，包括本花的）
+                    if (c.GetZone(map) is Zone_Growing)
+                    {
+                        continue;
+                    }
+                    return c;
+                }
+                inner = ring;
+            }
+
+            // 第二轮：实在找不到（整张地图都被种植区铺满 / 半径外全是岩石），
+            // 放宽到「半径外任意可站格」，不再排除种植区 —— 宁可丢在别的种植区边上，
+            // 也不能把玩家的块堆留在本花范围里反复触发。
+            for (int ring = Mathf.CeilToInt(keepOut) + 1; ring <= maxRing; ring++)
             {
                 foreach (IntVec3 c in GenRadial.RadialCellsAround(center, ring, true))
                 {
@@ -1899,24 +1986,10 @@ namespace Botania
                     {
                         continue;
                     }
-                    // 别放到别的种植区里，也别放到本花范围内
-                    if (EffectiveRadius > 0f && c.DistanceTo(center) <= EffectiveRadius)
+                    if (keepOut > 0f && c.DistanceTo(center) <= keepOut)
                     {
                         continue;
                     }
-                    Zone zone = c.GetZone(map);
-                    if (zone is Zone_Growing)
-                    {
-                        continue;
-                    }
-                    return c;
-                }
-            }
-            // 第二轮：全图任意可站格（极端情况：整张地图都被种植区铺满）
-            foreach (IntVec3 c in GenRadial.RadialCellsAround(center, maxRing, true))
-            {
-                if (c.InBounds(map) && c.Standable(map))
-                {
                     return c;
                 }
             }
