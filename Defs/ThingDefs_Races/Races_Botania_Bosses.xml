@@ -6,8 +6,9 @@
     精灵 Boss：阿尔夫海姆之鹿（有角魔鹿）
     ============================================================
     定位：敏捷型。跑得快、招式多、靠机动性活。
-    对比盖亚（MoveSpeed 2.0 / 护甲 0.60,0.45,0.50 / healthScale 52）：
-      魔鹿 MoveSpeed 4.8（2.4 倍）/ 护甲 0.35,0.25,0.40（更薄）/ healthScale 18（更脆）
+    对比盖亚（MoveSpeed 2.0 / 护甲 0.60,0.45,0.50 / baseHealthScale 70）：
+      魔鹿 MoveSpeed 4.8（2.4 倍）/ 护甲 0.35,0.25,0.40（更薄）/ baseHealthScale 30
+      四足骨架 509 基础 HP × 30 = 15270 全身血量（盖亚的 20%）
     也就是说：打得中它就能打死，打不中就等着被角冲撞飞。
 
     body 用 QuadrupedAnimalWithHoovesAndHorn：
@@ -54,7 +55,7 @@
     <race>
       <body>QuadrupedAnimalWithHoovesAndHorn</body>
       <baseBodySize>2.2</baseBodySize>
-      <baseHealthScale>18</baseHealthScale>
+      <baseHealthScale>30</baseHealthScale>
       <intelligence>ToolUser</intelligence>
       <thinkTreeMain>Botania_Boss</thinkTreeMain>
       <thinkTreeConstant>Botania_GaiaConstant</thinkTreeConstant>
@@ -121,8 +122,9 @@
     泰拉 Boss：泰拉守望者（人形）
     ============================================================
     定位：重装型。慢、硬、压迫感强。
-    对比盖亚（MoveSpeed 2.0 / 护甲 0.60,0.45,0.50 / healthScale 52）：
-      守望者 MoveSpeed 1.6（更慢）/ 护甲 0.70,0.60,0.55（更厚）/ healthScale 30（更薄但更硬）
+    对比盖亚（MoveSpeed 2.0 / 护甲 0.60,0.45,0.50 / baseHealthScale 70）：
+      守望者 MoveSpeed 1.6（更慢）/ 护甲 0.70,0.60,0.55（更厚）/ baseHealthScale 50
+      人形骨架 1084 基础 HP × 50 = 54200 全身血量（盖亚的 71%）
     也就是说：它追不上你，但你也打不动它，得靠穿甲/爆破。
 
     body 用 Human：
@@ -154,7 +156,7 @@
     <race>
       <body>Human</body>
       <baseBodySize>1.6</baseBodySize>
-      <baseHealthScale>30</baseHealthScale>
+      <baseHealthScale>50</baseHealthScale>
       <intelligence>ToolUser</intelligence>
       <thinkTreeMain>Botania_Boss</thinkTreeMain>
       <thinkTreeConstant>Botania_GaiaConstant</thinkTreeConstant>

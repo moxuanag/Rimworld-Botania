@@ -13,7 +13,7 @@
       · 没有 wildness 字段（本引擎 RaceProperties 里不存在）
 
     数值按 _dev/Botania-docs/盖亚Boss设计文档.md：
-      体型 4 / healthScale 52 / 护甲 锐0.60 钝0.45 热0.50 / 移速 2.0
+      体型 4 / baseHealthScale 70（全身 1084×70 = 75880 HP）/ 护甲 锐0.60 钝0.45 热0.50 / 移速 2.0
   -->
   <ThingDef ParentName="AnimalThingBase">
     <defName>Botania_GaiaWorldSoul</defName>
@@ -38,7 +38,7 @@
     <race>
       <body>Human</body>
       <baseBodySize>4</baseBodySize>
-      <baseHealthScale>52</baseHealthScale>
+      <baseHealthScale>70</baseHealthScale>
       <!-- ToolUser 而不是 Animal：RaceProperties.Animal = !ToolUser && IsFlesh，
            用 Animal 会被当成野生动物（出现驯服/狩猎按钮） -->
       <intelligence>ToolUser</intelligence>
