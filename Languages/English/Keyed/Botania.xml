@@ -425,4 +425,6 @@
 
 Something on the other side of the door has stood up, and it is looking this way.</Botania.SummonAltar.LetterText>
 
+  <Botania.RootedBracket>{0}s left</Botania.RootedBracket>
+
 </LanguageData>

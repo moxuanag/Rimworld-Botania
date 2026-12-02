@@ -8,10 +8,15 @@ namespace Botania
     /// <summary>
     /// 精灵 Boss：阿尔夫海姆之鹿（有角魔鹿）。敏捷型。
     ///
-    /// 三个技能（全部带预警 + 范围显示）：
-    ///   角冲    —— 直线冲锋，撞到的单位受伤并击退
-    ///   林间疾驰 —— 短时大幅加速 + 免疫减速
-    ///   鹿鸣    —— 范围恐惧，降低工作速度
+    /// ============ 三个技能（覆盖伤害 / 控制 / 增益 / 减益） ============
+    ///   角冲     伤害 + 控制   直线冲锋，撞到的单位掉血并被推开
+    ///   林间疾驰 增益         短时大幅加速 + 闪避，逼你等它停下
+    ///   惊鹿回望 减益         范围砍命中/闪避/瞄准，让它的冲锋更难躲
+    ///
+    /// ============ 设计意图 ============
+    /// 快、脆、贴脸打。三个技能串成一个循环：
+    ///   疾驰冲上来 → 角冲撞飞你 → 你想反击，但被惊鹿回望砍了命中，打不中它。
+    /// 破解方式：等它技能间隙（冷却期）集中输出，因为它的血量只有盖亚的三分之一。
     ///
     /// 与 Pawn_GaiaBoss 的关系：**不复用**。
     ///   GaiaBoss 有 3000 行、绑定了世界之魂/阶段护盾/破墙/召唤种子等专属逻辑，
@@ -152,7 +157,15 @@ namespace Botania
 
         /// <summary>
         /// 技能选择：有目标时按优先级挑一个「冷却好了 + 条件满足」的。
-        /// 优先级：角冲（距离够）→ 鹿鸣（人聚堆）→ 林间疾驰（追不上）。
+        ///
+        /// 优先级设计的依据（为什么是这个顺序）：
+        ///   1. 惊鹿回望  —— 附近有 2 人以上才放。先削命中，后面冲锋才更容易命中。
+        ///   2. 角冲      —— 距离 8 格内。这是主要输出手段。
+        ///   3. 林间疾驰  —— 目标跑远了（超过交战距离 1.5 倍）才追，否则浪费增益。
+        ///
+        /// 上一版顺序是「角冲 → 鹿鸣 → 疾驰」，问题在于角冲冷却只要 6 秒，
+        /// 而鹿鸣要等 25 秒，实际上鹿鸣几乎永远轮不到。现在把减益提到最前面，
+        /// 保证它每 25 秒一定会放一次。
         /// </summary>
         private void TryPickSkill()
         {
@@ -163,16 +176,7 @@ namespace Botania
             }
             float dist = target.Position.DistanceTo(Position);
 
-            // 1) 角冲：目标在冲锋距离内、且冷却好了
-            if (dist <= StagSkills.ChargeRange && CdReady(StagSkill.HornCharge))
-            {
-                // 只冲「大致同一直线」的方向，避免原地转身
-                BeginSkill(StagSkill.HornCharge, target.Position, StagSkills.ChargeWarn);
-                SetCd(StagSkill.HornCharge, StagSkills.ChargeCd);
-                return;
-            }
-
-            // 2) 鹿鸣：附近敌人 >= 2 才放，单挑放着浪费
+            // 1) 惊鹿回望：附近敌人 >= 2 才放，单挑放着浪费
             if (CdReady(StagSkill.DreadCall) && CountNearbyEnemies(StagSkills.DreadRadius) >= 2)
             {
                 BeginSkill(StagSkill.DreadCall, Position, StagSkills.DreadWarn);
@@ -180,7 +184,15 @@ namespace Botania
                 return;
             }
 
-            // 3) 林间疾驰：目标跑远了（超过交战距离 1.5 倍）就加速追
+            // 2) 角冲：目标在冲锋距离内、且冷却好了
+            if (dist <= StagSkills.ChargeRange && CdReady(StagSkill.HornCharge))
+            {
+                BeginSkill(StagSkill.HornCharge, target.Position, StagSkills.ChargeWarn);
+                SetCd(StagSkill.HornCharge, StagSkills.ChargeCd);
+                return;
+            }
+
+            // 3) 林间疾驰：目标跑远了就加速追
             if (CdReady(StagSkill.FleetFooted) && dist > StagSkills.EngageRange * 1.5f)
             {
                 BeginSkill(StagSkill.FleetFooted, Position, 0);
@@ -233,7 +245,7 @@ namespace Botania
             }
         }
 
-        /// <summary>给范围内敌对小人挂恐惧 Hediff。</summary>
+        /// <summary>给范围内敌对小人挂减益 Hediff（砍命中/闪避/瞄准）。</summary>
         private void ApplyDreadHediff(Map map, List<IntVec3> cells)
         {
             HediffDef def = DefDatabase<HediffDef>.GetNamedSilentFail(StagSkills.DreadHediffDef);
@@ -242,49 +254,8 @@ namespace Botania
                 Log.ErrorOnce("[Botania] 找不到 HediffDef: " + StagSkills.DreadHediffDef, 7712001);
                 return;
             }
-            HashSet<Pawn> seen = new HashSet<Pawn>();
-            for (int i = 0; i < cells.Count; i++)
-            {
-                List<Thing> things = cells[i].GetThingList(map);
-                for (int j = 0; j < things.Count; j++)
-                {
-                    Pawn p = things[j] as Pawn;
-                    if (p == null || p.Dead || p.Downed || !seen.Add(p))
-                    {
-                        continue;
-                    }
-                    if (p.Faction == null || !p.Faction.HostileTo(Faction))
-                    {
-                        continue;
-                    }
-                    if (p.health == null)
-                    {
-                        continue;
-                    }
-                    Hediff existing = p.health.hediffSet.GetFirstHediffOfDef(def);
-                    if (existing != null)
-                    {
-                        existing.Severity = 1f;
-                    }
-                    else
-                    {
-                        Hediff h = HediffMaker.MakeHediff(def, p);
-                        h.Severity = 1f;
-                        p.health.AddHediff(h);
-                    }
-                    // 用 gameConditionTicks 记时长（Hediff 没有直接的 expire 接口时靠 comp 自己管）
-                    HediffComp_Disappears disappears = null;
-                    Hediff added = p.health.hediffSet.GetFirstHediffOfDef(def);
-                    if (added != null)
-                    {
-                        disappears = added.TryGetComp<HediffComp_Disappears>();
-                    }
-                    if (disappears != null)
-                    {
-                        disappears.ticksToDisappear = StagSkills.DreadHediffTicks;
-                    }
-                }
-            }
+            BossSkillGeometry.ApplyHediffInCells(map, Faction, cells, def,
+                StagSkills.DreadHediffTicks, StagSkills.DreadHediffDef);
         }
 
         /// <summary>范围内敌对小人沿远离 Boss 的方向击退。</summary>
@@ -444,7 +415,7 @@ namespace Botania
         // ================= 移速修正 =================
 
         /// <summary>
-        /// 疾驰期间移速乘算。
+        /// 疾驰期间移速乘算 + 闪避加成。
         ///
         /// 为什么不用 GetStatValue：本引擎里 Pawn.GetStatValue 不是 virtual（CS0115 实测），
         /// 重写不了。改走 Hediff 的 statFactors —— 和 Botania_TerrasteelBlessing

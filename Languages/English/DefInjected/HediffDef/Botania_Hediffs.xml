@@ -25,9 +25,11 @@
   <Botania_HealingAura.description>A gentle green light wraps the wounds; the body knits faster and gathers strength against disease. When the light fades, everything returns to normal.</Botania_HealingAura.description>
   <!-- ===== Boss Hediffs ===== -->
   <Botania_StagDread.label>stag's echo</Botania_StagDread.label>
-  <Botania_StagDread.description>That call is still in the ears. Everything done by hand keeps going wrong, as if someone were counting the beat nearby.</Botania_StagDread.description>
+  <Botania_StagDread.description>That call is still caught in the ears. The hands shake, the sights keep drifting, and even dodging has become clumsy.</Botania_StagDread.description>
   <Botania_StagFleet.label>woodland fleetness</Botania_StagFleet.label>
   <Botania_StagFleet.description>Hooves on grass make almost no sound. For this moment it arrives before the wind does.</Botania_StagFleet.description>
   <Botania_WardenGrip.label>earth's grip</Botania_WardenGrip.label>
   <Botania_WardenGrip.description>The soil has closed around the ankles. It does not hurt; it simply will not let go.</Botania_WardenGrip.description>
+  <Botania_WardenBulwark.label>steel bulwark</Botania_WardenBulwark.label>
+  <Botania_WardenBulwark.description>The terrasteel has rearranged itself under the skin. Even the sound of a hit landing is wrong.</Botania_WardenBulwark.description>
 </LanguageData>

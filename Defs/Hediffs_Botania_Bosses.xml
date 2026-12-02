@@ -8,14 +8,25 @@
   -->
 
   <!--
-    恐惧：鹿鸣命中后挂上。
-    降工作速度，不降移速（降移速会和「林间疾驰」互相抵消，看不清效果）。
-    disappearAfterTicks 让 Hediff 自己过期，不需要代码手动清。
+    惊鹿回望：鹿鸣命中后挂上的减益。
+
+    上一版这里是 WorkSpeedGlobal 0.7（降工作速度），已废弃 ——
+    战斗中的敌人根本不干活，工作速度对交火零影响，玩家看不出效果。
+
+    改成砍**战斗属性**（数值量级见 Data/ 实测）：
+      ShootingAccuracyPawn  -6    远程命中率 -6 个百分点（原版 Marksman 给 +4）
+      MeleeHitChance        -5    近战命中率 -5 个百分点（原版 Brawler 给 +4）
+      MeleeDodgeChance      -10   近战闪避 -10 个百分点（原版 Nimble 给 +15）
+      AimingDelayFactor     0.5   瞄准时间 +50%（原版 Marksman 给 -0.4）
+
+    为什么用 statOffsets 而不是 statFactors：
+      这几个 stat 的 base 值是 0，乘算毫无意义（0 × 任何数 = 0）。
+      原版对它们全部用 statOffsets，照抄。
   -->
   <HediffDef>
     <defName>Botania_StagDread</defName>
-    <label>鹿鸣余悸</label>
-    <description>那一声鹿鸣还在耳朵里。手上做的事一直做不顺，好像有人在旁边数着拍子。</description>
+    <label>惊鹿回望</label>
+    <description>那一声鹿鸣还卡在耳朵里。手在抖，准星一直在漂，连躲都躲不利索了。</description>
     <hediffClass>HediffWithComps</hediffClass>
     <isBad>true</isBad>
     <initialSeverity>1</initialSeverity>
@@ -28,20 +39,29 @@
     </comps>
     <stages>
       <li>
-        <statFactors>
-          <WorkSpeedGlobal>0.7</WorkSpeedGlobal>
-        </statFactors>
+        <statOffsets>
+          <ShootingAccuracyPawn>-6</ShootingAccuracyPawn>
+          <MeleeHitChance>-5</MeleeHitChance>
+          <MeleeDodgeChance>-10</MeleeDodgeChance>
+          <AimingDelayFactor>0.5</AimingDelayFactor>
+        </statOffsets>
       </li>
     </stages>
   </HediffDef>
 
   <!--
-    林间疾驰：加速期间的临时 Hediff。
+    林间疾驰：加速期间的临时 Hediff（增益）。
+
     代码里疾驰开始挂上、结束摘掉（Pawn_ElfStag.SyncFleetHediff）。
+
     为什么用 Hediff 而不是直接改 MoveSpeed：
       Pawn.GetStatValue 在本引擎里不是 virtual（CS0115 实测），重写不了。
-      statFactors 是原版支持的乘算方式，和 Botania_TerrasteelBlessing
-      用 statOffsets 加 MoveSpeed 是同一套机制。
+      statFactors 是原版支持的乘算方式。
+
+    除移速外再加闪避：
+      单纯加速只是「跑得快」，玩家看到的就是它一直追你。
+      加闪避之后这段时间你的反击更难命中，逼你等它停下再打 —— 这才是有决策的增益。
+      MeleeDodgeChance 用 statOffsets +18（原版 Nimble 给 +15，这里略高，因为只持续 4 秒）。
   -->
   <HediffDef>
     <defName>Botania_StagFleet</defName>
@@ -56,6 +76,9 @@
         <statFactors>
           <MoveSpeed>2.5</MoveSpeed>
         </statFactors>
+        <statOffsets>
+          <MeleeDodgeChance>18</MeleeDodgeChance>
+        </statOffsets>
       </li>
     </stages>
   </HediffDef>
@@ -69,9 +92,17 @@
 
   <!--
     大地之握：定身。
-    用 HediffComp_Disappears 自动过期，代码里只设 ticksToDisappear。
-    Moving 直接锁死：原版 HediffDef 没有「禁止移动」字段，
-    所以靠 statFactors 把 MoveSpeed 压到接近 0。
+
+    上一版用 statFactors MoveSpeed 0.02，已废弃 ——
+    StatDef「MoveSpeed」的 minValue = 0.15（读 Data/Core/Defs/Stats_Pawns_General.xml 实测），
+    0.02 会被 clamp 到 0.15，目标还能以 15% 速度挪，根本不是定身。
+
+    也不能用 capMods 把 Moving 压到 0：RimWorld 判定为 incapacitated，目标直接倒地。
+    「定身」和「击倒」是两种控制，不能混。
+
+    正确做法：用 HediffComp_Rooted，每 tick 调 pather.StopDead()，
+    到点自己 RemoveHediff（不依赖 HediffComp_Disappears ——
+    本引擎里它的行为与预期不一致，HediffComp_GaiaRooted 的注释记录过永久定身的事故）。
   -->
   <HediffDef>
     <defName>Botania_WardenGrip</defName>
@@ -81,26 +112,45 @@
     <isBad>true</isBad>
     <initialSeverity>1</initialSeverity>
     <maxSeverity>1</maxSeverity>
+    <stages>
+      <li>
+        <label>被抓住</label>
+      </li>
+    </stages>
     <comps>
-      <li Class="HediffCompProperties_Disappears">
-        <disappearsAfterTicks>240</disappearsAfterTicks>
-        <showRemainingTime>true</showRemainingTime>
+      <li Class="Botania.HediffCompProperties_Rooted">
+        <durationTicks>240</durationTicks>
+        <stopPather>true</stopPather>
       </li>
     </comps>
+  </HediffDef>
+
+  <!--
+    钢之壁：护盾期间的减伤（增益）。
+
+    原来钢之壁只有「护盾 400 + 反伤 25%」，护盾打空就没了，等于一个血包。
+    加这个 Hediff 之后护盾期间受到的伤害减半，配合反伤形成「打得越狠自己越疼」的局面，
+    玩家必须选择「停手等 10 秒」还是「硬吃反伤抢输出」—— 这才是有决策的增益。
+
+    IncomingDamageFactor 用 statFactors 0.5（乘算，原版 Tough 特质就是 0.5）。
+    注意不能写 statOffsets：这个 stat 的 base 是 1，加算 -0.5 和乘算 0.5 结果一样，
+    但乘算和原版其它减伤能正确叠乘。
+  -->
+  <HediffDef>
+    <defName>Botania_WardenBulwark</defName>
+    <label>钢之壁</label>
+    <description>泰拉钢在皮肤底下重新排了一遍。打上去的声音都不对了。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
     <stages>
       <li>
         <statFactors>
-          <MoveSpeed>0.02</MoveSpeed>
+          <IncomingDamageFactor>0.5</IncomingDamageFactor>
         </statFactors>
       </li>
     </stages>
   </HediffDef>
-
-  <!--
-    崩地击倒：让目标短暂倒地。
-    原版没有「强制倒地 Hediff」，用 HediffDefOf 里的昏迷类代替。
-    这里挂 Anesthetic（麻醉），原版就是靠它让人倒地不起，
-    持续 120 tick = 2 秒，够玩家反应过来救人。
-  -->
 
 </Defs>

@@ -8,38 +8,51 @@ namespace Botania
     /// <summary>
     /// 两个新 Boss（精灵魔鹿 / 泰拉守望者）共用的技能枚举与数值表。
     ///
-    /// 为什么单独开一个文件而不是塞进 GaiaSkills：
-    ///   GaiaSkills 里全是盖亚的数值（EarthWrath / Entangle / ManaBeam / WorldSoul），
-    ///   混进来会让「哪个技能属于哪个 Boss」看不清。这里按 Boss 分组，各自独立。
-    ///   几何与伤害工具仍然复用 GaiaSkills 的静态方法（ConeCells / RingCells /
-    ///   DamagePawnsInCells / Knockback），不重复实现。
+    /// ============ 设计原则（2026-12 重做） ============
+    /// 每个 Boss 三个技能，**必须覆盖四类中的三类**，且每类都有明确作用：
+    ///   控制 Control  —— 让玩家失去行动能力（定身 / 眩晕 / 击退 / 倒地）
+    ///   伤害 Damage   —— 直接掉血
+    ///   增益 Buff     —— 强化 Boss 自己
+    ///   减益 Debuff   —— 削弱玩家（必须是战斗属性：命中 / 闪避 / 护甲 / 伤害 / 行动）
+    ///
+    /// ============ 为什么去掉「降工作速度」 ============
+    /// 上一版鹿鸣挂 WorkSpeedGlobal ×0.7。这在战斗里毫无意义：
+    /// 战斗中的敌人根本不干活，工作速度对交火没有任何影响。
+    /// 减益必须落在**战斗属性**上，否则玩家看不出效果。
+    ///
+    /// ============ 减益属性的数值量级（读 Data/ 实测） ============
+    /// 这些 stat 的 base 值是 0，所以用 statOffsets 时给的是**百分点**，不是百分比：
+    ///   ShootingAccuracyPawn  base 0，原版 MarksmanCommandBuff 给 +4，Inspiration 给 +8
+    ///   MeleeHitChance        base 0，原版 Brawler 给 +4，BerserkTrance 给 +8
+    ///   MeleeDodgeChance      base 0，原版 Nimble 给 +15，BerserkTrance 给 +8
+    /// 给 -0.35 只会掉 0.35 个百分点，等于没给。必须按上面这个量级写。
     /// </summary>
     public enum StagSkill
     {
         None = 0,
-        /// <summary>角冲：向前直线冲锋，撞到的单位受伤并被击退。</summary>
+        /// <summary>角冲：直线冲锋，伤害 + 击退（伤害 + 控制）。</summary>
         HornCharge = 1,
-        /// <summary>林间疾驰：短时间大幅加速并免疫减速。</summary>
+        /// <summary>林间疾驰：加速 + 闪避（增益）。</summary>
         FleetFooted = 2,
-        /// <summary>鹿鸣：范围恐惧，降低工作速度。</summary>
+        /// <summary>惊鹿回望：范围减益，砍命中与闪避（减益）。</summary>
         DreadCall = 3,
     }
 
     public enum WardenSkill
     {
         None = 0,
-        /// <summary>大地之握：范围定身 + 伤害。</summary>
+        /// <summary>大地之握：范围定身 + 伤害（控制 + 伤害）。</summary>
         EarthGrip = 1,
-        /// <summary>钢之壁：自身护盾 + 反伤。</summary>
+        /// <summary>钢之壁：护盾 + 反伤 + 减伤（增益）。</summary>
         SteelWall = 2,
-        /// <summary>崩地：大范围高伤害 + 击倒。</summary>
+        /// <summary>崩地：大范围伤害 + 击倒（伤害 + 控制）。</summary>
         GroundShatter = 3,
     }
 
     /// <summary>魔鹿数值表。全部带单位，改动时只动这里。</summary>
     public static class StagSkills
     {
-        // ---- 角冲 ----
+        // ---- 角冲（伤害 + 控制）----
         /// <summary>冲锋距离（格）。</summary>
         public const float ChargeRange = 8f;
         /// <summary>预警时长（tick，1.5 秒）。</summary>
@@ -55,7 +68,7 @@ namespace Botania
         /// <summary>命中判定宽度（格）。冲锋路径两侧各算这么宽。</summary>
         public const float ChargeHalfWidth = 1.2f;
 
-        // ---- 林间疾驰 ----
+        // ---- 林间疾驰（增益）----
         /// <summary>加速倍率。</summary>
         public const float FleetSpeedFactor = 2.5f;
         /// <summary>持续时长（tick，4 秒）。</summary>
@@ -63,19 +76,19 @@ namespace Botania
         /// <summary>冷却（tick，12 秒）。</summary>
         public const int FleetCd = 720;
 
-        // ---- 鹿鸣 ----
+        // ---- 惊鹿回望（减益）----
         /// <summary>作用半径（格）。</summary>
         public const float DreadRadius = 12f;
         /// <summary>预警时长（tick，2 秒）。</summary>
         public const int DreadWarn = 120;
         /// <summary>冷却（tick，25 秒）。</summary>
         public const int DreadCd = 1500;
-        /// <summary>恐惧 Hediff 持续（tick，20 秒）。</summary>
+        /// <summary>减益 Hediff 持续（tick，20 秒）。</summary>
         public const int DreadHediffTicks = 1200;
-        /// <summary>恐惧 Hediff 的 defName。</summary>
+        /// <summary>减益 Hediff 的 defName。</summary>
         public const string DreadHediffDef = "Botania_StagDread";
 
-        /// <summary>疾驰 Hediff 的 defName（提供移速倍率）。</summary>
+        /// <summary>疾驰 Hediff 的 defName（提供移速倍率 + 闪避）。</summary>
         public const string FleetHediffDef = "Botania_StagFleet";
 
         /// <summary>站立交战距离：比盖亚（4.5）远，因为它是鹿，用角不贴脸。</summary>
@@ -87,7 +100,7 @@ namespace Botania
     /// <summary>守望者数值表。</summary>
     public static class WardenSkills
     {
-        // ---- 大地之握 ----
+        // ---- 大地之握（控制 + 伤害）----
         /// <summary>作用半径（格）。</summary>
         public const float GripRadius = 6f;
         /// <summary>预警时长（tick，2 秒）。</summary>
@@ -103,7 +116,7 @@ namespace Botania
         /// <summary>定身 Hediff 的 defName。</summary>
         public const string GripHediffDef = "Botania_WardenGrip";
 
-        // ---- 钢之壁 ----
+        // ---- 钢之壁（增益）----
         /// <summary>护盾量。</summary>
         public const float WallShield = 400f;
         /// <summary>持续（tick，10 秒）。</summary>
@@ -112,8 +125,10 @@ namespace Botania
         public const int WallCd = 1200;
         /// <summary>护盾期间反伤比例。</summary>
         public const float WallReflectFactor = 0.25f;
+        /// <summary>护盾期间减伤 Hediff 的 defName（IncomingDamageFactor 0.5）。</summary>
+        public const string WallHediffDef = "Botania_WardenBulwark";
 
-        // ---- 崩地 ----
+        // ---- 崩地（伤害 + 控制）----
         /// <summary>作用半径（格）。</summary>
         public const float ShatterRadius = 8f;
         /// <summary>预警时长（tick，3 秒）。</summary>
@@ -124,6 +139,8 @@ namespace Botania
         public const float ShatterDamage = 80f;
         /// <summary>护甲穿透。</summary>
         public const float ShatterArmorPen = 0.6f;
+        /// <summary>击倒（麻醉）持续（tick，2 秒）。</summary>
+        public const int ShatterDownTicks = 120;
 
         /// <summary>站立交战距离：比盖亚近，因为走得慢，够到就打。</summary>
         public const float EngageRange = 3.5f;
@@ -233,6 +250,65 @@ namespace Botania
                 }
             }
             return cells;
+        }
+
+        /// <summary>
+        /// 给范围内所有敌对小人挂一个 Hediff（已存在则刷新时长）。
+        ///
+        /// 为什么统一走这个方法：三个 Boss 有五个技能都要挂 Hediff，
+        /// 每个技能各写一遍「遍历格子 → 找 Pawn → 判敌对 → 加/刷新」会重复五份。
+        /// </summary>
+        public static void ApplyHediffInCells(Map map, Faction bossFaction, List<IntVec3> cells,
+            HediffDef def, int durationTicks, string defNameForLog)
+        {
+            if (map == null || cells == null || def == null)
+            {
+                return;
+            }
+            HashSet<Pawn> seen = new HashSet<Pawn>();
+            for (int i = 0; i < cells.Count; i++)
+            {
+                List<Thing> things = cells[i].GetThingList(map);
+                for (int j = 0; j < things.Count; j++)
+                {
+                    Pawn p = things[j] as Pawn;
+                    if (p == null || p.Dead || p.Downed || !seen.Add(p))
+                    {
+                        continue;
+                    }
+                    if (p.Faction == null || bossFaction == null || !p.Faction.HostileTo(bossFaction))
+                    {
+                        continue;
+                    }
+                    if (p.health == null)
+                    {
+                        continue;
+                    }
+                    Hediff h = p.health.hediffSet.GetFirstHediffOfDef(def);
+                    if (h == null)
+                    {
+                        h = HediffMaker.MakeHediff(def, p);
+                        h.Severity = 1f;
+                        p.health.AddHediff(h);
+                    }
+                    else
+                    {
+                        h.Severity = 1f;
+                    }
+                    // 两种时长控制：自定义 Rooted 组件 / Disappears 组件
+                    HediffComp_Rooted rooted = h.TryGetComp<HediffComp_Rooted>();
+                    if (rooted != null && durationTicks > 0)
+                    {
+                        rooted.SetDuration(durationTicks);
+                        continue;
+                    }
+                    HediffComp_Disappears disappears = h.TryGetComp<HediffComp_Disappears>();
+                    if (disappears != null && durationTicks > 0)
+                    {
+                        disappears.ticksToDisappear = durationTicks;
+                    }
+                }
+            }
         }
     }
 }
