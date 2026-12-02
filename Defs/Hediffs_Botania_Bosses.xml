@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!--
+    ============================================================
+    精灵 Boss（阿尔夫海姆之鹿）的 Hediff
+    ============================================================
+  -->
+
+  <!--
+    恐惧：鹿鸣命中后挂上。
+    降工作速度，不降移速（降移速会和「林间疾驰」互相抵消，看不清效果）。
+    disappearAfterTicks 让 Hediff 自己过期，不需要代码手动清。
+  -->
+  <HediffDef>
+    <defName>Botania_StagDread</defName>
+    <label>鹿鸣余悸</label>
+    <description>那一声鹿鸣还在耳朵里。手上做的事一直做不顺，好像有人在旁边数着拍子。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>true</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>1200</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <WorkSpeedGlobal>0.7</WorkSpeedGlobal>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!--
+    林间疾驰：加速期间的临时 Hediff。
+    代码里疾驰开始挂上、结束摘掉（Pawn_ElfStag.SyncFleetHediff）。
+    为什么用 Hediff 而不是直接改 MoveSpeed：
+      Pawn.GetStatValue 在本引擎里不是 virtual（CS0115 实测），重写不了。
+      statFactors 是原版支持的乘算方式，和 Botania_TerrasteelBlessing
+      用 statOffsets 加 MoveSpeed 是同一套机制。
+  -->
+  <HediffDef>
+    <defName>Botania_StagFleet</defName>
+    <label>林间疾驰</label>
+    <description>蹄子踩在草上几乎没有声音。这一刻它比风先到。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>2.5</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+
+  <!--
+    ============================================================
+    泰拉 Boss（泰拉守望者）的 Hediff
+    ============================================================
+  -->
+
+  <!--
+    大地之握：定身。
+    用 HediffComp_Disappears 自动过期，代码里只设 ticksToDisappear。
+    Moving 直接锁死：原版 HediffDef 没有「禁止移动」字段，
+    所以靠 statFactors 把 MoveSpeed 压到接近 0。
+  -->
+  <HediffDef>
+    <defName>Botania_WardenGrip</defName>
+    <label>大地之握</label>
+    <description>脚下的土攥住了脚踝。不是疼，是动不了。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>true</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>240</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>0.02</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!--
+    崩地击倒：让目标短暂倒地。
+    原版没有「强制倒地 Hediff」，用 HediffDefOf 里的昏迷类代替。
+    这里挂 Anesthetic（麻醉），原版就是靠它让人倒地不起，
+    持续 120 tick = 2 秒，够玩家反应过来救人。
+  -->
+
+</Defs>

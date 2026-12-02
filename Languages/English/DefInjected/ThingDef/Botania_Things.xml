@@ -172,4 +172,22 @@
   <Botania_WandSniper.label>wand of the forest, sniper form</Botania_WandSniper.label>
   <Botania_WorldSeedNursery.description>The world-seed nursery is a living seed pod set in a stone ring, growing terrasteel gear again in the same shape: terrasteel armor becomes gaia armor, the terrasteel helmet becomes the gaia helmet. Colonists standing in range have what they wear converted first.\n\nThe thing inside the pod keeps stirring gently, as if remembering for someone how to grow.</Botania_WorldSeedNursery.description>
   <Botania_WorldSeedNursery.label>world-seed nursery</Botania_WorldSeedNursery.label>
+  <!-- ===== Bosses ===== -->
+  <Botania_ElfStag.label>alfheim stag</Botania_ElfStag.label>
+  <Botania_ElfStag.description>The alfheim stag walks out of the far side of the elven gate still carrying its light. It does not rush to kill. It only lowers its horns, and looks to see whether you are standing firmly.
+
+Its horns were not grown. They were gathered - one more for every gate it has walked through.</Botania_ElfStag.description>
+  <Botania_TerrasteelWarden.label>terrasteel warden</Botania_TerrasteelWarden.label>
+  <Botania_TerrasteelWarden.description>The terrasteel warden is terrasteel standing up on its own. Every ingot you ever drew on the altar is another layer on its body.
+
+It walks slowly, because each step has to press the ground flat first. It says nothing. It only raises a hand and waits for you to move.</Botania_TerrasteelWarden.description>
+  <!-- ===== Summon Altars ===== -->
+  <Botania_ElfAltar.label>elven altar</Botania_ElfAltar.label>
+  <Botania_ElfAltar.description>The elven altar is a ring of white stones set in the grass with an empty space in the middle, waiting to be filled. Whatever goes in is sent to the far side of the gate, and something that guards it comes back.
+
+Hoofprints from the last time are still on the stones. Very shallow, but they will not wash out.</Botania_ElfAltar.description>
+  <Botania_TerraAltar.label>terran altar</Botania_TerraAltar.label>
+  <Botania_TerraAltar.description>The terran altar is a flattened slab of black stone carved with rings of concentric lines. Set terrasteel on it and the lines begin to turn, until they stop on some particular ring - and what stands on the slab is no longer steel.
+
+The surface is cold, cold like something that has not been used yet.</Botania_TerraAltar.description>
 </LanguageData>

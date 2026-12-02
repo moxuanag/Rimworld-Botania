@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!--
+    ============================================================
+    召唤祭坛（两个 Boss 各一座）
+    ============================================================
+    用户要求「研究后手动召唤」：玩家自己决定什么时候打，
+    而不是被动等事件刷。祭坛放在开阔地，Boss 从旁边生成。
+
+    祭坛本身不是墙，可拆可搬（minifiedDef），方便玩家调整位置。
+    建造门槛挂在对应研究上：
+      精灵祭坛 <- Botania_Infusion（精灵）
+      泰拉祭坛 <- Botania_Terrasteel（泰拉）
+  -->
+
+  <!-- 精灵祭坛：召唤阿尔夫海姆之鹿 -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>Botania_ElfAltar</defName>
+    <label>精灵祭坛</label>
+    <description>精灵祭坛是一圈立在草地上的白石，中间空着，等着被填。填进去的东西会被送到门那一侧，换一个守门的东西回来。
+
+石头上还留着上一次的蹄印，很浅，但洗不掉。</description>
+    <thingClass>Building</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Botania/ElfAltar</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2,2)</drawSize>
+    </graphicData>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>30</pathCost>
+    <fillPercent>0.35</fillPercent>
+    <rotatable>false</rotatable>
+    <castEdgeShadows>false</castEdgeShadows>
+    <size>(2,2)</size>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories>
+      <li>Buildings</li>
+    </thingCategories>
+    <uiOrder>3010</uiOrder>
+    <designationCategory>Botania</designationCategory>
+    <researchPrerequisites>
+      <li>Botania_Infusion</li>
+    </researchPrerequisites>
+    <statBases>
+      <MaxHitPoints>600</MaxHitPoints>
+      <WorkToBuild>4000</WorkToBuild>
+      <Mass>80</Mass>
+      <Flammability>0.0</Flammability>
+      <Beauty>6</Beauty>
+      <MarketValue>844</MarketValue>
+    </statBases>
+    <costList>
+      <Botania_Livingrock>30</Botania_Livingrock>
+      <Botania_ElvenQuartz>10</Botania_ElvenQuartz>
+    </costList>
+    <building>
+      <destroySound>BuildingDestroyed_Stone_Medium</destroySound>
+    </building>
+    <comps>
+      <li Class="Botania.CompProperties_SummonAltar">
+        <bossKindDefName>Botania_ElfStag</bossKindDefName>
+        <bossFactionDefName>Botania_Gaia</bossFactionDefName>
+        <cooldownTicks>3600</cooldownTicks>
+        <spawnRadius>6</spawnRadius>
+        <costList>
+          <li>
+            <thingDef>Botania_PixieDust</thingDef>
+            <count>20</count>
+          </li>
+          <li>
+            <thingDef>Botania_ElementiumIngot</thingDef>
+            <count>5</count>
+          </li>
+        </costList>
+      </li>
+      <li Class="Botania.CompProperties_RadiusRing">
+        <radius>6</radius>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- 泰拉祭坛：召唤泰拉守望者 -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>Botania_TerraAltar</defName>
+    <label>泰拉祭坛</label>
+    <description>泰拉祭坛是一块被磨平的黑石台，台面刻着一圈圈同心纹。把泰拉钢放上去，纹路会自己转起来，转到某一圈停住——那时台上站着的就不再是钢了。
+
+台面很凉，凉得像还没被用过。</description>
+    <thingClass>Building</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Botania/TerraAltar</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2,2)</drawSize>
+    </graphicData>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>30</pathCost>
+    <fillPercent>0.35</fillPercent>
+    <rotatable>false</rotatable>
+    <castEdgeShadows>false</castEdgeShadows>
+    <size>(2,2)</size>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories>
+      <li>Buildings</li>
+    </thingCategories>
+    <uiOrder>3011</uiOrder>
+    <designationCategory>Botania</designationCategory>
+    <researchPrerequisites>
+      <li>Botania_Terrasteel</li>
+    </researchPrerequisites>
+    <statBases>
+      <MaxHitPoints>900</MaxHitPoints>
+      <WorkToBuild>6000</WorkToBuild>
+      <Mass>120</Mass>
+      <Flammability>0.0</Flammability>
+      <Beauty>8</Beauty>
+      <MarketValue>6356</MarketValue>
+    </statBases>
+    <costList>
+      <Botania_Livingrock>40</Botania_Livingrock>
+      <Botania_TerrasteelIngot>12</Botania_TerrasteelIngot>
+    </costList>
+    <building>
+      <destroySound>BuildingDestroyed_Metal_Medium</destroySound>
+    </building>
+    <comps>
+      <li Class="Botania.CompProperties_SummonAltar">
+        <bossKindDefName>Botania_TerrasteelWarden</bossKindDefName>
+        <bossFactionDefName>Botania_Gaia</bossFactionDefName>
+        <cooldownTicks>4800</cooldownTicks>
+        <spawnRadius>6</spawnRadius>
+        <costList>
+          <li>
+            <thingDef>Botania_TerrasteelIngot</thingDef>
+            <count>20</count>
+          </li>
+          <li>
+            <thingDef>Botania_GaiaCore</thingDef>
+            <count>1</count>
+          </li>
+        </costList>
+      </li>
+      <li Class="Botania.CompProperties_RadiusRing">
+        <radius>6</radius>
+      </li>
+    </comps>
+  </ThingDef>
+
+</Defs>

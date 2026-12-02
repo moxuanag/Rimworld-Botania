@@ -407,4 +407,21 @@
   <Botania.HealingBloomNoMana>魔力不足，疗愈停摆</Botania.HealingBloomNoMana>
   <Botania.HealingBloom.NoNetwork>不在魔力网络中</Botania.HealingBloom.NoNetwork>
 
+
+  <!-- ===== 召唤祭坛 ===== -->
+  <Botania.SummonAltar.Label>召唤</Botania.SummonAltar.Label>
+  <Botania.SummonAltar.Desc>投入祭品，把它送到门那一侧，换一个守门的东西回来。</Botania.SummonAltar.Desc>
+  <Botania.SummonAltar.Cost>需要：</Botania.SummonAltar.Cost>
+  <Botania.SummonAltar.Cooldown>祭坛还在冷却，剩余 {0} 秒。</Botania.SummonAltar.Cooldown>
+  <Botania.SummonAltar.OnCooldown>祭坛还在冷却（剩余 {0} 秒）。</Botania.SummonAltar.OnCooldown>
+  <Botania.SummonAltar.AlreadyAlive>它已经在这儿了。</Botania.SummonAltar.AlreadyAlive>
+  <Botania.SummonAltar.NotEnough>{0} 不够：有 {1}，需要 {2}。</Botania.SummonAltar.NotEnough>
+  <Botania.SummonAltar.NoBossDef>祭坛没有指定要召唤的东西。</Botania.SummonAltar.NoBossDef>
+  <Botania.SummonAltar.NoSpace>祭坛周围没有能站的地方。</Botania.SummonAltar.NoSpace>
+  <Botania.SummonAltar.SpawnFailed>祭坛没能把它送过来。</Botania.SummonAltar.SpawnFailed>
+  <Botania.SummonAltar.LetterLabel>守门者来了</Botania.SummonAltar.LetterLabel>
+  <Botania.SummonAltar.LetterText>祭坛亮了一下，然后空了。
+
+门那一侧有什么东西站了起来，正朝这边看。</Botania.SummonAltar.LetterText>
+
 </LanguageData>

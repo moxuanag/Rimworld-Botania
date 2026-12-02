@@ -65,4 +65,27 @@
     </thinkRoot>
   </ThinkTreeDef>
 
+
+  <!--
+    新 Boss（阿尔夫海姆之鹿 / 泰拉守望者）专用思考树。
+    和 Botania_Gaia 结构相同，但行为节点换成 JobGiver_BotaniaBossCombat
+    —— 那个节点能识别两个新 Boss，而 JobGiver_GaiaCombat 只认 Pawn_GaiaBoss
+    （第一行就是 `pawn as Pawn_GaiaBoss`，非盖亚直接返回 null）。
+  -->
+  <ThinkTreeDef>
+    <defName>Botania_Boss</defName>
+    <thinkRoot Class="ThinkNode_Priority">
+      <subNodes>
+        <li Class="ThinkNode_Subtree">
+          <treeDef>Downed</treeDef>
+        </li>
+        <li Class="ThinkNode_Subtree">
+          <treeDef>BurningResponse</treeDef>
+        </li>
+        <li Class="ThinkNode_QueuedJob" />
+        <li Class="Botania.JobGiver_BotaniaBossCombat" />
+      </subNodes>
+    </thinkRoot>
+  </ThinkTreeDef>
+
 </Defs>

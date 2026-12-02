@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!--
+    ============================================================
+    精灵 Boss：阿尔夫海姆之鹿（有角魔鹿）
+    ============================================================
+    定位：敏捷型。跑得快、招式多、靠机动性活。
+    对比盖亚（MoveSpeed 2.0 / 护甲 0.60,0.45,0.50 / healthScale 52）：
+      魔鹿 MoveSpeed 4.8（2.4 倍）/ 护甲 0.35,0.25,0.40（更薄）/ healthScale 18（更脆）
+    也就是说：打得中它就能打死，打不中就等着被角冲撞飞。
+
+    body 用 QuadrupedAnimalWithHoovesAndHorn：
+      原版有蹄+有角的四足骨架，鹿类最贴合。
+      Horn 部位存在，被打断角会有实际影响。
+
+    intelligence 用 ToolUser 而不是 Animal：
+      RaceProperties.Animal = !ToolUser && IsFlesh，
+      用 Animal 会被当野生动物，出现驯服/狩猎按钮。
+      （盖亚也是这么处理的，见 Races_Botania_Gaia.xml 注释）
+
+    thinkTreeMain 用 Botania_Gaia（追击/站定，不游荡）：
+      和盖亚共用同一套「接近目标后站定」逻辑，
+      走位细节由 Pawn_ElfStag.TickCombat 自己管。
+  -->
+  <ThingDef ParentName="AnimalThingBase">
+    <defName>Botania_ElfStag</defName>
+    <label>阿尔夫海姆之鹿</label>
+    <description>阿尔夫海姆之鹿从精灵门那一侧走过来，身上还带着另一边的光。它不急着杀人，只是把角低下来，先看你站得稳不稳。
+
+它的角不是长出来的，是攒出来的——每走过一扇门，就多一分。</description>
+    <thingClass>Botania.Pawn_ElfStag</thingClass>
+
+    <!-- 近战：角撞。威胁主要来自技能，平A只是不让你贴脸白嫖 -->
+    <tools>
+      <li>
+        <label>角撞</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>18</power>
+        <cooldownTime>2.2</cooldownTime>
+      </li>
+      <li>
+        <label>前蹄</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>12</power>
+        <cooldownTime>1.8</cooldownTime>
+      </li>
+    </tools>
+
+    <race>
+      <body>QuadrupedAnimalWithHoovesAndHorn</body>
+      <baseBodySize>2.2</baseBodySize>
+      <baseHealthScale>18</baseHealthScale>
+      <intelligence>ToolUser</intelligence>
+      <thinkTreeMain>Botania_Boss</thinkTreeMain>
+      <thinkTreeConstant>Botania_GaiaConstant</thinkTreeConstant>
+      <fleshType>Normal</fleshType>
+      <bleedRateFactor>0.5</bleedRateFactor>
+      <foodType>None</foodType>
+      <needsRest>false</needsRest>
+      <trainability>None</trainability>
+      <petness>0</petness>
+      <gestationPeriodDays>1</gestationPeriodDays>
+      <disableMating>true</disableMating>
+      <lifeStageAges>
+        <li>
+          <def>AnimalAdult</def>
+          <minAge>0</minAge>
+        </li>
+      </lifeStageAges>
+    </race>
+
+    <statBases>
+      <Flammability>0.0</Flammability>
+      <MoveSpeed>4.8</MoveSpeed>
+      <ArmorRating_Sharp>0.35</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.25</ArmorRating_Blunt>
+      <ArmorRating_Heat>0.40</ArmorRating_Heat>
+      <MarketValue>10000</MarketValue>
+      <ComfyTemperatureMin>-100</ComfyTemperatureMin>
+      <ComfyTemperatureMax>100</ComfyTemperatureMax>
+    </statBases>
+  </ThingDef>
+
+  <PawnKindDef ParentName="AnimalKindBase">
+    <defName>Botania_ElfStag</defName>
+    <label>阿尔夫海姆之鹿</label>
+    <race>Botania_ElfStag</race>
+    <combatPower>450</combatPower>
+    <ignoresPainShock>true</ignoresPainShock>
+    <!-- 自有美术：三向（南/东/北），西向由引擎镜像东向 -->
+    <lifeStages Inherit="False">
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Botania/ElfStag</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>2.4</drawSize>
+          <!-- [T52] 贴图整体上移，让「脚下」落在格子中心。
+               和盖亚同一套算法：先量主体底边（排除飘散粒子），
+               再按 drawSize 换算成格，最后 drawOffset.z = 半高 - 底部留白。
+               占位贴图 256x256，主体底边 y=200，底部留白 56px：
+                 主体底边距顶边 = 200/256 * 2.4 = 1.875 格
+                 默认 pivot(0.5,0.5) 下主体底边在中心下方 2.4/2 - 1.875 = -0.675 格
+                 上移 0.675 -> drawOffset.z = 0.68 -->
+          <drawOffset>(0, 0, 0.68)</drawOffset>
+          <shadowData>
+            <volume>(0.7, 0.9, 0.7)</volume>
+          </shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+
+  <!--
+    ============================================================
+    泰拉 Boss：泰拉守望者（人形）
+    ============================================================
+    定位：重装型。慢、硬、压迫感强。
+    对比盖亚（MoveSpeed 2.0 / 护甲 0.60,0.45,0.50 / healthScale 52）：
+      守望者 MoveSpeed 1.6（更慢）/ 护甲 0.70,0.60,0.55（更厚）/ healthScale 30（更薄但更硬）
+    也就是说：它追不上你，但你也打不动它，得靠穿甲/爆破。
+
+    body 用 Human：
+      人形骨架，有四肢和头，被打断腿会真的走不动。
+
+    intelligence 用 ToolUser：
+      同盖亚，避免被当野生动物。
+  -->
+  <ThingDef ParentName="AnimalThingBase">
+    <defName>Botania_TerrasteelWarden</defName>
+    <label>泰拉守望者</label>
+    <description>泰拉守望者是泰拉钢自己站起来的样子。你在凝聚台上炼过多少块，它身上就有多少层。
+
+它走得很慢，因为每一步都要先把地踩实。它不说话，只是把手抬起来，等你先动。</description>
+    <thingClass>Botania.Pawn_TerrasteelWarden</thingClass>
+
+    <!-- 近战：重拳。慢但疼 -->
+    <tools>
+      <li>
+        <label>重拳</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>28</power>
+        <cooldownTime>2.8</cooldownTime>
+      </li>
+    </tools>
+
+    <race>
+      <body>Human</body>
+      <baseBodySize>1.6</baseBodySize>
+      <baseHealthScale>30</baseHealthScale>
+      <intelligence>ToolUser</intelligence>
+      <thinkTreeMain>Botania_Boss</thinkTreeMain>
+      <thinkTreeConstant>Botania_GaiaConstant</thinkTreeConstant>
+      <fleshType>Normal</fleshType>
+      <bleedRateFactor>0.3</bleedRateFactor>
+      <foodType>None</foodType>
+      <needsRest>false</needsRest>
+      <trainability>None</trainability>
+      <petness>0</petness>
+      <gestationPeriodDays>1</gestationPeriodDays>
+      <disableMating>true</disableMating>
+      <lifeStageAges>
+        <li>
+          <def>AnimalAdult</def>
+          <minAge>0</minAge>
+        </li>
+      </lifeStageAges>
+    </race>
+
+    <statBases>
+      <Flammability>0.0</Flammability>
+      <MoveSpeed>1.6</MoveSpeed>
+      <ArmorRating_Sharp>0.70</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.60</ArmorRating_Blunt>
+      <ArmorRating_Heat>0.55</ArmorRating_Heat>
+      <MarketValue>15556</MarketValue>
+      <ComfyTemperatureMin>-150</ComfyTemperatureMin>
+      <ComfyTemperatureMax>150</ComfyTemperatureMax>
+    </statBases>
+  </ThingDef>
+
+  <PawnKindDef ParentName="AnimalKindBase">
+    <defName>Botania_TerrasteelWarden</defName>
+    <label>泰拉守望者</label>
+    <race>Botania_TerrasteelWarden</race>
+    <combatPower>700</combatPower>
+    <ignoresPainShock>true</ignoresPainShock>
+    <lifeStages Inherit="False">
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Botania/TerrasteelWarden</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>1.8</drawSize>
+          <!-- [T52] 同魔鹿：占位贴图 256x256，主体底边 y=200，底部留白 56px
+                 主体底边距顶边 = 200/256 * 1.8 = 1.406 格
+                 默认 pivot 下主体底边在中心下方 1.8/2 - 1.406 = -0.506 格
+                 上移 0.506 -> drawOffset.z = 0.51 -->
+          <drawOffset>(0, 0, 0.51)</drawOffset>
+          <shadowData>
+            <volume>(0.6, 0.8, 0.6)</volume>
+          </shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+</Defs>
