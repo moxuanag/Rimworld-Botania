@@ -131,7 +131,7 @@ namespace Botania
             enrichToTerrain ?? DefDatabase<TerrainDef>.GetNamedSilentFail(DefaultEnrichTerrain);
 
         /// <summary>
-        /// 按档位取「每格需要多少秒游戏时间」。档位由研究决定（0/1/2），
+        /// 按档位取「每格需要多少游戏秒」。档位由研究决定（0/1/2），
         /// 与 <c>secondsPerPlantBase/Advanced/Ultimate</c> 用同一套档位。
         /// </summary>
         public float EnrichSecondsPerCell(int tier)
@@ -141,6 +141,28 @@ namespace Botania
                 return enrichSecondsUltimate;
             }
             return tier == 1 ? enrichSecondsAdvanced : enrichSecondsBase;
+        }
+
+        /// <summary>
+        /// 按档位取「每格需要多少 tick」——真正参与比较的量。
+        ///
+        /// <para>XML 里 <c>enrichSecondsBase/Advanced/Ultimate</c> 写的是 86400 / 43200 / 1800，
+        /// 语义是「24 小时 / 12 小时 / 0.5 小时」（用现实秒数表达小时数，T22 定的写法）。
+        /// 本引擎 1 游戏小时 = <c>GenDate.TicksPerHour</c> = 2500 tick，
+        /// 所以「12 小时」= 12 × 2500 = 30000 tick，<b>不是</b> 43200 × 60。</para>
+        ///
+        /// <para>早先代码直接拿 enrichSeconds 当「现实秒」跟 <c>tick/60</c> 比，
+        /// 相当于要求 43200 × 60 = 2592000 tick（43 个游戏天）才转一格，
+        /// 玩家跑一天一块地都没转 —— 用户报的就是这个 bug。
+        /// 这里统一在入口换算成 tick，调用方只跟 tick 打交道，不会再错。</para>
+        /// </summary>
+        public int EnrichTicksPerCell(int tier)
+        {
+            float gameSeconds = EnrichSecondsPerCell(tier);
+            // gameSeconds 是「小时数 × 3600」，先还原成小时，再乘每小时的 tick 数。
+            float hours = gameSeconds / 3600f;
+            int ticks = Mathf.RoundToInt(hours * GenDate.TicksPerHour);
+            return Mathf.Max(1, ticks);
         }
 
         /// <summary>
@@ -439,10 +461,23 @@ namespace Botania
         /// <summary>当前正在处理 enrichOrder 的第几号。</summary>
         private int enrichCursor;
         /// <summary>
-        /// 当前这一格已经攒了多少「秒」。一格攒满 <see cref="CompProperties_FertilityFlower.EnrichSecondsPerCell"/>
-        /// 才转换。必须跟着格子走：换格就归零。
+        /// 当前这一格已经攒了多少 <b>tick</b>。一格攒满
+        /// <see cref="CompProperties_FertilityFlower.EnrichTicksPerCell"/> 才转换。
+        /// 必须跟着格子走：换格就归零。
+        ///
+        /// 用 tick 而不是「秒」：本引擎 1 游戏小时 = 2500 tick（GenDate.TicksPerHour），
+        /// 而 XML 写的 enrichSeconds 是「小时数 × 3600」。中间换算见
+        /// <see cref="CompProperties_FertilityFlower.EnrichTicksPerCell"/>。
         /// </summary>
-        private float enrichElapsedSeconds;
+        private int enrichElapsedTicks;
+
+        /// <summary>
+        /// 上一次攒秒数时的游戏 tick。用它算「真实经过了多少 tick」，
+        /// **不能**用 <c>Props.WorkIntervalTicks</c> 当每次的增量 ——
+        /// 见 <see cref="EnrichSoilInGrid"/> 里那段说明。
+        /// 未初始化时用 <see cref="int.MinValue"/> 表示「还没有上一次」。
+        /// </summary>
+        private int enrichLastTick = int.MinValue;
 
         public CompProperties_FertilityFlower Props => (CompProperties_FertilityFlower)props;
 
@@ -1785,6 +1820,13 @@ namespace Botania
         ///   结果 A 一秒没攒到、却在第 N 格上突然转换 —— 完全错位。
         ///   所以游标只在「转换成功」或「该格不合格被跳过」时才前进，攒进度期间钉住同一格。
         /// </summary>
+        /// <summary>
+        /// 改良土壤时，一次结算最多「探测」多少格来寻找下一个可转的格子。
+        /// 半径 6 的花约 113 格，一次看 16 格能在几次结算内走完一整轮，
+        /// 又不至于单次结算做太多事。纯扫描、不扣魔力，开销可忽略。
+        /// </summary>
+        private const int MaxSkipPerSettle = 16;
+
         private bool EnrichSoilInGrid(Map map)
         {
             if (!Props.enrichSoil || grid.Count == 0 || map == null)
@@ -1809,27 +1851,86 @@ namespace Botania
             IntVec3 cell = enrichOrder[enrichCursor];
             if (!cell.InBounds(map) || !CanEnrichCell(cell, map, target))
             {
-                // 不合格：跳过这一格，进度归零，下次结算看下一格
-                enrichCursor++;
-                enrichElapsedSeconds = 0f;
-                return false;
+                // 不合格：往后探测，找下一个可转的格子。
+                //
+                // 为什么一次多看几格而不是只跳一格：半径 6 的花约 113 格，
+                // 若整片范围都已肥沃（种久了全都转完了），只跳一格要 113 次结算
+                // （113 秒）才能确认「这一轮没活干」，期间一直返回 false、
+                // 结算被拖到 300 tick，响应很迟钝。
+                // 一次最多探测 MaxSkipPerSettle 格，保持「由内向外」的顺序语义。
+                enrichElapsedTicks = 0;
+                enrichLastTick = int.MinValue;
+                int scanned = 0;
+                bool found = false;
+                while (enrichCursor < enrichOrder.Count && scanned < MaxSkipPerSettle)
+                {
+                    IntVec3 probe = enrichOrder[enrichCursor];
+                    if (probe.InBounds(map) && CanEnrichCell(probe, map, target))
+                    {
+                        cell = probe;
+                        found = true;
+                        break;
+                    }
+                    enrichCursor++;
+                    scanned++;
+                }
+                if (!found)
+                {
+                    return false;   // 这一批里没有可转的
+                }
+                // 找到就顺着往下走，本次结算直接开始攒秒（不浪费一次结算）
             }
 
-            // 攒秒数（每次结算 = WorkIntervalTicks，即 1 秒）
-            enrichElapsedSeconds += Props.WorkIntervalTicks / 60f;
-            float need = Props.EnrichSecondsPerCell(Tier);
-            if (enrichElapsedSeconds < need)
+            // 攒 tick 数。
+            //
+            // 【单位说明 —— 这里是 T22 以来最关键的坑】
+            // XML 里的 enrichSecondsBase/Advanced/Ultimate 写的是 86400 / 43200 / 1800，
+            // 语义是「24 小时 / 12 小时 / 0.5 小时」，也就是**游戏小时数 × 3600**。
+            // （用现实秒数表达小时数，是 T22 当时定的写法。）
+            //
+            // 但本引擎的时间单位是：
+            //   GenDate.TicksPerDay  = 60000 tick = 24 游戏小时
+            //   GenDate.TicksPerHour = 2500  tick = 1 游戏小时
+            // 所以「12 小时」= 12 × 2500 = 30000 tick，**不是** 43200 × 60 tick。
+            //
+            // 早先的写法 enrichElapsedSeconds += deltaTick / 60f 把它当现实秒攒，
+            // 于是 43200 秒要攒 43200×60 = 2592000 tick = 43 个游戏天才能转一格，
+            // 玩家跑一天当然一块地都没转（用户报的就是这个）。
+            //
+            // 现在统一换算成 tick 比较：needTicks = (enrichSeconds / 3600) × TicksPerHour。
+            // 二级 = 12h = 30000 tick = 0.5 个游戏天，符合「一天转两格」的直觉。
+            int nowTick = Find.TickManager.TicksGame;
+            if (enrichLastTick == int.MinValue || nowTick <= enrichLastTick)
             {
-                return false;
+                // 第一次攒，或时间倒退（读档 / 调试跳时间）：本次不计，只记下起点。
+                // 返回 true 让下一次结算走 60 tick，别等 300 tick 才来第二笔。
+                enrichLastTick = nowTick;
+                return true;
+            }
+            int deltaTicks = nowTick - enrichLastTick;
+            enrichLastTick = nowTick;
+            // 兜底：单次间隔异常大（比如刚读档后隔了很久）时封顶，
+            // 避免一次结算直接跳过好几格。1 游戏天够覆盖任何正常间隔。
+            if (deltaTicks > GenDate.TicksPerDay)
+            {
+                deltaTicks = GenDate.TicksPerDay;
+            }
+            enrichElapsedTicks += deltaTicks;
+
+            int needTicks = Props.EnrichTicksPerCell(Tier);
+            if (enrichElapsedTicks < needTicks)
+            {
+                return true;   // 正在攒，算「有活干」，下次仍走 60 tick
             }
 
             // 攒满：转换这一格，游标前进到下一格（下一格重新从 0 攒）
-            enrichElapsedSeconds = 0f;
+            enrichElapsedTicks = 0;
+            enrichLastTick = int.MinValue;
             enrichCursor++;
             map.terrainGrid.SetTerrain(cell, target);
             // SetTerrain 内部会经 DoTerrainChangedEffects 调 MapMeshDirty，无需手动刷新。
             FlashAmber(map, cell);
-            BotaniaDebug.Log($"[Botania] 丰饶花改良土壤：{cell} → {target.defName}（本档 {need:0} 秒/格）");
+            BotaniaDebug.Log($"[Botania] 丰饶花改良土壤：{cell} → {target.defName}（本档 {needTicks} tick = {needTicks / (float)GenDate.TicksPerHour:0.#} 游戏小时）");
             return true;
         }
 
@@ -2093,10 +2194,20 @@ namespace Botania
             Scribe_Values.Look(ref pendingCell, "botaniaFertilityPendingCell", IntVec3.Invalid);
             Scribe_Values.Look(ref pendingWork, "botaniaFertilityPendingWork", 0f);
 
-            // [T22] 改良土壤的进度：游标 + 当前格已攒秒数。
+            // [T22] 改良土壤的进度：游标 + 当前格已攒 tick 数。
             // enrichOrder 本身不存 —— 它由 grid + 花的位置确定性算出，读档后重建即可。
             Scribe_Values.Look(ref enrichCursor, "botaniaFertilityEnrichCursor", 0);
-            Scribe_Values.Look(ref enrichElapsedSeconds, "botaniaFertilityEnrichElapsed", 0f);
+            // 旧存档里存的是 float「秒」（键名 botaniaFertilityEnrichElapsed），
+            // 那份数据在单位修正前攒的，语义已不可信（当时把小时数当现实秒），
+            // 读进来只会让进度错乱，所以直接按 0 重算，不迁移。
+            Scribe_Values.Look(ref enrichElapsedTicks, "botaniaFertilityEnrichTicks", 0);
+            // enrichLastTick 不存档：它是「上次结算时刻」的瞬时量，读档后没有意义
+            // （存档里的 TicksGame 与读档后的连续），留着反而会让第一次结算算出巨大的 delta。
+            // 读档后按 int.MinValue 处理 = 重新起算，第一笔只记起点不攒 tick。
+            if (Scribe.mode == LoadSaveMode.LoadingVars)
+            {
+                enrichLastTick = int.MinValue;
+            }
 
             if (Scribe.mode == LoadSaveMode.LoadingVars)
             {
