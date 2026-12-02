@@ -64,7 +64,12 @@
         <advancedResearch>Botania_FuncAdvanced</advancedResearch>
         <ultimateResearch>Botania_FuncUltimate</ultimateResearch>
         <manaPerPlant>1500</manaPerPlant>
-        <settleIntervalTicks>180</settleIntervalTicks>
+        <!-- [T47] 进食间隔 180 -> 60（3 秒 -> 1 秒/株，3 倍速）。
+             用户反馈「噬草花工作太慢了」，指定是「吃得太慢（间隔太长）」。
+             ProducePerSettle 里 ticks 参数完全没用、固定返回 manaPerPlant，
+             所以缩短间隔**不减少每株魔力**，只是吃得更快。
+             mealsPerBatch / restTicks 保持不动（用户没提消化）。 -->
+        <settleIntervalTicks>60</settleIntervalTicks>
         <mealsPerBatch>10</mealsPerBatch>
         <restTicks>1800</restTicks>
         <radius>6</radius>

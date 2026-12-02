@@ -129,11 +129,14 @@ namespace Botania
 
             // 基类配置：
             //   radius = 6            —— 送魔力池的半径（旧版 poolRadius，旧值 6）
-            //   settleIntervalTicks   —— 两顿之间隔 180 tick = 3 秒（旧版 ticksBetweenMeals）
+            //   settleIntervalTicks   —— 两顿之间隔 60 tick = 1 秒
+            //                            （旧版 ticksBetweenMeals 是 180；[T47] 用户反馈吃得太慢，
+            //                             降到 60，3 倍速。ProducePerSettle 里 ticks 参数不参与计算，
+            //                             固定返回 manaPerPlant，所以不影响每株魔力产出。）
             //   bufferCapacity = 0    —— 不缓冲：吃一株直接送池，送不进就损失（旧版行为）
             //   feedRelays = false    —— 只喂魔力池，不喂中继塔（旧版行为）
             radius = 6f;
-            settleIntervalTicks = 180;
+            settleIntervalTicks = 60;
             bufferCapacity = 0f;
             feedRelays = false;
             saveKeyPrefix = "botaniaBlightEater";
