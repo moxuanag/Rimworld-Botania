@@ -205,11 +205,11 @@ namespace Botania
                     {
                         continue;
                     }
-                    // 玩家手动禁用的物品不动，避免偷走不该动的库存
-                    if (thing.IsForbidden(Faction.OfPlayerSilentFail))
-                    {
-                        continue;
-                    }
+                    // [T49] 玩家手动禁用的物品**照样转化**。
+                    // 用户要求「被禁用的材料也可以正常被白雏菊和精灵门的正常转化」。
+                    // 禁用（Forbidden）原本是「别让小人搬走」的意思，
+                    // 但白雏菊不是搬运 —— 它就地转化，材料本来也不会被搬去别处，
+                    // 所以禁用与否不该影响它。这里刻意不判 IsForbidden。
                     ManaConversionRule rule = ManaTransmutation.FindRule(Props.rules, thing.def);
                     if (rule == null || thing.stackCount < rule.count)
                     {
@@ -228,7 +228,7 @@ namespace Botania
         /// [T3] 扫描 InputSearchCells()（1x1 外扩 1 格 = 相邻 8 格，含斜角），
         /// 收集本轮所有满足条件的堆。过滤条件与旧版 TryFindInput 逐条一致：
         ///   · 地上物品（ParentHolder is Map）；
-        ///   · 未被玩家禁用（!IsForbidden）；
+        ///   · [T49] 不再要求「未被玩家禁用」—— 禁用的材料照样转化；
         ///   · 匹配某条 rules 且堆叠数 >= rule.count。
         /// 一轮只在这里扫一次图（AGENTS.md §6 节流只一处，不新增 tick 计数）。
         /// </summary>
@@ -255,11 +255,7 @@ namespace Botania
                     {
                         continue;
                     }
-                    // [T3] 玩家手动禁用的物品不动，避免偷走不该动的库存
-                    if (thing.IsForbidden(Faction.OfPlayerSilentFail))
-                    {
-                        continue;
-                    }
+                    // [T49] 玩家手动禁用的物品**照样转化**（理由同 TryFindInput）。
                     ManaConversionRule rule = ManaTransmutation.FindRule(Props.rules, thing.def);
                     if (rule == null || thing.stackCount < rule.count)
                     {

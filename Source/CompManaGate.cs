@@ -408,10 +408,10 @@ namespace Botania
                     {
                         continue;
                     }
-                    if (thing.IsForbidden(Faction.OfPlayerSilentFail))
-                    {
-                        continue;
-                    }
+                    // [T49] 玩家手动禁用的材料**照样进转化**。
+                    // 用户要求「被禁用的材料也可以正常被白雏菊和精灵门的正常转化」。
+                    // 禁用只是「别让小人搬走」，而精灵门是就地吞材料、就地出产物，
+                    // 不存在「搬走库存」的问题。
                     result.Add(thing);
                 }
             }
