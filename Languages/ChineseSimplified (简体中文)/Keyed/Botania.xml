@@ -404,5 +404,6 @@
   <Botania.HealingBloom.Inspect>等级 {0} · 包扎中 {1} 人 · 光环覆盖 {2} 人</Botania.HealingBloom.Inspect>
   <Botania.HealingBloomWorking>正在包扎与照顾伤员</Botania.HealingBloomWorking>
   <Botania.HealingBloomNoMana>魔力不足，疗愈停摆</Botania.HealingBloomNoMana>
+  <Botania.HealingBloom.NoNetwork>不在魔力网络中</Botania.HealingBloom.NoNetwork>
 
 </LanguageData>

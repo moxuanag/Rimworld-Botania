@@ -134,6 +134,12 @@ namespace Botania
             {
                 RunCycle();
             }
+            else
+            {
+                // 关掉时不会跑 RunCycle、也就不会碰 TryPay / FindSource，
+                // 主动把魔力状态刷成真实值，否则面板会一直显示上一次的结果。
+                Core.RefreshManaState();
+            }
             bool worked = want && lastRepaired > 0f;
             // 关掉时也保持同一节奏（老行为：每 60 tick 看一次，不做额外退避）
             Core.ScheduleNext(worked);

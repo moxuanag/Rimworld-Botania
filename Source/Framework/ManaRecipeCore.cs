@@ -178,12 +178,17 @@ namespace Botania
             if (!CanWork)
             {
                 // 与迁移前的白雏菊一致：关掉时连计时都不推进（不排程，重新打开后马上结算一次）。
+                // 但魔力状态仍要刷成真实值，否则面板会一直显示上一次的「没有魔力」。
+                Core.RefreshManaState();
+                NotifyManaStateChanged();
                 return false;
             }
 
             Thing input;
             if (!TryFindInput(out input) || input == null)
             {
+                // 没有输入时不会调 TryPay，同样要主动刷新，否则 HasMana 会陈旧。
+                Core.RefreshManaState();
                 ScheduleNextCycle(false, false);
                 NotifyManaStateChanged();
                 OnSettled(false);

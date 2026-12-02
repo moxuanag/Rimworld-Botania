@@ -301,7 +301,9 @@ namespace Botania
         {
             if (!CanWork)
             {
-                // 关闭时连计时都不推进（与旧版一致）
+                // 关闭时连计时都不推进（与旧版一致）。
+                // 但魔力状态仍要刷成真实值，否则面板会一直显示上一次的「没有魔力」。
+                Core.RefreshManaState();
                 return false;
             }
 
@@ -309,6 +311,13 @@ namespace Botania
             bool foundInput = batch.Count > 0;
             bool anyPaid = false;
             bool anyConverted = false;
+
+            // 没有输入时下面的循环体一次都不跑，TryPay 也就不会被调用 →
+            // HasMana 会停在上一次的值。这里主动刷一次。
+            if (!foundInput)
+            {
+                Core.RefreshManaState();
+            }
 
             for (int i = 0; i < batch.Count; i++)
             {

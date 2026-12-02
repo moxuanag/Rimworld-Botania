@@ -140,6 +140,9 @@ namespace Botania
                 {
                     FinishIngot();
                 }
+                // 凝聚中不碰魔力（开炉时已付过），但仍要把状态刷成真实值，
+                // 否则面板会一直停在开炉那一刻的结果。
+                Core.RefreshManaState();
             }
             else
             {
@@ -157,14 +160,19 @@ namespace Botania
         {
             if (!WantsWork())
             {
+                // 没开工条件时不会碰 FindSource，主动刷一次魔力状态，
+                // 否则面板会一直显示上一次的「没有魔力」。
+                Core.RefreshManaState();
                 return false;
             }
             IManaSource source = Core.FindSource(DeviceProps.manaPerWork - DeviceProps.manaTolerance);
             if (source == null)
             {
+                Core.SetHasMana(false);
                 return false;
             }
             source.DrainMana(DeviceProps.manaPerWork);
+            Core.SetHasMana(true);
             DoWork(DeviceProps.workIntervalTicks);
             return true;
         }

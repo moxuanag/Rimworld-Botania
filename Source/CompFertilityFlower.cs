@@ -1115,9 +1115,13 @@ namespace Botania
             }
 
             // 三态门控 ①：连魔力源都没有（断网 / 没池子）→ 停工，不攒预算。
-            if (Core.FindSource(0f) == null)
+            //
+            // 这里用 RefreshManaState 统一刷新（网络可达 且 池中有魔才算有魔力），
+            // 而不是只看「有没有网」：早先只在无网时 SetHasMana(false)，
+            // 有网但池子空的情况会被误显示成「正在工作」。
+            Core.RefreshManaState();
+            if (!Core.HasMana)
             {
-                Core.SetHasMana(false);
                 Core.ScheduleNext(false);
                 return false;
             }

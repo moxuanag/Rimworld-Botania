@@ -218,6 +218,9 @@ namespace Botania
         protected override bool SettleOnce()
         {
             bool completed = TickGate();
+            // TickGate 在「关着 / 没材料 / 没配方」时会提前 return，不会碰 TryPay，
+            // 主动刷一次魔力状态，避免面板显示陈旧的「没有魔力」。
+            Core.RefreshManaState();
             // 成功/失败间隔都是 1 tick（构造里设死），与旧版「每 tick 走一次」逐 tick 等价。
             Core.ScheduleNext(completed);
             return completed;

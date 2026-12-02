@@ -122,6 +122,9 @@ namespace Botania
             List<Pawn> targets = CollectTargets(map);
             // 旧版 Recharge 内部会再看一遍「范围内有没有敌人」，等价于这里的 targets.Count == 0。
             bool worked = targets.Count == 0 ? Recharge() : Pulse(map, targets);
+            // Recharge / Pulse 内部可能走到 TryPayMana 也可能不走到，
+            // 统一按真实网络状态刷新一次，避免面板显示陈旧的「没有魔力」。
+            Core.RefreshManaState();
             // 旧行为：不管打没打、缺不缺魔、有没有目标，下一次都固定 60 tick 后
             // （workIntervalTicks == retryIntervalTicks == 60）。
             Core.ScheduleNext(worked);

@@ -118,6 +118,9 @@ namespace Botania
         protected override bool SettleOnce()
         {
             bool paid = SettleCycle();
+            // SettleCycle 在「没有受影响的人」时会提前 return，不会碰 TryPay，
+            // 主动刷一次魔力状态，避免面板显示陈旧的「没有魔力」。
+            Core.RefreshManaState();
             // 成功/失败间隔都是 60 tick（构造里两个都设成 60），与旧版固定节奏一致。
             Core.ScheduleNext(paid);
             return paid;

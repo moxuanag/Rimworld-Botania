@@ -167,6 +167,45 @@ namespace Botania
         }
 
         /// <summary>
+        /// 只探测、不扣款地刷新 <see cref="HasMana"/>。
+        ///
+        /// <para><b>为什么需要这个口子</b></para>
+        /// <see cref="HasMana"/> 原本的唯一更新点是 <see cref="TryPay"/> /
+        /// <see cref="TryPayUpTo"/>，而它们只在**真的要付钱**时才被调用。
+        /// 于是任何「这一轮不需要付款」的路径都会让 HasMana 停在上一次的值：
+        /// <list type="bullet">
+        ///   <item>基类 <see cref="SettleOnce"/> 里的 <c>wants &amp;&amp; Core.TryPay(...)</c>：
+        ///         <c>WantsWork()</c> 返回 false 时短路，TryPay 不执行；</item>
+        ///   <item>愈伤花覆写 SettleOnce：范围内没人受伤时 DoTend 一次都不跑；</item>
+        ///   <item>转化器 / 配方设备：<c>!CanWork</c> 或没有输入时提前 return。</item>
+        /// </list>
+        /// 而 HasMana 又是**存档字段**，读档后同样不会自己变正。
+        /// 结果就是用户报的：花明明在魔力网络里、池子里也有魔力，面板却一直写「没有魔力」。
+        ///
+        /// <para><b>判定口径</b></para>
+        /// 用 <c>FindSource(0f)</c>（只判「本格是否落在某个已连接节点的覆盖圆内」）
+        /// 拿到网络，再看池子余额是否 &gt; 0：
+        ///   · 网络不可达 → false（真的没网）
+        ///   · 网络可达但池子空了 → false（有网没魔）
+        ///   · 网络可达且池里有魔 → true
+        /// 这正是玩家关心的「现在能不能干活」。
+        ///
+        /// 注意**不能**用 <c>FindSource(needAtLeast)</c>：那个按「够不够付某一笔」返回 null，
+        /// 会把「有魔力但不够付这一次」误判成「没有魔力」。
+        /// </summary>
+        public void RefreshManaState()
+        {
+            Thing parent = Parent;
+            if (parent == null || parent.Map == null)
+            {
+                HasMana = false;
+                return;
+            }
+            IManaSource probe = FindSource(0f);
+            HasMana = probe != null && probe.ManaAmount > 0f;
+        }
+
+        /// <summary>
         /// 尝试支付 amount 点魔力。**凑够才扣**——魔力不足时一点不抽，
         /// 避免把池子抽干却干不成活（旧版 Fluxfield 踩过这个坑）。
         ///
@@ -341,6 +380,13 @@ namespace Botania
         protected virtual bool SettleOnce()
         {
             bool wants = WantsWork();
+            // 不干活时（关着 / 没目标）也要把魔力状态刷成真实值，
+            // 否则 `wants && TryPay(...)` 的短路会让 HasMana 永远停在上一次的结果，
+            // 面板就会一直显示「没有魔力」——哪怕网络里满是魔力。
+            if (!wants)
+            {
+                Core.RefreshManaState();
+            }
             bool paid = wants && Core.TryPay(ManaPerWork);
             if (paid)
             {

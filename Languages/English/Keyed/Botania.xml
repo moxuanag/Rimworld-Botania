@@ -404,6 +404,7 @@
   <Botania.HealingBloom.Inspect>Tier {0} · tending {1} · aura on {2}</Botania.HealingBloom.Inspect>
   <Botania.HealingBloomWorking>Tending and caring for the wounded</Botania.HealingBloomWorking>
   <Botania.HealingBloomNoMana>Not enough mana; healing has stopped</Botania.HealingBloomNoMana>
+  <Botania.HealingBloom.NoNetwork>Not inside a mana network</Botania.HealingBloom.NoNetwork>
 
   <!-- [T8] 异色花瓣配方消耗魔力 -->
 </LanguageData>

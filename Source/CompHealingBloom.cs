@@ -220,6 +220,19 @@ namespace Botania
         {
             bool anyPaid = false;
 
+            // 0) 刷新「是否有魔力」的显示状态。
+            //
+            // 【为什么必须在这里单独刷一次】
+            // HasMana 的唯一更新点是 Core.TryPay / TryPayUpTo，而它们只在**真的要付钱**
+            // 时才被调用。愈伤花的问题是：范围内没人受伤时，下面的 DoTend 一次都不会跑，
+            // TryPay 也就一次都不会调用 → HasMana 永远停在上一次的值（可能是 false）。
+            // 而它又是存档字段（botaniaHealingBloomHasMana），读档后同样不会自己变。
+            // 结果就是：花明明在网络里、池子里也有魔力，面板却一直写「没有魔力」。
+            //
+            // 判定口径见 ManaDeviceCore.RefreshManaState：
+            // 网络可达 且 池中余额 > 0 才算「有魔力」。
+            Core.RefreshManaState();
+
             // 1) 包扎：收集目标 → 每人独立累积工作量 → 满 600 扣 200 并 Tended
             List<Pawn> patients = CollectPatients();
             for (int i = 0; i < patients.Count; i++)
@@ -996,6 +1009,26 @@ namespace Botania
             // 当前等级的包扎质量（0.36 / 0.70 / 1.00）。用原版 TendQuality 键，避免改 Keyed（本任务写域外）。
             string qualityLine = "TendQuality".Translate() + ": " + TendQuality.ToString("F2");
             mine = mine + "\n" + qualityLine;
+
+            // 实际可用的魔力数值。
+            //
+            // 为什么要单独显示这一行：基类那行只有「正在工作 / 没有魔力」两个状态，
+            // 玩家没法区分「真的没网」「有网但池子空了」「够不够付这一次」。
+            // 显示池子余额能一眼看出问题出在哪。
+            // 用 FindSource(0f) 而不是 FindSource(needAtLeast)：后者会按「够不够付某一笔」
+            // 返回 null，把「有魔力但不够付这一次」误显示成「没魔力」。
+            IManaSource source = Core.FindSource(0f);
+            if (source == null)
+            {
+                mine = mine + "\n" + "Botania.HealingBloom.NoNetwork".Translate();
+            }
+            else
+            {
+                mine = mine + "\n" + "Botania.ManaStored".Translate(
+                    source.ManaAmount.ToString("F0"),
+                    source.FreeSpace.ToString("F0"));
+            }
+
             return baseStr.NullOrEmpty() ? mine : baseStr + "\n" + mine;
         }
 
