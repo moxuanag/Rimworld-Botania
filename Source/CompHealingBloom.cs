@@ -584,9 +584,23 @@ namespace Botania
                 // 记录跳过原因；null 表示通过全部检查、应当搬运。各分支保持原有互斥短路语义。
                 string skip = null;
                 // ② 倒地（用户需求：只要是倒地的都搬运，不看有没有伤口）
+                //    但「天生倒地」的生命阶段要单独处理：
+                //    LifeStageDef.alwaysDowned = true 的阶段（人类婴儿 HumanlikeBaby、
+                //    部分动物幼崽），Pawn.Downed 恒为 true，与伤情无关。
+                //    所以健康的婴儿也在 SpawnedDownedPawns 里、也满足 !pawn.Downed == false，
+                //    不加判断就会把满地健康的婴儿一趟趟搬回花边（用户报的就是这个）。
+                //    引擎自己所有用到 Downed 的地方都配 LifeStageUtility.AlwaysDowned 排除，
+                //    见 HealthUtility.cs:40、Alert_NeedDoctor.cs:40、Caravan.cs:595 等。
+                //    这里不能一律跳过——真正受伤的婴儿仍然要救，所以只在「确实需要医疗」时才搬。
+                //    判据照 WorkGiver_RescueDowned.HasJobOnThing 对婴儿的处理：
+                //    CanSuckle 的婴儿要先过 HealthAIUtility.ShouldSeekMedicalRest 才肯搬。
                 if (!pawn.Downed)
                 {
                     skip = "未倒地";
+                }
+                else if (LifeStageUtility.AlwaysDowned(pawn) && !NeedsMedicalHelp(pawn))
+                {
+                    skip = "天生倒地且无需医疗（健康婴儿/幼崽）";
                 }
                 // ③ 位于居住区
                 else if (!map.areaManager.Home[pawn.Position])
@@ -609,7 +623,7 @@ namespace Botania
                     skip = "飞行中";
                 }
 
-                BotaniaDebug.Log($"[Botania] 愈伤花搬运: {pawn.LabelShort} Downed={pawn.Downed} Home={map.areaManager.Home[pawn.Position]} Faction={AllowedByFaction(pawn)} InRange={InAnyHealingRange(pawn)} Flying={haulAnims.Exists(a => a.pawn == pawn)} → {(skip == null ? "搬运" : "跳过:" + skip)}");
+                BotaniaDebug.Log($"[Botania] 愈伤花搬运: {pawn.LabelShort} Downed={pawn.Downed} AlwaysDowned={LifeStageUtility.AlwaysDowned(pawn)} Home={map.areaManager.Home[pawn.Position]} Faction={AllowedByFaction(pawn)} InRange={InAnyHealingRange(pawn)} Flying={haulAnims.Exists(a => a.pawn == pawn)} → {(skip == null ? "搬运" : "跳过:" + skip)}");
                 if (skip != null)
                 {
                     continue;
@@ -626,6 +640,33 @@ namespace Botania
             {
                 StartHaul(downed[i]);
             }
+        }
+
+        /// <summary>
+        /// 「天生倒地」的小人（婴儿 / 幼崽）是否真的需要医疗。
+        ///
+        /// 为什么只对 AlwaysDowned 的人调这个：普通小人 !Downed 就说明它确实倒下了，
+        /// 按用户需求（「只要是倒地的都搬」）一律搬；而婴儿恒为 Downed，这个信号没有意义，
+        /// 必须换成「有没有伤 / 有没有病」来判断。
+        ///
+        /// 判据对齐原版 WorkGiver_RescueDowned.HasJobOnThing 对婴儿的处理：
+        ///   CanSuckle 的婴儿 —— 要求 HealthAIUtility.ShouldSeekMedicalRest(pawn2)
+        ///   非 CanSuckle 的  —— 走普通 FindBed 流程（这里不需要，我们只判断要不要搬）
+        /// ShouldSeekMedicalRest 覆盖：急需包扎 / 有需要处理的伤 / 已在愈合的伤 / 有可免疫未免疫的病。
+        /// </summary>
+        private static bool NeedsMedicalHelp(Pawn pawn)
+        {
+            if (pawn?.health == null)
+            {
+                return false;
+            }
+            // 有伤口待包扎、有疤、有断肢——这三种花能治，值得搬
+            if (pawn.health.HasHediffsNeedingTend() || HasScar(pawn) || HasMissingPart(pawn))
+            {
+                return true;
+            }
+            // 兜底走原版判据：在愈合的伤、可免疫未免疫的病、临产等
+            return HealthAIUtility.ShouldSeekMedicalRest(pawn);
         }
 
         /// <summary>该伤员是否已在任意一朵愈伤花（含自己）的医疗半径内。含自己在内，避免原地打转。</summary>
