@@ -52,7 +52,17 @@
     </costList>
     <comps>
       <li Class="Botania.CompProperties_ManaBlightEater">
+        <!-- [T46] 找病株半径改为三档：6 / 7 / 8。
+             丰饶花是 5 / 6 / 7，公式为 radius + radiusAdvancedBonus + radiusUltimateBonus
+             （CompFertilityFlower.cs:196-208，两个 bonus 都是**增量**、不是累计值）。
+             按用户要求「每一级都比丰饶花半径大 1 格」，这里基准取 6，
+             进阶 +1 -> 7，终极再 +1 -> 8。
+             档位研究沿用丰饶花那两条：Botania_FuncAdvanced / Botania_FuncUltimate。 -->
         <plantRadius>6</plantRadius>
+        <radiusAdvancedBonus>1</radiusAdvancedBonus>
+        <radiusUltimateBonus>1</radiusUltimateBonus>
+        <advancedResearch>Botania_FuncAdvanced</advancedResearch>
+        <ultimateResearch>Botania_FuncUltimate</ultimateResearch>
         <manaPerPlant>1500</manaPerPlant>
         <settleIntervalTicks>180</settleIntervalTicks>
         <mealsPerBatch>10</mealsPerBatch>
@@ -60,6 +70,8 @@
         <radius>6</radius>
       </li>
       <li Class="Botania.CompProperties_RadiusRing">
+        <!-- 这里的 6 只是兜底：CompManaBlightEater 实现了 IDynamicRingRadius，
+             选中时 CompRadiusRing 会优先问它，实际画的是当前档位半径 6/7/8。 -->
         <radius>6</radius>
       </li>
     </comps>
