@@ -115,7 +115,7 @@
       <Mass>2</Mass>
       <Flammability>1.0</Flammability>
       <Beauty>1</Beauty>
-      <MarketValue>210</MarketValue>
+      <MarketValue>147</MarketValue>
     </statBases>
     <building>
       <destroySound>BuildingDestroyed_Soft_Small</destroySound>
@@ -156,6 +156,55 @@
     <uiOrder>3208</uiOrder>
   </ThingDef>
 
-  
+<!--
+    [T53] 旧存档兼容占位。
+    T48 把「吃作物」并进丰饶花后删掉了 BlightEater，
+    但老存档里还有它的实例。Def 消失会让读档报
+      Could not load reference to Verse.ThingDef named Botania_BlightEater
+    并连带触发一串 NullReferenceException，丢掉存档里那个位置的东西。
+
+    这里加回一个**只能存在于旧存档、无法新建**的占位 Def。
+    刻意不写这些字段，因为它们会引用已删除的 Def 而再次报错：
+      · researchPrerequisites（Botania_BlightEaterStudy 已删）
+      · designatorDropdown（Botania_ManaFlowers 分组不再收录它）
+      · designationCategory（没有分类 = 建造菜单里不出现）
+      · comps（CompManaBlightEater 已删）
+    新开档永远不会出现它；旧存档里那株可以正常拆除。
+  -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>Botania_BlightEater</defName>
+    <label>噬草花（旧存档残留）</label>
+    <description>这是旧版本留下的噬草花。她的活已经交给丰饶花，本体不再做任何事。
+
+可以安全拆除，不会损失任何东西。</description>
+    <thingClass>Building</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <graphicData>
+      <texPath>Things/Building/Botania/BlightEater</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1,1)</drawSize>
+      <shadowData>
+        <volume>(0.6,0.3,0.6)</volume>
+      </shadowData>
+    </graphicData>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.15</fillPercent>
+    <rotatable>false</rotatable>
+    <blockWind>false</blockWind>
+    <castEdgeShadows>false</castEdgeShadows>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <size>(1,1)</size>
+    <statBases>
+      <MaxHitPoints>80</MaxHitPoints>
+      <WorkToBuild>500</WorkToBuild>
+      <Mass>2</Mass>
+      <Flammability>1.0</Flammability>
+    </statBases>
+    <building>
+      <destroySound>BuildingDestroyed_Stone_Small</destroySound>
+    </building>
+  </ThingDef>
 
 </Defs>

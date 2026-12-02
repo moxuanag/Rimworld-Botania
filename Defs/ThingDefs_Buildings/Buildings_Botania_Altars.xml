@@ -65,14 +65,8 @@
         <cooldownTicks>3600</cooldownTicks>
         <spawnRadius>6</spawnRadius>
         <costList>
-          <li>
-            <thingDef>Botania_PixieDust</thingDef>
-            <count>20</count>
-          </li>
-          <li>
-            <thingDef>Botania_ElementiumIngot</thingDef>
-            <count>5</count>
-          </li>
+          <Botania_PixieDust>20</Botania_PixieDust>
+          <Botania_ElementiumIngot>5</Botania_ElementiumIngot>
         </costList>
       </li>
       <li Class="Botania.CompProperties_RadiusRing">
@@ -132,14 +126,8 @@
         <cooldownTicks>4800</cooldownTicks>
         <spawnRadius>6</spawnRadius>
         <costList>
-          <li>
-            <thingDef>Botania_TerrasteelIngot</thingDef>
-            <count>20</count>
-          </li>
-          <li>
-            <thingDef>Botania_GaiaCore</thingDef>
-            <count>1</count>
-          </li>
+          <Botania_TerrasteelIngot>20</Botania_TerrasteelIngot>
+          <Botania_GaiaCore>1</Botania_GaiaCore>
         </costList>
       </li>
       <li Class="Botania.CompProperties_RadiusRing">

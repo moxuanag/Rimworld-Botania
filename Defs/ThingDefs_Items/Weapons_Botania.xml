@@ -444,6 +444,13 @@
       <shadowSize>0.4</shadowSize>
       <arcHeightFactor>2</arcHeightFactor>
       <explosionRadius>1.9</explosionRadius>
+      <!-- [T53] 补爆炸音效。Projectile_Explosive.Explode() 里
+             SoundDef soundExplode = def.projectile.soundExplode;
+           不写就是 null，传给 GenExplosion.DoExplosion 后
+           Explosion.PlayExplosionSound(null) 每炸一次报一条
+           "Tried to PlayOneShot with null SoundDef"。
+           用 Explosion_Rocket：原版 Proj_Rocket 用的同一个，小型爆炸音。 -->
+      <soundExplode>Explosion_Rocket</soundExplode>
     </projectile>
   </ThingDef>
 

@@ -29,6 +29,18 @@ namespace Botania
         private static readonly float[] PhaseShields = { 300f, 400f, 500f };
         private static readonly float[] PhaseThresholds = { 0.66f, 0.33f };
 
+        /// <summary>
+        /// 贴图的整体上移量（格）。必须与 Defs/ThingDefs_Races/Races_Botania_Gaia.xml
+        /// 里 bodyGraphicData 的 drawOffset.z 保持一致。
+        ///
+        /// 为什么需要这个常量：
+        ///   drawOffset 只影响 base.DrawAt（贴图本体），
+        ///   而手臂/冲击环等表现层是用 Graphics.DrawMesh 按 drawLoc 单独画的，
+        ///   不会自动跟着贴图移动。所以这里要手动加同一个偏移。
+        /// 改贴图偏移时，这两个地方要一起改。
+        /// </summary>
+        public const float GraphicOffsetZ = 1.58f;
+
         // 原版护盾腰带用的那张气泡贴图
         private static readonly Material BubbleMat =
             MaterialPool.MatFrom("Other/ShieldBubble", ShaderDatabase.Transparent);
@@ -2329,12 +2341,17 @@ namespace Botania
 
             try
             {
-                DrawArms(drawLoc + bodyOffset, dir, armSwing);
-                DrawEarthWrathShockwave(drawLoc, dir);
-                DrawPhaseIntro(drawLoc);
-                DrawLeapGhost(drawLoc);
-                DrawSilenceOverlay(drawLoc);
-                DrawShieldBubble(drawLoc);
+                // [T53] 表现层统一加 GraphicOffsetZ：
+                //   贴图（base.DrawAt）靠 GraphicData.drawOffset 上移，
+                //   手臂/冲击环/护盾这些 DrawMesh 绘制不会自动跟随，
+                //   必须手动加同一个量，否则会和身体错开。
+                Vector3 visualOffset = new Vector3(0f, 0f, GraphicOffsetZ);
+                DrawArms(drawLoc + bodyOffset + visualOffset, dir, armSwing);
+                DrawEarthWrathShockwave(drawLoc + visualOffset, dir);
+                DrawPhaseIntro(drawLoc + visualOffset);
+                DrawLeapGhost(drawLoc + visualOffset);
+                DrawSilenceOverlay(drawLoc + visualOffset);
+                DrawShieldBubble(drawLoc + visualOffset);
             }
             catch (Exception e)
             {

@@ -105,7 +105,7 @@
                所以对动物类 pawn，bodyGraphicData 里写 drawOffset 是生效的。
                下方粒子（y=198~247）会一起上移，正好落在格子中心下方 0.1~0.8 格，
                呈现「脚下飘散」的效果。 -->
-          <drawOffset>(0, 0, 1.08)</drawOffset>
+          <drawOffset>(0, 0, 1.58)</drawOffset>
           <shadowData>
             <volume>(1.1, 1.5, 1.1)</volume>
           </shadowData>
