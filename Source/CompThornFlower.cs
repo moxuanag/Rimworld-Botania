@@ -70,41 +70,14 @@ namespace Botania
         /// <summary>2 级起是否消化尸体。</summary>
         public bool devourCorpses = true;
 
-        /// <summary>
-        /// 吃完**一整具**尸体需要多少游戏天（默认 1 天）。
-        ///
-        /// <para>为什么按「整具」而不是「每口」配：不同种族的可吃部位数差很多
-        /// （人类 39 块、松鼠十几块），按每口配会让大尸体吃很久、小尸体一口吞。
-        /// 按整具配则不管什么尸体都是同样的总时长，玩家感知一致。</para>
-        ///
-        /// <para>实现上会换算成「每口耗时」：<c>天数 × 60000 ÷ 部位数</c>，
-        /// 再向下取整到 <see cref="CompProperties_ManaDevice.workIntervalTicks"/> 的整数倍
-        /// （因为进度是按结算间隔累加的）。人类尸体 1 天 ≈ 39 口 × 1530 tick = 59670 tick。</para>
-        /// </summary>
-        public float devourDaysPerCorpse = 1f;
+        /// <summary>消化一具尸体要多少 tick（5000 = 约 2 小时游戏时间，与预兆树一致）。</summary>
+        public int devourTicksPerCorpse = 5000;
 
         /// <summary>每消化一具尸体消耗的魔力。</summary>
         public float manaPerCorpse = 200f;
 
-        /// <summary>
-        /// [T35] 消化时在尸体脚下生成的 Mote（可空）。
-        /// 注意：这是**每一口**的反馈，不是整具尸体的。
-        /// </summary>
+        /// <summary>消化时在尸体脚下生成的 Mote（可空）。</summary>
         public ThingDef devourMote;
-
-        /// <summary>
-        /// [T36] 咬下一块时的效果器（肉爆 + 声音），默认复用原版
-        /// <c>EffecterDefOf.MeatExplosionSmall</c>。
-        /// 这是核心库的 def，不依赖异象 DLC。
-        /// </summary>
-        public EffecterDef devourBiteEffecter;
-
-        /// <summary>
-        /// [T36] 消化过程中持续飘出的飞溅效果器（默认复用预兆树同款
-        /// <c>EffecterDefOf.HarbingerTreeWillConsume</c> 的思路，但用原版肉沫）。
-        /// 留空则不加持续反馈。
-        /// </summary>
-        public EffecterDef devourSplashEffecter;
 
         /// <summary>
         /// [T35] 消化期间缠在尸体上的藤蔓 Mote（可空）。
@@ -156,9 +129,9 @@ namespace Botania
             {
                 yield return "thorn flower: manaCapacity 不能为负";
             }
-            if (devourDaysPerCorpse <= 0f)
+            if (devourTicksPerCorpse <= 0)
             {
-                yield return "thorn flower: devourDaysPerCorpse 必须大于 0";
+                yield return "thorn flower: devourTicksPerCorpse 必须大于 0";
             }
             if (manaPerCorpse < 0f)
             {
@@ -525,63 +498,13 @@ namespace Botania
         // ==================================================================
 
         /// <summary>
-        /// 咬一口需要多少 tick，按当前尸体的**剩余可吃部位数**动态算。
+        /// 每 60 tick 推进一次消化。返回本次是否真的做了事（供 ScheduleNext 走快路径）。
         ///
-        /// <para>公式：<c>devourDaysPerCorpse × 60000 ÷ 部位总数</c>，
-        /// 再向下取整到 <c>workIntervalTicks</c> 的整数倍。</para>
-        ///
-        /// <para>为什么用「部位总数」而不是「剩余数」做分母：总数固定，
-        /// 每口耗时也就固定，进度条匀速走；如果用剩余数，越吃越快，手感很怪。</para>
-        ///
-        /// <para>为什么必须取整到结算间隔：进度是按 <c>workIntervalTicks</c> 累加的，
-        /// 不取整的话最后一口会卡在「进度永远差一点点」的状态，
-        /// 得再等一个整间隔才触发 —— 那会多出最多一整个间隔的空转。
-        /// 向下取整保证「天数 ≤ 配置值」。</para>
+        /// <para>为什么进度按 <c>workIntervalTicks</c> 累加而不是按真实 tick：
+        /// 本花的 workIntervalTicks == retryIntervalTicks == 60，结算间隔恒定，
+        /// 不存在丰饶花那种「攒进度时被拖到 300 tick」的问题（[T28] 踩过）。
+        /// 这里直接加 DeviceProps.workIntervalTicks 即可，语义清晰。</para>
         /// </summary>
-        private int TicksPerBite(Pawn inner)
-        {
-            int interval = Mathf.Max(1, DeviceProps.workIntervalTicks);
-            int total = CountOutsideParts(inner);
-            if (total <= 0)
-            {
-                return interval;
-            }
-            float perBite = Props.devourDaysPerCorpse * GenDate.TicksPerDay / total;
-            int ticks = Mathf.FloorToInt(perBite / interval) * interval;
-            // 至少一个结算间隔，否则 devourProgress 永远攒不满
-            return Mathf.Max(interval, ticks);
-        }
-
-        /// <summary>
-        /// 数这具尸体原本有多少块可吃的外部部位（按 BodyDef 静态算，不看当前缺失状态）。
-        /// 用来做「每口耗时」的分母 —— 必须固定，不能随进食减少。
-        /// </summary>
-        private static int CountOutsideParts(Pawn pawn)
-        {
-            if (pawn?.RaceProps?.body == null)
-            {
-                return 0;
-            }
-            BodyPartRecord corePart = pawn.RaceProps.body.corePart;
-            int n = 0;
-            foreach (BodyPartRecord part in pawn.RaceProps.body.AllParts)
-            {
-                if (part.depth != BodyPartDepth.Outside)
-                {
-                    continue;
-                }
-                if (part.def != null && part.def.conceptual)
-                {
-                    continue;
-                }
-                if (part == corePart)
-                {
-                    continue;
-                }
-                n++;
-            }
-            return n;
-        }
         private bool DevourCorpses(Map map)
         {
             // 目标失效（被搬走 / 被烧掉 / 被别人吃了）→ 立刻换一个，不浪费这一次结算
@@ -606,22 +529,21 @@ namespace Botania
             EnsureDevourVineMote();
 
             // 攒进度：每结算一次加一个结算间隔
-            int perBite = TicksPerBite(devourTarget.InnerPawn);
             devourProgress += DeviceProps.workIntervalTicks;
-            if (devourProgress < perBite)
+            if (devourProgress < Props.devourTicksPerCorpse)
             {
-                // 还没到下一口，发个提示 Mote 让玩家看得出在啃
+                // 还没吃完，发个提示 Mote 让玩家看得出在啃
                 if (Props.devourMote != null && devourTarget.Spawned)
                 {
                     MoteMaker.MakeStaticMote(devourTarget.Position, map, Props.devourMote, 1f);
                 }
-                return true;    // 算「有活干」，保持快路径
+                return true;    // 算「有活干」，保持 60 tick 快路径
             }
 
             // 攒满：先付魔力（凑够才扣，付不起就停在满进度等魔力）
             if (!Core.TryPay(Props.manaPerCorpse))
             {
-                devourProgress = perBite;    // 封顶，来魔后立刻吃
+                devourProgress = Props.devourTicksPerCorpse;    // 封顶，来魔后立刻吃
                 return false;
             }
 
@@ -721,9 +643,6 @@ namespace Botania
             missing.lastInjury = HediffDefOf.Digested;
             inner.health.AddHediff(missing);
 
-            // [T36] 咬下瞬间的反馈：肉爆 + 声音（预兆树的 HarbingerTreeConsume 就是这味道）
-            SpawnBiteEffect(corpse, map);
-
             if (Props.devourMote != null)
             {
                 MoteMaker.MakeStaticMote(corpse.Position, map, Props.devourMote, 1f);
@@ -732,39 +651,9 @@ namespace Botania
         }
 
         /// <summary>
-        /// [T36] 咬下一块时的效果器。默认走 <c>EffecterDefOf.MeatExplosionSmall</c>
-        /// （原版核心库，带肉沫飞溅 + 声音，与预兆树咬下时的观感接近）。
-        /// </summary>
-        private void SpawnBiteEffect(Corpse corpse, Map map)
-        {
-            EffecterDef fx = Props.devourBiteEffecter ?? EffecterDefOf.MeatExplosionSmall;
-            if (fx == null || corpse == null || !corpse.Spawned)
-            {
-                return;
-            }
-            fx.Spawn(corpse.Position, map, 1f).Cleanup();
-        }
-
-        /// <summary>
         /// 随机挑一块「还能吃」的外部部位。
-        ///
-        /// <para>筛选条件（在预兆树基础上修掉一个 bug）：</para>
-        /// <list type="number">
-        ///   <item><c>depth == Outside</c> —— 只吃外露部位；</item>
-        ///   <item>非 <c>conceptual</c> —— 概念部位（如「移动能力」）不算实体；</item>
-        ///   <item>非 <c>corePart</c> —— 躯干是根节点，吃掉等于整个人消失；</item>
-        ///   <item><b>父部位未缺失</b> —— 这一条是预兆树没有的。</item>
-        /// </list>
-        ///
-        /// <para><b>为什么第 4 条必须有：</b>
-        /// <c>HediffSet.PartIsMissing(part)</c> 只做**精确匹配**：
-        ///     if (hediffs[i].Part == part &amp;&amp; hediffs[i] is Hediff_MissingPart) return true;
-        /// 它**不检查父部位**。而 <c>GetNotMissingParts()</c> 也是靠这个方法逐个判的，
-        /// 所以吃掉 <c>Head</c> 之后，<c>left eye</c> / <c>Nose</c> / <c>Jaw</c>
-        /// 依然会被认为「还在」，还能继续吃 —— 逻辑上头都没了还吃眼睛，很荒谬。
-        /// 预兆树就是这个行为（它直接照抄了 GetNotMissingParts 的返回值）。
-        ///
-        /// 这里自己沿 <c>part.parent</c> 往上走，只要任何一级祖先已缺失就跳过。</para>
+        /// 与预兆树同一条筛选：depth == Outside、非 conceptual、非核心部位。
+        /// 全都吃完了返回 null。
         /// </summary>
         private static BodyPartRecord PickOutsidePart(Pawn pawn)
         {
@@ -788,11 +677,6 @@ namespace Botania
                 {
                     continue;
                 }
-                // 父部位已缺失 → 这块也跟着没了，跳过（预兆树没有这一条）
-                if (IsOrphaned(pawn, part))
-                {
-                    continue;
-                }
                 candidates.Add(part);
             }
             if (candidates.Count == 0)
@@ -800,25 +684,6 @@ namespace Botania
                 return null;
             }
             return candidates.RandomElement();
-        }
-
-        /// <summary>
-        /// 这块部位的任意一级祖先是否已缺失。
-        /// 用于修掉「吃掉头还能吃眼睛」的问题（见 <see cref="PickOutsidePart"/> 注释）。
-        /// </summary>
-        private static bool IsOrphaned(Pawn pawn, BodyPartRecord part)
-        {
-            HediffSet set = pawn.health.hediffSet;
-            BodyPartRecord p = part.parent;
-            while (p != null)
-            {
-                if (set.PartIsMissing(p))
-                {
-                    return true;
-                }
-                p = p.parent;
-            }
-            return false;
         }
 
         /// <summary>
@@ -1143,54 +1008,16 @@ namespace Botania
             else if (devourTarget != null)
             {
                 sb.AppendLine();
-                // 显示**整具尸体**的进度（已吃几块 / 共几块），不是单口进度。
-                // 单口进度每 1530 tick 就归零一次，玩家看到的是「0% → 99% → 0%」，
-                // 反而看不出整体进展；整具进度单调递增，才符合「一点点吃」的直觉。
-                Pawn inner = devourTarget.InnerPawn;
-                int total = CountOutsideParts(inner);
-                int remain = CountRemainingParts(inner);
-                int eaten = Mathf.Max(0, total - remain);
+                int pct = Props.devourTicksPerCorpse <= 0
+                    ? 100
+                    : Mathf.Clamp(
+                        Mathf.RoundToInt(devourProgress * 100f / Props.devourTicksPerCorpse),
+                        0, 100);
                 sb.Append("Botania.Thorn.Devouring".Translate(
                     devourTarget.InnerPawn?.LabelShort ?? devourTarget.LabelShort,
-                    eaten, total));
+                    pct));
             }
             return sb.ToString();
-        }
-
-        /// <summary>
-        /// 数这具尸体还剩几块可吃的外部部位。
-        /// 判定与 <see cref="PickOutsidePart"/> 完全一致（含「父部位缺失则跳过」），
-        /// 否则面板显示的进度会和实际能吃的块数对不上。
-        /// </summary>
-        private static int CountRemainingParts(Pawn pawn)
-        {
-            if (pawn?.health?.hediffSet == null || pawn.RaceProps?.body == null)
-            {
-                return 0;
-            }
-            BodyPartRecord corePart = pawn.RaceProps.body.corePart;
-            int n = 0;
-            foreach (BodyPartRecord part in pawn.health.hediffSet.GetNotMissingParts())
-            {
-                if (part.depth != BodyPartDepth.Outside)
-                {
-                    continue;
-                }
-                if (part.def != null && part.def.conceptual)
-                {
-                    continue;
-                }
-                if (part == corePart)
-                {
-                    continue;
-                }
-                if (IsOrphaned(pawn, part))
-                {
-                    continue;
-                }
-                n++;
-            }
-            return n;
         }
 
         public override void PostExposeData()
@@ -1221,15 +1048,7 @@ namespace Botania
                     devourTarget = null;
                     devourProgress = 0;
                 }
-                // 夹到「当前这具尸体的每口耗时」以内。
-                // 读档时无法确定目标，先按一个结算间隔兜底；
-                // 真正的每口耗时会在下一次 DevourCorpses 里重算。
-                int cap = Mathf.Max(DeviceProps.workIntervalTicks, devourProgress);
-                if (devourTarget != null)
-                {
-                    cap = TicksPerBite(devourTarget.InnerPawn);
-                }
-                devourProgress = Mathf.Clamp(devourProgress, 0, cap);
+                devourProgress = Mathf.Clamp(devourProgress, 0, Props.devourTicksPerCorpse);
             }
         }
     }

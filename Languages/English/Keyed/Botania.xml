@@ -76,7 +76,7 @@
   <Botania.Thorn.Status>{0} enemies in range, mana for {1} of them (stored {2}/{3}, {4} damage each)</Botania.Thorn.Status>
   <Botania.Thorn.Tier>Tier: {0}</Botania.Thorn.Tier>
   <Botania.Thorn.DevourLocked>The vines are not deep enough to consume corpses yet</Botania.Thorn.DevourLocked>
-  <Botania.Thorn.Devouring>Consuming: {0} ({1}/{2} parts)</Botania.Thorn.Devouring>
+  <Botania.Thorn.Devouring>Consuming: {0} ({1}%)</Botania.Thorn.Devouring>
   <Botania.BlueprintStudy>Study blueprint ({0})</Botania.BlueprintStudy>
   <Botania.BlueprintAlreadyApplied>already studied</Botania.BlueprintAlreadyApplied>
   <Botania.BlueprintCantStudy>cannot do intellectual work</Botania.BlueprintCantStudy>
