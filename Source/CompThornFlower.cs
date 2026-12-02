@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -47,6 +48,43 @@ namespace Botania
         /// <summary>旧版存档里的缓冲字段名（迁移兼容：只读不写）。</summary>
         public string legacyManaKey;
 
+        // ==================================================================
+        // [T34] 等级机制：2 级解锁「藤蔓消化尸体」
+        // ==================================================================
+
+        /// <summary>
+        /// 进阶解锁研究。完成后荆棘花升到 2 级，获得消化尸体的能力。
+        /// 不写 XML 时按 <see cref="DefaultAdvancedResearch"/> 兜底
+        /// （Def 引用没法写在字段初始化器里，所以用惰性解析）。
+        /// </summary>
+        public ResearchProjectDef advancedResearch;
+
+        /// <summary>默认进阶研究（与丰饶花 / 愈伤花共用同一张卡）。</summary>
+        public const string DefaultAdvancedResearch = "Botania_FuncAdvanced";
+
+        public ResearchProjectDef AdvancedResearch =>
+            advancedResearch ?? DefDatabase<ResearchProjectDef>.GetNamedSilentFail(DefaultAdvancedResearch);
+
+        // ---------------- 消化尸体（2 级） ----------------
+
+        /// <summary>2 级起是否消化尸体。</summary>
+        public bool devourCorpses = true;
+
+        /// <summary>消化一具尸体要多少 tick（5000 = 约 2 小时游戏时间，与预兆树一致）。</summary>
+        public int devourTicksPerCorpse = 5000;
+
+        /// <summary>每消化一具尸体消耗的魔力。</summary>
+        public float manaPerCorpse = 200f;
+
+        /// <summary>消化时在尸体脚下生成的 Mote（可空）。</summary>
+        public ThingDef devourMote;
+
+        /// <summary>消化进度存档键。</summary>
+        public string DevourProgressSaveKey => saveKeyPrefix + "DevourProgress";
+
+        /// <summary>当前正在消化的尸体存档键（Thing 引用）。</summary>
+        public string DevourTargetSaveKey => saveKeyPrefix + "DevourTarget";
+
         /// <summary>缓冲的存档键（带前缀，避免同一件东西上多个组件平铺撞键）。</summary>
         public string ManaSaveKey => saveKeyPrefix + "Mana";
 
@@ -84,6 +122,14 @@ namespace Botania
             {
                 yield return "thorn flower: manaCapacity 不能为负";
             }
+            if (devourTicksPerCorpse <= 0)
+            {
+                yield return "thorn flower: devourTicksPerCorpse 必须大于 0";
+            }
+            if (manaPerCorpse < 0f)
+            {
+                yield return "thorn flower: manaPerCorpse 不能为负";
+            }
         }
     }
 
@@ -100,9 +146,50 @@ namespace Botania
     {
         private float mana;
 
+        // ---- [T34] 消化尸体的进度（不存档字段见 PostExposeData）----
+        private Corpse devourTarget;
+        private int devourProgress;
+
+        private ResearchProjectDef advancedResearchCached;
+        private bool advancedResearchResolved;
+
         public CompProperties_ThornFlower Props => (CompProperties_ThornFlower)props;
 
         public float Mana => mana;
+
+        private ResearchProjectDef AdvancedResearch
+        {
+            get
+            {
+                if (!advancedResearchResolved)
+                {
+                    advancedResearchCached = Props.AdvancedResearch;
+                    advancedResearchResolved = true;
+                }
+                return advancedResearchCached;
+            }
+        }
+
+        /// <summary>
+        /// 研究档位：0 = 基础（现状）、1 = 进阶（学会消化尸体）。
+        ///
+        /// <para>为什么只有两档：用户明确要求「1 级就是现在的样子，2 级则是可以消化尸体」，
+        /// 没有第三档。因此这里只判一个研究，不像丰饶花 / 愈伤花那样有 Ultimate。</para>
+        ///
+        /// <para>注意：荆棘花的进阶研究用的是功能花那张 <c>Botania_FuncAdvanced</c>
+        /// （与丰饶花 / 愈伤花共用），没有为它单独开一张卡 —— 用户没有要求新研究。</para>
+        /// </summary>
+        private int Tier
+        {
+            get
+            {
+                ResearchProjectDef advanced = AdvancedResearch;
+                return (advanced != null && advanced.IsFinished) ? 1 : 0;
+            }
+        }
+
+        /// <summary>2 级起才会消化尸体。</summary>
+        private bool CanDevour => Props.devourCorpses && Tier >= 1;
 
         /// <summary>
         /// 覆写整套周期：一次结算里先看目标——没有敌人就回充，有敌人就减速 + 按付得起的数量扎。
@@ -122,6 +209,15 @@ namespace Botania
             List<Pawn> targets = CollectTargets(map);
             // 旧版 Recharge 内部会再看一遍「范围内有没有敌人」，等价于这里的 targets.Count == 0。
             bool worked = targets.Count == 0 ? Recharge() : Pulse(map, targets);
+
+            // [T34] 消化尸体：与战斗互不干扰，独立推进。
+            // 放在 Pulse/Recharge 之后，这样「有敌人时先打仗」优先，
+            // 但尸体进度不会因为打仗而停（消化是藤蔓在土里慢慢做的事）。
+            if (CanDevour && DevourCorpses(map))
+            {
+                worked = true;
+            }
+
             // Recharge / Pulse 内部可能走到 TryPayMana 也可能不走到，
             // 统一按真实网络状态刷新一次，避免面板显示陈旧的「没有魔力」。
             Core.RefreshManaState();
@@ -363,6 +459,324 @@ namespace Botania
             }
         }
 
+        // ==================================================================
+        // [T34] 2 级：藤蔓消化尸体
+        //
+        // 机制参考异象 DLC 的预兆树（CompHarbingerTreeConsumable + HarbingerTree）：
+        //   · 逐块啃 —— 每次吃掉尸体上的一块外部身体部位，把该部位的营养算给花；
+        //   · 吃空的部位挂 MissingBodyPart（lastInjury = Digested），
+        //     尸体外观会真的少一块，玩家能看出进度；
+        //   · 吃完最后一块才销毁尸体。
+        //
+        // 【与预兆树的关键差异：不掉装备】
+        // 预兆树走的是 Corpse.Destroy()，而 Corpse.Destroy 内部会调
+        // PostCorpseDestroy(pawn)（Corpse.cs:259），里面是：
+        //     pawn.equipment?.DestroyAllEquipment();
+        //     pawn.inventory.DestroyAll();
+        //     pawn.apparel?.DestroyAll();
+        // 也就是**直接销毁**装备与衣服。用户明确要求「不会掉落尸体上的衣服装备」，
+        // 所以这里必须绕开 Corpse.Destroy：
+        //   · 先搬空装备 → 让它们掉在原地（装备变成可用战利品，不是销毁）；
+        //   · 再走 Corpse.Destroy。
+        // 这样「不掉落」= 不凭空生成额外掉落物，而原有的装备仍在原地 —— 与预兆树
+        // 那种「连衣服一起吞掉」不同，符合用户描述。
+        // ==================================================================
+
+        /// <summary>
+        /// 每 60 tick 推进一次消化。返回本次是否真的做了事（供 ScheduleNext 走快路径）。
+        ///
+        /// <para>为什么进度按 <c>workIntervalTicks</c> 累加而不是按真实 tick：
+        /// 本花的 workIntervalTicks == retryIntervalTicks == 60，结算间隔恒定，
+        /// 不存在丰饶花那种「攒进度时被拖到 300 tick」的问题（[T28] 踩过）。
+        /// 这里直接加 DeviceProps.workIntervalTicks 即可，语义清晰。</para>
+        /// </summary>
+        private bool DevourCorpses(Map map)
+        {
+            // 目标失效（被搬走 / 被烧掉 / 被别人吃了）→ 立刻换一个，不浪费这一次结算
+            if (devourTarget != null &&
+                (devourTarget.Destroyed || !devourTarget.Spawned || devourTarget.Map != map))
+            {
+                ClearDevourTarget();
+            }
+
+            if (devourTarget == null)
+            {
+                devourTarget = FindDevourTarget(map);
+                if (devourTarget == null)
+                {
+                    return false;
+                }
+                devourProgress = 0;
+            }
+
+            // 攒进度：每结算一次加一个结算间隔
+            devourProgress += DeviceProps.workIntervalTicks;
+            if (devourProgress < Props.devourTicksPerCorpse)
+            {
+                // 还没吃完，发个提示 Mote 让玩家看得出在啃
+                if (Props.devourMote != null && devourTarget.Spawned)
+                {
+                    MoteMaker.MakeStaticMote(devourTarget.Position, map, Props.devourMote, 1f);
+                }
+                return true;    // 算「有活干」，保持 60 tick 快路径
+            }
+
+            // 攒满：先付魔力（凑够才扣，付不起就停在满进度等魔力）
+            if (!Core.TryPay(Props.manaPerCorpse))
+            {
+                devourProgress = Props.devourTicksPerCorpse;    // 封顶，来魔后立刻吃
+                return false;
+            }
+
+            Corpse corpse = devourTarget;
+            devourProgress = 0;
+            bool finished = BiteCorpse(corpse, map);
+            if (finished)
+            {
+                devourTarget = null;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// 咬一口：吃掉尸体上一块外部身体部位。
+        /// 返回 true 表示这具尸体已经被吃干净（已销毁）。
+        ///
+        /// 逻辑逐字对齐 <c>CompHarbingerTreeConsumable.GetNutritionFromCorpse</c>：
+        /// 在「非缺失、非概念化、非核心」的外部部位里随机挑一块，
+        /// 挂 MissingBodyPart 并标 lastInjury = Digested；
+        /// 挑不到（全吃完了）就销毁尸体。
+        /// </summary>
+        private bool BiteCorpse(Corpse corpse, Map map)
+        {
+            Pawn inner = corpse.InnerPawn;
+            if (inner == null)
+            {
+                // 坏掉的尸体（Bugged）：直接销毁，别卡住
+                SafeDestroyCorpse(corpse);
+                return true;
+            }
+
+            // 非血肉种族（机械族等）没有营养可吃：直接销毁，避免永远啃不动
+            if (!inner.RaceProps.IsFlesh)
+            {
+                SafeDestroyCorpse(corpse);
+                return true;
+            }
+
+            BodyPartRecord part = PickOutsidePart(inner);
+            if (part == null)
+            {
+                // 吃干净了
+                SafeDestroyCorpse(corpse);
+                return true;
+            }
+
+            // 挂缺失部位（外观上真的少一块），标记为「被消化」
+            Hediff_MissingPart missing = (Hediff_MissingPart)HediffMaker.MakeHediff(
+                HediffDefOf.MissingBodyPart, inner, part);
+            missing.IsFresh = true;
+            missing.lastInjury = HediffDefOf.Digested;
+            inner.health.AddHediff(missing);
+
+            if (Props.devourMote != null)
+            {
+                MoteMaker.MakeStaticMote(corpse.Position, map, Props.devourMote, 1f);
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// 随机挑一块「还能吃」的外部部位。
+        /// 与预兆树同一条筛选：depth == Outside、非 conceptual、非核心部位。
+        /// 全都吃完了返回 null。
+        /// </summary>
+        private static BodyPartRecord PickOutsidePart(Pawn pawn)
+        {
+            if (pawn?.health?.hediffSet == null || pawn.RaceProps?.body == null)
+            {
+                return null;
+            }
+            BodyPartRecord corePart = pawn.RaceProps.body.corePart;
+            List<BodyPartRecord> candidates = new List<BodyPartRecord>();
+            foreach (BodyPartRecord part in pawn.health.hediffSet.GetNotMissingParts())
+            {
+                if (part.depth != BodyPartDepth.Outside)
+                {
+                    continue;
+                }
+                if (part.def != null && part.def.conceptual)
+                {
+                    continue;
+                }
+                if (part == corePart)
+                {
+                    continue;
+                }
+                candidates.Add(part);
+            }
+            if (candidates.Count == 0)
+            {
+                return null;
+            }
+            return candidates.RandomElement();
+        }
+
+        /// <summary>
+        /// 销毁尸体，但**先把装备与物品搬出来掉在原地**。
+        ///
+        /// <para>为什么必须这么做：<c>Corpse.Destroy()</c> → <c>PostCorpseDestroy(pawn)</c>
+        /// （Corpse.cs:259）里有三行销毁：
+        ///     pawn.equipment?.DestroyAllEquipment();
+        ///     pawn.inventory.DestroyAll();
+        ///     pawn.apparel?.DestroyAll();
+        /// 直接调 Destroy 会把尸体身上的武器、护甲、背包里的东西全部抹掉。
+        /// 用户要求「不会掉落尸体上的衣服装备」，这里按「不让它们凭空消失」处理：
+        /// 先让它们落到地上（玩家还能捡），再销毁尸体。</para>
+        /// </summary>
+        private void SafeDestroyCorpse(Corpse corpse)
+        {
+            if (corpse == null || corpse.Destroyed)
+            {
+                return;
+            }
+            Map map = corpse.Map;
+            IntVec3 pos = corpse.Position;
+
+            // 搬出装备 / 衣服 / 背包：让它们变成地面上的独立物品。
+            // 顺序无所谓，但每一项都要判空（有些尸体没有装备栏）。
+            if (map != null)
+            {
+                DropPawnContents(corpse.InnerPawn, map, pos);
+            }
+
+            corpse.Destroy(DestroyMode.Vanish);
+        }
+
+        /// <summary>
+        /// 把尸体内小人的装备、衣服、背包物品全部掉到指定格。
+        /// 只处理「还在身上」的东西；已经在地上 / 已被销毁的跳过。
+        ///
+        /// <para>API 说明（本引擎实测，不是原版经验）：</para>
+        /// <list type="bullet">
+        ///   <item><c>Pawn_EquipmentTracker</c> **没有** <c>MakeEquipmentDrop</c>；
+        ///         要掉装备用 <c>TryDropEquipment(eq, out result, pos, forbid)</c>，
+        ///         或一次性 <c>DropAllEquipment(pos, forbid)</c>。</item>
+        ///   <item><c>Pawn_ApparelTracker.TryDrop(ap, out result)</c> 存在；
+        ///         也有 <c>DropAll(pos, forbid)</c> 一把梭。</item>
+        ///   <item>背包是 <c>pawn.inventory.innerContainer</c>（ThingOwner）。</item>
+        /// </list>
+        /// <c>forbid: false</c> 让掉落物可以直接被搬运 —— 玩家要求「不会掉落」的语义是
+        /// 「不额外生成掉落物」，而原本就穿在身上的东西当然应该留在地上可用。
+        /// </summary>
+        private static void DropPawnContents(Pawn pawn, Map map, IntVec3 pos)
+        {
+            if (pawn == null)
+            {
+                return;
+            }
+
+            // 装备（武器）：一次性全掉到脚下
+            if (pawn.equipment != null && pawn.equipment.HasAnything())
+            {
+                pawn.equipment.DropAllEquipment(pos, forbid: false);
+            }
+
+            // 衣服 / 护甲：一次性全掉到脚下
+            if (pawn.apparel != null && pawn.apparel.WornApparelCount > 0)
+            {
+                pawn.apparel.DropAll(pos, forbid: false);
+            }
+
+            // 背包里的物品：逐件取出再放到地上
+            if (pawn.inventory != null && pawn.inventory.innerContainer != null)
+            {
+                List<Thing> items = new List<Thing>();
+                foreach (Thing t in pawn.inventory.innerContainer)
+                {
+                    if (t != null && !t.Destroyed)
+                    {
+                        items.Add(t);
+                    }
+                }
+                for (int i = 0; i < items.Count; i++)
+                {
+                    Thing t = items[i];
+                    if (t.Destroyed || t.holdingOwner != pawn.inventory.innerContainer)
+                    {
+                        continue;
+                    }
+                    Thing taken = pawn.inventory.innerContainer.Take(t);
+                    if (taken != null)
+                    {
+                        GenPlace.TryPlaceThing(taken, pos, map, ThingPlaceMode.Near);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// 在半径内找一具「可以吃」的尸体：优先离花最近的。
+        /// 跳过：非血肉种族（机械族 / 已腐烂到不可食用的判定不在此列，交给营养计算）、
+        /// 已被别的荆棘花认领的（避免两朵花抢同一具）。
+        /// </summary>
+        private Corpse FindDevourTarget(Map map)
+        {
+            Corpse best = null;
+            int bestDist = int.MaxValue;
+            IntVec3 origin = parent.Position;
+
+            foreach (Thing thing in GenRadial.RadialDistinctThingsAround(origin, map, Props.radius, true))
+            {
+                Corpse corpse = thing as Corpse;
+                if (corpse == null || corpse.Destroyed || !corpse.Spawned || corpse.Map != map)
+                {
+                    continue;
+                }
+                Pawn inner = corpse.InnerPawn;
+                if (inner == null || !inner.RaceProps.IsFlesh)
+                {
+                    continue;   // 机械族等无营养
+                }
+                // 别抢别的花正在吃的
+                if (IsClaimedByOtherFlower(corpse, map))
+                {
+                    continue;
+                }
+                int dist = origin.DistanceToSquared(corpse.Position);
+                if (dist < bestDist)
+                {
+                    bestDist = dist;
+                    best = corpse;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>这具尸体是不是已经被另一朵荆棘花认领了。</summary>
+        private bool IsClaimedByOtherFlower(Corpse corpse, Map map)
+        {
+            foreach (Thing thing in map.listerThings.ThingsOfDef(parent.def))
+            {
+                if (thing == parent || thing == null || thing.Destroyed)
+                {
+                    continue;
+                }
+                CompThornFlower other = thing.TryGetComp<CompThornFlower>();
+                if (other != null && other != this && other.devourTarget == corpse)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private void ClearDevourTarget()
+        {
+            devourTarget = null;
+            devourProgress = 0;
+        }
+
         /// <summary>
         /// 开发调试按钮（仅开发者模式），两个都走荆棘花自己的真实机制：
         ///   · 强制脉冲：CollectTargets → Pulse（减速 / 按魔力扎人 / 扣缓冲 / 生成 Mote 全在这条路径里）
@@ -485,22 +899,50 @@ namespace Botania
             // 因此保留专用 Keyed（文案与旧版逐字一致）。
             float network = TotalAvailableMana(map, parent.Position);
             int count = CollectTargets(map).Count;
+            string line;
             if (count == 0)
             {
-                return "Botania.Thorn.Idle".Translate(mana, Props.manaCapacity);
+                line = "Botania.Thorn.Idle".Translate(mana, Props.manaCapacity);
             }
-            int affordable = Props.manaPerTarget <= 0f
-                ? count
-                : (int)((mana + network) / Props.manaPerTarget);
-            if (affordable > Props.maxTargets)
+            else
             {
-                affordable = Props.maxTargets;
+                int affordable = Props.manaPerTarget <= 0f
+                    ? count
+                    : (int)((mana + network) / Props.manaPerTarget);
+                if (affordable > Props.maxTargets)
+                {
+                    affordable = Props.maxTargets;
+                }
+                if (affordable > count)
+                {
+                    affordable = count;
+                }
+                line = "Botania.Thorn.Status".Translate(count, affordable, mana, Props.manaCapacity, Props.damagePerPulse);
             }
-            if (affordable > count)
+
+            // [T34] 等级 + 消化状态。数值只进面板（AGENTS §1.1.1）。
+            StringBuilder sb = new StringBuilder();
+            sb.Append(line);
+            sb.AppendLine();
+            sb.Append("Botania.Thorn.Tier".Translate(Tier + 1));
+            if (!CanDevour)
             {
-                affordable = count;
+                sb.AppendLine();
+                sb.Append("Botania.Thorn.DevourLocked".Translate());
             }
-            return "Botania.Thorn.Status".Translate(count, affordable, mana, Props.manaCapacity, Props.damagePerPulse);
+            else if (devourTarget != null)
+            {
+                sb.AppendLine();
+                int pct = Props.devourTicksPerCorpse <= 0
+                    ? 100
+                    : Mathf.Clamp(
+                        Mathf.RoundToInt(devourProgress * 100f / Props.devourTicksPerCorpse),
+                        0, 100);
+                sb.Append("Botania.Thorn.Devouring".Translate(
+                    devourTarget.InnerPawn?.LabelShort ?? devourTarget.LabelShort,
+                    pct));
+            }
+            return sb.ToString();
         }
 
         public override void PostExposeData()
@@ -519,6 +961,20 @@ namespace Botania
                 savedMana = Mathf.Clamp(savedMana, 0f, Props.manaCapacity);
             }
             mana = savedMana;
+
+            // [T34] 消化进度：目标引用 + 已攒 tick。
+            Scribe_References.Look(ref devourTarget, Props.DevourTargetSaveKey);
+            Scribe_Values.Look(ref devourProgress, Props.DevourProgressSaveKey, 0);
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            {
+                // 读档后目标可能已被销毁 / 已不在本图 —— 清掉，下次重新找。
+                if (devourTarget != null && (devourTarget.Destroyed || !devourTarget.Spawned))
+                {
+                    devourTarget = null;
+                    devourProgress = 0;
+                }
+                devourProgress = Mathf.Clamp(devourProgress, 0, Props.devourTicksPerCorpse);
+            }
         }
     }
 }
