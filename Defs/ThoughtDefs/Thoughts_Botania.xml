@@ -13,8 +13,8 @@
     <stackLimit>1</stackLimit>
     <stages>
       <li>
-        <label>thought siphoned</label>
-        <description>Something nearby keeps drinking the ideas out of my head. I can't concentrate.</description>
+        <label>灵思被引</label>
+        <description>附近的什么东西一直在喝掉我脑子里的念头，我根本集中不了。</description>
         <baseMoodEffect>-2</baseMoodEffect>
       </li>
     </stages>
@@ -29,8 +29,8 @@
     <stackLimit>3</stackLimit>
     <stages>
       <li>
-        <label>work fatigue</label>
-        <description>I finished the job, but something drained the satisfaction right out of it.</description>
+        <label>劳累</label>
+        <description>活是干完了，可满足感像被谁抽走了。</description>
         <baseMoodEffect>-2</baseMoodEffect>
       </li>
     </stages>
