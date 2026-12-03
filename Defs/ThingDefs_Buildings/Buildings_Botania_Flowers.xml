@@ -169,7 +169,14 @@
       · designatorDropdown（Botania_ManaFlowers 分组不再收录它）
       · designationCategory（没有分类 = 建造菜单里不出现）
       · comps（CompManaBlightEater 已删）
-    新开档永远不会出现它；旧存档里那株可以正常拆除。
+
+    [T59] 还必须去掉 minifiedDef ——
+      引擎 ThingDef.cs:547  Minifiable => minifiedDef != null
+      引擎 ThingDef.cs:1846 if (Minifiable && thingCategories.NullOrEmpty())
+                                  yield return "is minifiable but not in any thing category";
+      这个占位 Def 故意没有 thingCategories（否则会出现在分类里），
+      于是只要写了 minifiedDef 就必然报 Config error，每次启动两条。
+      它是旧存档残留，玩家只需要「能拆掉」，不需要「能搬走」，去掉即可。
   -->
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_BlightEater</defName>
@@ -194,7 +201,6 @@
     <rotatable>false</rotatable>
     <blockWind>false</blockWind>
     <castEdgeShadows>false</castEdgeShadows>
-    <minifiedDef>MinifiedThing</minifiedDef>
     <size>(1,1)</size>
     <statBases>
       <MaxHitPoints>80</MaxHitPoints>
