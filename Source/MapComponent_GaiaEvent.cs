@@ -166,24 +166,97 @@ namespace Botania
             GenSpawn.Spawn(def, cell, m);
         }
 
-        [DebugAction("Botania", "生成盖亚世界之魂（Boss）",
-            actionType = DebugActionType.ToolMap,
+        /// <summary>
+        /// 开发者工具：召唤 Boss。
+        ///
+        /// ============ 流程（用户明确要求的形式）============
+        ///   1. 点「召唤 Boss」→ 弹出选项卡，列出所有 Boss
+        ///   2. 选中一个 Boss → 对话框关闭，进入工具模式
+        ///   3. 左键点地图 → 在该格召唤
+        ///
+        /// 为什么必须这样：
+        ///   用 [DebugAction(actionType = ToolMap)] 直接挂这个方法的话，
+        ///   引擎的流程是「先点地图格子，再调用方法」，于是变成
+        ///   「先选格子再选 Boss」，方向反了，用户明确说这是屎功能。
+        ///
+        ///   正确做法是 actionType = Action（点菜单项立即执行），
+        ///   在方法里自己弹 Dialog_DebugOptionListLister，
+        ///   选项用 DebugMenuOptionMode.Tool —— 引擎的
+        ///   Dialog_DebugOptionLister.DebugToolMap（行 104-120）会
+        ///   Close() 关掉对话框，再设 DebugTools.curTool，
+        ///   于是选完 Boss 就自动进入点地图模式。
+        ///
+        /// 这个工具是 T59 那次「生成盖亚世界之魂（Boss）」的扩展：
+        /// 原来只能召盖亚一只，现在把三个 Boss 都收进来。
+        /// </summary>
+        [DebugAction("Botania", "召唤 Boss",
+            actionType = DebugActionType.Action,
             allowedGameStates = AllowedGameStates.PlayingOnMap)]
-        public static void DevSpawnBoss()
+        public static void DevSummonBoss()
         {
-            Map m = Find.CurrentMap;
-            if (m == null)
+            List<DebugMenuOption> options = new List<DebugMenuOption>();
+            List<PawnKindDef> kinds = BossKinds();
+            for (int i = 0; i < kinds.Count; i++)
             {
-                return;
+                PawnKindDef captured = kinds[i];
+                options.Add(new DebugMenuOption(captured.LabelCap, DebugMenuOptionMode.Tool,
+                    delegate { SpawnBossAt(captured); }));
             }
-            PawnKindDef kind = DefDatabase<PawnKindDef>.GetNamedSilentFail("Botania_GaiaWorldSoul");
-            if (kind == null)
+
+            if (options.Count == 0)
             {
-                Log.Error("[Botania] 找不到 Boss PawnKindDef: Botania_GaiaWorldSoul");
+                Messages.Message("Botania.DevBoss.Empty".Translate(),
+                    MessageTypeDefOf.RejectInput, false);
                 return;
             }
 
-            // ToolMap：直接用鼠标点的那一格
+            Find.WindowStack.Add(new Dialog_DebugOptionListLister(
+                options, "Botania.DevBoss.Title".Translate()));
+        }
+
+        /// <summary>
+        /// 本模组的 Boss PawnKindDef（按中文名排序）。
+        ///
+        /// 筛选依据：combatPower >= 400。
+        ///   盖亚 800 / 守望者 700 / 魔鹿 450 都进来；
+        ///   盖亚之种 Spawnling 是召唤小怪，combatPower 低，不列。
+        /// 不写死 defName 列表，以后加 Boss 不用改这里。
+        /// </summary>
+        private static List<PawnKindDef> BossKinds()
+        {
+            List<PawnKindDef> result = new List<PawnKindDef>();
+            foreach (PawnKindDef def in DefDatabase<PawnKindDef>.AllDefs)
+            {
+                if (def == null || def.modContentPack == null)
+                {
+                    continue;
+                }
+                if (!string.Equals(def.modContentPack.PackageId, "gz.botania",
+                        System.StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+                if (def.combatPower < 400f)
+                {
+                    continue;
+                }
+                result.Add(def);
+            }
+            result.Sort((a, b) => string.Compare(a.LabelCap, b.LabelCap,
+                System.StringComparison.CurrentCulture));
+            return result;
+        }
+
+        /// <summary>在鼠标所指格子召唤指定 Boss。</summary>
+        private static void SpawnBossAt(PawnKindDef kind)
+        {
+            Map m = Find.CurrentMap;
+            if (m == null || kind == null)
+            {
+                return;
+            }
+
+            // ToolMap 模式：方法被调用时鼠标就在目标格
             IntVec3 cell = UI.MouseCell();
             if (!cell.InBounds(m))
             {
@@ -194,27 +267,31 @@ namespace Botania
             {
                 IntVec3 near = CellFinder.RandomClosewalkCellNear(cell, m, 4,
                     c => c.Walkable(m) && !c.Fogged(m));
-                BotaniaDebug.Log("[Botania] 鼠标格不可站，改用附近的格子：" + near);
                 if (near.IsValid)
                 {
                     cell = near;
                 }
             }
 
+            // 必须归到盖亚阵营，否则 Faction 为 null，
+            // FindNearestEnemy 里判 HostileTo 永远为假 —— 表现为「召唤出来站着不动」
             Pawn boss = PawnGenerator.GeneratePawn(kind, GaiaFaction.Get());
             if (boss == null)
             {
-                Log.Error("[Botania] Boss 生成失败");
+                Log.Error("[Botania] Boss 生成失败: " + kind.defName);
                 return;
             }
 
-            string bossName = "Botania.GaiaBossName".Translate();
-            boss.Name = new NameSingle(bossName);
-            GenSpawn.Spawn(boss, cell, m);
-            boss.Name = new NameSingle(bossName);
+            // 盖亚保持专属名字，其它 Boss 用 KindDef 默认名
+            if (kind.defName == "Botania_GaiaWorldSoul")
+            {
+                boss.Name = new NameSingle("Botania.GaiaBossName".Translate());
+            }
 
-            BotaniaDebug.Log("[Botania] 开发者生成 Boss：" + boss.LabelCap);
-            Messages.Message("Botania.GaiaBossSpawned".Translate(),
+            GenSpawn.Spawn(boss, cell, m);
+
+            BotaniaDebug.Log("[Botania] 开发者召唤 Boss：" + boss.LabelCap);
+            Messages.Message("Botania.DevBoss.Spawned".Translate(boss.LabelCap),
                 new LookTargets(boss), MessageTypeDefOf.NeutralEvent, false);
         }
 
