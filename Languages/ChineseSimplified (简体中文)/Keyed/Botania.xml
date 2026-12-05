@@ -429,4 +429,7 @@
 
   <Botania.RootedBracket>剩余 {0} 秒</Botania.RootedBracket>
 
+  <Botania.StagRune.Label>爆炸法阵</Botania.StagRune.Label>
+  <Botania.StagRune.Desc>在指定位置召唤一座爆炸法阵。五秒后引爆，造成范围伤害。</Botania.StagRune.Desc>
+
 </LanguageData>

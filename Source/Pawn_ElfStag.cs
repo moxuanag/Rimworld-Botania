@@ -33,15 +33,20 @@ namespace Botania
         private int nextTargetScanTick = -1;
         /// <summary>下一次放置爆炸法阵的时刻。</summary>
         private int nextRuneTick = -1;
+        /// <summary>当前法阵倒计时结束时刻（期间站定不移动）。</summary>
+        private int runeWarnUntil = -1;
 
         // ---------------- 常量 ----------------
         private int Now => Find.TickManager.TicksGame;
 
-        /// <summary>站立交战距离：比盖亚（4.5）远，因为它是鹿，用角不贴脸。</summary>
-        public const float EngageRange = 6f;
+        /// <summary>交战距离（格）。1.5 格 = 近战攻击距离，鹿会一直贴到身边打。</summary>
+        public const float EngageRange = 1.5f;
 
         /// <summary>当前索敌目标，供 JobGiver 读取。</summary>
         public Thing AITarget => currentTarget;
+
+        /// <summary>是否正在等待法阵引爆（此时站定不移动）。</summary>
+        public bool IsCastingRune => Now < runeWarnUntil;
 
         // ================= 生命周期 =================
 
@@ -98,11 +103,21 @@ namespace Botania
                 return;
             }
             nextRuneTick = Now + StagRune.Interval;
-            IntVec3 cell = target.Position;
+            SpawnRuneAt(map, target.Position);
+        }
+
+        /// <summary>在指定格放一座法阵（TickRune 和调试按钮共用）。</summary>
+        private void SpawnRuneAt(Map map, IntVec3 cell)
+        {
+            if (map == null || !cell.IsValid || !cell.InBounds(map))
+            {
+                return;
+            }
             GroundTelegraph.Add(map, cell, StagRune.WarnTicks,
                 StagRune.RuneTexture, StagRune.DiameterCells,
                 StagRune.StartColor, StagRune.EndColor, 1f,
                 ExplodeRune, StagRune.WaterTicks, StagRune.WaterTexture);
+            runeWarnUntil = Now + StagRune.WarnTicks;
         }
 
         /// <summary>法阵到点爆炸：35 点伤害、半径 3 格。签名匹配 Action&lt;Map, IntVec3&gt;。</summary>
@@ -110,6 +125,54 @@ namespace Botania
         {
             GenExplosion.DoExplosion(cell, map, StagRune.Radius, DamageDefOf.Bomb, this,
                 (int)StagRune.Damage);
+        }
+
+        // ================= 开发者调试按钮 =================
+
+        public override IEnumerable<Gizmo> GetGizmos()
+        {
+            foreach (Gizmo g in base.GetGizmos())
+            {
+                yield return g;
+            }
+
+            // 技能调试按钮只给开发者：必须同时开开发者模式和 god mode（与盖亚一致）。
+            if (!Prefs.DevMode || !DebugSettings.godMode)
+            {
+                yield break;
+            }
+
+            yield return StagRuneGizmo();
+        }
+
+        /// <summary>调试按钮：点一下再点地图任意格，在该格放一座爆炸法阵。</summary>
+        private Command_Target StagRuneGizmo()
+        {
+            Texture2D icon = ContentFinder<Texture2D>.Get("UI/Gaia/StagRune", false)
+                ?? BaseContent.BadTex;
+            Command_Target cmd = new Command_Target
+            {
+                defaultLabel = "Botania.StagRune.Label".Translate(),
+                defaultDesc = "Botania.StagRune.Desc".Translate(),
+                icon = icon,
+                targetingParams = new TargetingParameters
+                {
+                    canTargetLocations = true,
+                    canTargetPawns = false,
+                    canTargetBuildings = false,
+                    canTargetAnimals = false,
+                    canTargetMechs = false,
+                    canTargetSelf = false
+                }
+            };
+            cmd.action = ti =>
+            {
+                if (ti.IsValid && Map != null)
+                {
+                    SpawnRuneAt(Map, ti.Cell);
+                }
+            };
+            return cmd;
         }
 
         private Thing FindNearestEnemy()
@@ -195,6 +258,7 @@ namespace Botania
             base.ExposeData();
             Scribe_References.Look(ref currentTarget, "stagTarget");
             Scribe_Values.Look(ref nextTargetScanTick, "stagNextScan", -1);
+            Scribe_Values.Look(ref runeWarnUntil, "stagRuneWarnUntil", -1);
         }
     }
 }

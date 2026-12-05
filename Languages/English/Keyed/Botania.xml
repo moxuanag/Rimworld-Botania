@@ -430,4 +430,7 @@ Something on the other side of the door has stood up, and it is looking this way
 
   <Botania.RootedBracket>{0}s left</Botania.RootedBracket>
 
+  <Botania.StagRune.Label>Explosive Sigil</Botania.StagRune.Label>
+  <Botania.StagRune.Desc>Summons an explosive sigil at the target location. It detonates after five seconds, dealing damage in an area.</Botania.StagRune.Desc>
+
 </LanguageData>
