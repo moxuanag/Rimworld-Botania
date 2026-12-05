@@ -56,14 +56,18 @@ namespace Botania
         /// <summary>冲锋距离（格）。</summary>
         public const float ChargeRange = 8f;
         /// <summary>
-        /// 预警时长（tick，1.5 秒）。
+        /// 预警时长（tick，4.5 秒）。
         ///
-        /// 可逃性验算（引擎 Pawn.TicksPerMove：走 1 格 = 60 / MoveSpeed tick）：
-        ///   玩家标准移速 3.0 -> 20 tick/格；扣除 20 tick 反应时间后可动 70 tick = 3.5 格。
-        ///   角冲是直线走廊，玩家只需侧移出半宽 1.2 格（含安全余量算 1.7 格）。
-        ///   3.5 > 1.7，能逃。受伤减速 2.4 速时 2.8 格，仍能逃。
+        /// ============ 2026-12 调整：×3 ============
+        /// 原值 90（1.5 秒）。玩家实测反馈「预警太短，反应不过来」。
+        /// 原因：原验算只算了「看见预警 → 开始移动」的理想反应，
+        ///       实战中玩家常常正在操作别处、正在看别的单位，
+        ///       1.5 秒不足以完成「注意到 → 判断方向 → 侧移出走廊」。
+        /// 现 270（4.5 秒），可逃性只会更好不会更差：
+        ///   标准移速 3.0 = 20 tick/格，扣 20 tick 反应后 250 tick = 12.5 格，
+        ///   而只需侧移出半宽 1.2 格（含余量 1.7 格），余量极大。
         /// </summary>
-        public const int ChargeWarn = 90;
+        public const int ChargeWarn = 270;
         /// <summary>冷却（tick，6 秒）。</summary>
         public const int ChargeCd = 360;
         /// <summary>命中伤害。</summary>
@@ -91,17 +95,19 @@ namespace Botania
         /// <summary>作用半径（格）。</summary>
         public const float DreadRadius = 12f;
         /// <summary>
-        /// 预警时长（tick，4 秒）。**方案 A：让它能逃。**
+        /// 预警时长（tick，12 秒）。**方案 A：让它能逃。**
         ///
-        /// 为什么从 120 改成 240：半径 12 格，玩家通常站在交战距离 6 格处，
-        /// 要跑到圈外得跑 6 格。
-        ///   原 120 tick：扣反应后 100 tick = 5.0 格 &lt; 6.0 格 -> 标准移速玩家逃不掉。
-        ///   现 240 tick：扣反应后 220 tick = 11.0 格 &gt; 6.0 格 -> 轻松逃，4.6 速更不用说。
+        /// ============ 2026-12 调整：×3 ============
+        /// 原值 240（4 秒）。玩家实测反馈「预警太短」，统一按 3 倍处理。
+        /// 现 720（12 秒），玩家有充足时间跑出半径 12 格的圈。
+        ///
+        /// 历史沿革：
+        ///   120（2 秒）：半径 12 格，玩家站交战距离 6 格，扣反应后只够跑 5 格 &lt; 6 格，逃不掉。
+        ///   240（4 秒）：扣反应后 220 tick = 11 格 &gt; 6 格，能逃。
+        ///   720（12 秒）：扣反应后 700 tick = 35 格，远超半径，轻松逃。
         /// 它是减益不是伤害，玩家有机会规避才有博弈；逃不掉的减益等于必然命中，体验最差。
-        /// 对照盖亚：缠绕 1 级前摇 5 秒（半径 7）、3 级前摇 3 秒（半径 13，故意逃不掉）。
-        /// 4 秒落在两者之间，符合「快 Boss 但给足预判」。
         /// </summary>
-        public const int DreadWarn = 240;
+        public const int DreadWarn = 720;
         /// <summary>冷却（tick，25 秒）。</summary>
         public const int DreadCd = 1500;
         /// <summary>减益 Hediff 持续（tick，20 秒）。</summary>
@@ -213,8 +219,22 @@ namespace Botania
     public static class BossSkillGeometry
     {
         /// <summary>
-        /// 直线冲锋的命中格：从 origin 沿 dir 方向延伸 range 格，
-        /// 两侧各 halfWidth 宽。
+        /// 直线冲锋的命中格：从 origin 沿 dir 方向延伸 range 格，两侧各 halfWidth 宽。
+        ///
+        /// ============ 2026-12 修正：斜向不再出现台阶 ============
+        /// 旧实现先把方向 NormalizeDir 到 8 方向，再逐格累加 cur += step。
+        /// 后果：斜向冲锋时 step 是 (±1,0,±1)，格子呈对角线台阶，
+        ///       GenDraw.DrawFieldEdges 逐格描边后，预警范围看起来「一格一格」。
+        ///
+        /// 新实现照抄盖亚 GaiaSkills.BeamCells（已验证斜向连续）的做法：
+        ///   1. 不归一化方向，保留真实向量
+        ///   2. 沿射线以 0.5 格步长采样，而不是整格跳
+        ///   3. 每个采样点向两侧按法向量偏移，再 ToIntVec3 落格
+        /// 这样斜向走廊的格子在视觉上是连续的，不再有台阶感。
+        ///
+        /// 保留旧实现的两条语义：
+        ///   - 前方不可走（墙）时停在墙前
+        ///   - 出界即停
         /// </summary>
         public static List<IntVec3> ChargeCells(Map map, IntVec3 origin, IntVec3 dir, float range, float halfWidth)
         {
@@ -223,45 +243,46 @@ namespace Botania
             {
                 return cells;
             }
-            // 归一到 8 方向，避免斜向冲锋时格子取样歪掉
-            IntVec3 step = NormalizeDir(dir);
-            if (!step.IsValid)
+
+            // 用浮点向量算真实方向，不归一化到 8 方向
+            Vector3 from = origin.ToVector3().Yto0();
+            Vector3 to = dir.ToVector3().Yto0();
+            Vector3 v = to - from;
+            if (v.magnitude <= 0.01f)
             {
                 return cells;
             }
-            IntVec3 cur = origin;
-            int maxSteps = Mathf.RoundToInt(range);
-            for (int i = 0; i < maxSteps; i++)
+            v.Normalize();
+            Vector3 perp = new Vector3(-v.z, 0f, v.x);
+
+            HashSet<IntVec3> seen = new HashSet<IntVec3>();
+            int halfW = Mathf.Max(0, Mathf.RoundToInt(halfWidth));
+
+            // 沿射线 0.5 格采样，横向覆盖 -halfW..halfW
+            for (float d = 1f; d <= range; d += 0.5f)
             {
-                cur += step;
-                if (!cur.InBounds(map))
+                IntVec3 center = (from + v * d).ToIntVec3();
+                if (!center.InBounds(map))
                 {
                     break;
                 }
-                // 主轴线
-                if (cur.InBounds(map))
-                {
-                    cells.Add(cur);
-                }
-                // 两侧加宽（垂直于前进方向）
-                IntVec3 perp = new IntVec3(-step.z, 0, step.x);
-                for (int w = 1; w <= Mathf.FloorToInt(halfWidth); w++)
-                {
-                    IntVec3 a = cur + perp * w;
-                    IntVec3 b = cur - perp * w;
-                    if (a.InBounds(map))
-                    {
-                        cells.Add(a);
-                    }
-                    if (b.InBounds(map))
-                    {
-                        cells.Add(b);
-                    }
-                }
-                // 前方不可走（墙）：停在墙前
-                if (!cur.Walkable(map))
+                // 前方撞墙：停在墙前（保持旧语义）
+                if (!center.Walkable(map))
                 {
                     break;
+                }
+                for (int w = -halfW; w <= halfW; w++)
+                {
+                    Vector3 p = from + v * d + perp * w;
+                    IntVec3 c = p.ToIntVec3();
+                    if (!c.InBounds(map))
+                    {
+                        continue;
+                    }
+                    if (seen.Add(c))
+                    {
+                        cells.Add(c);
+                    }
                 }
             }
             return cells;
