@@ -31,6 +31,8 @@ namespace Botania
         /// <summary>当前索敌目标。</summary>
         private Thing currentTarget;
         private int nextTargetScanTick = -1;
+        /// <summary>下一次放置爆炸法阵的时刻。</summary>
+        private int nextRuneTick = -1;
 
         // ---------------- 常量 ----------------
         private int Now => Find.TickManager.TicksGame;
@@ -56,6 +58,7 @@ namespace Botania
                 return;
             }
             TickCombat();
+            TickRune();
         }
 
         // ================= 索敌与移动 =================
@@ -67,6 +70,46 @@ namespace Botania
                 nextTargetScanTick = Now + 30;
                 currentTarget = FindNearestEnemy();
             }
+        }
+
+        /// <summary>
+        /// 周期性在玩家当前位置放爆炸法阵：交给通用 GroundTelegraph 画倒计时/变色/旋转/淡出，
+        /// 到点回调 <see cref="ExplodeRune"/>。
+        /// </summary>
+        private void TickRune()
+        {
+            Map map = Map;
+            if (map == null)
+            {
+                return;
+            }
+            if (nextRuneTick < 0)
+            {
+                nextRuneTick = Now + StagRune.Interval;
+                return;
+            }
+            if (Now < nextRuneTick)
+            {
+                return;
+            }
+            Thing target = currentTarget;
+            if (target == null || target.Destroyed || !target.Spawned)
+            {
+                return;
+            }
+            nextRuneTick = Now + StagRune.Interval;
+            IntVec3 cell = target.Position;
+            GroundTelegraph.Add(map, cell, StagRune.WarnTicks,
+                StagRune.RuneTexture, StagRune.DiameterCells,
+                StagRune.StartColor, StagRune.EndColor, 1f,
+                ExplodeRune, StagRune.WaterTicks, StagRune.WaterTexture);
+        }
+
+        /// <summary>法阵到点爆炸：35 点伤害、半径 3 格。签名匹配 Action&lt;Map, IntVec3&gt;。</summary>
+        private void ExplodeRune(Map map, IntVec3 cell)
+        {
+            GenExplosion.DoExplosion(cell, map, StagRune.Radius, DamageDefOf.Bomb, this,
+                (int)StagRune.Damage);
         }
 
         private Thing FindNearestEnemy()

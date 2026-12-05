@@ -197,4 +197,19 @@ namespace Botania
             }
         }
     }
+
+    /// <summary>鹿 boss 爆炸法阵数值。</summary>
+    public static class StagRune
+    {
+        public const int Interval = 900;
+        public const int WarnTicks = 300;
+        public const float Damage = 35f;
+        public const float Radius = 3.0f;
+        public const float DiameterCells = Radius * 2f;
+        public const int WaterTicks = 60;
+        public const string RuneTexture = "Things/Mote/Botania/StagRuneCircle768";
+        public const string WaterTexture = "Things/Mote/Botania/StagWaterColumn768";
+        public static readonly Color StartColor = Color.white;
+        public static readonly Color EndColor = Color.red;
+    }
 }
