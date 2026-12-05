@@ -123,8 +123,11 @@ namespace Botania
         /// <summary>法阵到点爆炸：35 点伤害、半径 3 格。签名匹配 Action&lt;Map, IntVec3&gt;。</summary>
         private void ExplodeRune(Map map, IntVec3 cell)
         {
+            // ignoredThings 传自己：爆炸不该伤到放法阵的鹿。
+            // 命名参数写法已用编译探针验证（ignoredThings 是第 24 个参数）。
             GenExplosion.DoExplosion(cell, map, StagRune.Radius, DamageDefOf.Bomb, this,
-                (int)StagRune.Damage);
+                (int)StagRune.Damage,
+                ignoredThings: new List<Thing> { this });
         }
 
         // ================= 开发者调试按钮 =================

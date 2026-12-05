@@ -168,7 +168,10 @@ namespace Botania
                         mat = e.fadeMat ?? e.mat;
                     }
 
-                    float angle = e.spinTurns * 360f * (float)elapsed / e.warnTicks;
+                    // 预警期：按倒计时旋转；淡出期：角度固定在爆炸瞬间的值，否则水柱会继续转。
+                    float angle = warnDone
+                        ? e.spinTurns * 360f
+                        : e.spinTurns * 360f * (float)elapsed / e.warnTicks;
 
                     Vector3 pos = e.cell.ToVector3Shifted();
                     pos.y = AltitudeLayer.MoteOverhead.AltitudeFor();
