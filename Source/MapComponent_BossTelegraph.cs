@@ -37,14 +37,7 @@ namespace Botania
                     List<IntVec3> cells;
                     Color color;
 
-                    if (p is Pawn_ElfStag stag)
-                    {
-                        if (!stag.TryGetTelegraph(out cells, out color))
-                        {
-                            continue;
-                        }
-                    }
-                    else if (p is Pawn_TerrasteelWarden warden)
+                    if (p is Pawn_TerrasteelWarden warden)
                     {
                         if (!warden.TryGetTelegraph(out cells, out color))
                         {

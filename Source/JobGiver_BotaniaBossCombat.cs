@@ -26,7 +26,7 @@ namespace Botania
             // 施法期间：站定
             if (pawn is Pawn_ElfStag stag)
             {
-                return GiveJobFor(pawn, stag.AITarget, stag.IsBusyCasting, StagSkills.EngageRange);
+                return GiveJobFor(pawn, stag.AITarget, false, Pawn_ElfStag.EngageRange);
             }
             if (pawn is Pawn_TerrasteelWarden warden)
             {
