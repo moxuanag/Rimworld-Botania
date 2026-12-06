@@ -69,7 +69,9 @@ namespace Botania
             Rect rect = new Rect(topLeft.x, topLeft.y, GetWidth(maxWidth), 96f);
             Widgets.DrawWindowBackground(rect);
 
-            float max = Mathf.Max(1f, weapon.Props.maxMana);
+            // 上限必须走 weapon.MaxMana 而不是配置字段：戴精灵护符时上限翻倍，
+            // 读配置值会出现「装满 1000 显示 1000 / 500」并且进度条被 Clamp01 夹死。
+            float max = Mathf.Max(1f, weapon.MaxMana);
             int cur = Mathf.FloorToInt(weapon.Mana);
             float frac = Mathf.Clamp01(weapon.Mana / max);
 

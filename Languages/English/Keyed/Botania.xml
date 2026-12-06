@@ -433,4 +433,10 @@ Something on the other side of the door has stood up, and it is looking this way
   <Botania.StagRune.Label>Explosive Sigil</Botania.StagRune.Label>
   <Botania.StagRune.Desc>Summons an explosive sigil at the target location. It detonates after five seconds, dealing damage in an area.</Botania.StagRune.Desc>
 
+  <!-- Gaia talisman timed shield gizmo -->
+  <Botania.TimedShieldReadyDesc>Shield ready. Click to raise.</Botania.TimedShieldReadyDesc>
+  <Botania.TimedShieldActiveReason>Shield is already raised.</Botania.TimedShieldActiveReason>
+  <Botania.TimedShieldActiveDesc>Shield active, {0} remaining.</Botania.TimedShieldActiveDesc>
+  <Botania.TimedShieldCoolingReason>Shield is recharging.</Botania.TimedShieldCoolingReason>
+  <Botania.TimedShieldCoolingDesc>Shield recharging, {0} remaining.</Botania.TimedShieldCoolingDesc>
 </LanguageData>

@@ -39,6 +39,7 @@
     <equippedStatOffsets>
       <MoveSpeed>-0.08</MoveSpeed>
     </equippedStatOffsets>
+    <tradeability>None</tradeability>
     <thingCategories>
       <li>ApparelArmor</li>
     </thingCategories>
@@ -47,20 +48,6 @@
       <Botania_ElvenQuartz>1</Botania_ElvenQuartz>
       <Botania_PixieDust>1</Botania_PixieDust>
     </costList>
-    <recipeMaker>
-      <researchPrerequisite>Botania_Gaia</researchPrerequisite>
-      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
-      <workSkill>Crafting</workSkill>
-      <soundWorking>Recipe_Machining</soundWorking>
-      <recipeUsers>
-        <li>FueledSmithy</li>
-        <li>ElectricSmithy</li>
-      </recipeUsers>
-      <displayPriority>360</displayPriority>
-      <skillRequirements>
-        <Crafting>9</Crafting>
-      </skillRequirements>
-    </recipeMaker>
     <apparel>
       <wornGraphicPath>Things/Pawn/Humanlike/Apparel/Botania_GaiaArmor/Botania_GaiaArmor</wornGraphicPath>
       <bodyPartGroups>
@@ -104,6 +91,7 @@
       <EquipDelay>3</EquipDelay>
       <MarketValue>2767</MarketValue>
     </statBases>
+    <tradeability>None</tradeability>
     <thingCategories>
       <li>ArmorHeadgear</li>
     </thingCategories>
@@ -111,20 +99,6 @@
       <Botania_TerrasteelIngot>1</Botania_TerrasteelIngot>
       <Botania_PixieDust>1</Botania_PixieDust>
     </costList>
-    <recipeMaker>
-      <researchPrerequisite>Botania_Gaia</researchPrerequisite>
-      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
-      <workSkill>Crafting</workSkill>
-      <soundWorking>Recipe_Machining</soundWorking>
-      <recipeUsers>
-        <li>FueledSmithy</li>
-        <li>ElectricSmithy</li>
-      </recipeUsers>
-      <displayPriority>361</displayPriority>
-      <skillRequirements>
-        <Crafting>9</Crafting>
-      </skillRequirements>
-    </recipeMaker>
     <apparel>
       <wornGraphicPath>Things/Pawn/Humanlike/Apparel/Botania_GaiaHelmet/Botania_GaiaHelmet</wornGraphicPath>
       <bodyPartGroups>

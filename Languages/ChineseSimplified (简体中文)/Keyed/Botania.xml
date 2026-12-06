@@ -432,4 +432,10 @@
   <Botania.StagRune.Label>爆炸法阵</Botania.StagRune.Label>
   <Botania.StagRune.Desc>在指定位置召唤一座爆炸法阵。五秒后引爆，造成范围伤害。</Botania.StagRune.Desc>
 
+  <!-- 盖亚护符的护盾 Gizmo -->
+  <Botania.TimedShieldReadyDesc>护盾就绪，点击展开。</Botania.TimedShieldReadyDesc>
+  <Botania.TimedShieldActiveReason>护盾已展开。</Botania.TimedShieldActiveReason>
+  <Botania.TimedShieldActiveDesc>护盾生效中，剩余 {0}。</Botania.TimedShieldActiveDesc>
+  <Botania.TimedShieldCoolingReason>护盾冷却中。</Botania.TimedShieldCoolingReason>
+  <Botania.TimedShieldCoolingDesc>护盾冷却中，剩余 {0}。</Botania.TimedShieldCoolingDesc>
 </LanguageData>

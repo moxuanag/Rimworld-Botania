@@ -454,4 +454,28 @@
     </projectile>
   </ThingDef>
 
+  <!-- 精灵护符专用弹丸：与 Botania_ManaBolt 完全同款手感
+       （同一贴图 / 同一 damageDef / stoppingPower 1.5 / speed 75 / MaxHitPoints 50），
+       唯一差别是 damageAmountBase 11 → 17（11 × 1.5 = 16.5，取整 17）。 -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>Botania_ManaBoltElf</defName>
+    <label>精灵魔力弹</label>
+    <description>精灵魔力弹是精灵护符理顺过的那一束光，比森林法杖射出的更沉，飞出去时尾迹收得更紧。它不是能捡起来的东西，只活在弹道里，不会进仓库。
+
+同一束光，被精灵的手扶着走完这一段。</description>
+    <graphicData>
+      <texPath>Things/Projectile/Botania/ManaBolt</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>50</MaxHitPoints>
+    </statBases>
+    <projectile>
+      <damageDef>Botania_ManaDamage</damageDef>
+      <damageAmountBase>17</damageAmountBase>
+      <stoppingPower>1.5</stoppingPower>
+      <speed>75</speed>
+    </projectile>
+  </ThingDef>
+
 </Defs>

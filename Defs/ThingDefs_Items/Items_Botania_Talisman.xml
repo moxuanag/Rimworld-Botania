@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- ============================================================
+       三枚护符（腰带位 · BotaniaTalisman 标签）
+         · 只挂 Belt 层、Waist 部位组，可与护甲叠穿
+         · 全部暂不可制作（没有 recipeMaker，研究由后续版本定）
+         · 增益一律走 Botania.CompProperties_EquipHediffBase → 对应 HediffDef
+           （引擎 ThingDef 没有 equippedStatFactors，倍率只能写在 Hediff stages 里）
+         · 物品 Def 必须写 tickerType=Normal，否则 CompTick 不跑，
+           盖亚护符的周期治疗与主动护盾永远不会触发
+       ============================================================ -->
+
+  <!-- 精灵护符：增强法杖（效果由 C# 读装备实现，Hediff 只作「戴着」标记） -->
+  <ThingDef ParentName="ApparelBase">
+    <defName>Botania_TalismanElf</defName>
+    <label>精灵护符</label>
+    <description>精灵护符是一枚精灵石英磨成的薄片，用活木线系在腰上。戴着它时，法杖里压着的魔力会被理顺，射出去的光更沉也更稳。
+
+精灵石英里一直有很轻的拍翅声，像有什么东西刚好路过。</description>
+    <tickerType>Normal</tickerType>
+    <techLevel>Spacer</techLevel>
+    <graphicData>
+      <texPath>Things/Pawn/Humanlike/Apparel/Botania_TalismanElf/Botania_TalismanElf</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.75</drawSize>
+    </graphicData>
+    <statBases>
+      <WorkToMake>8000</WorkToMake>
+      <MaxHitPoints>120</MaxHitPoints>
+      <Mass>0.4</Mass>
+      <Flammability>0</Flammability>
+      <EquipDelay>1.5</EquipDelay>
+      <MarketValue>1200</MarketValue>
+    </statBases>
+    <tradeability>None</tradeability>
+    <thingCategories>
+      <li>ApparelUtility</li>
+    </thingCategories>
+    <apparel>
+      <bodyPartGroups>
+        <li>Waist</li>
+      </bodyPartGroups>
+      <layers>
+        <li>Belt</li>
+      </layers>
+      <wornGraphicPath>Things/Pawn/Humanlike/Apparel/Botania_TalismanElf/Botania_TalismanElf</wornGraphicPath>
+      <tags>
+        <li>BotaniaTalisman</li>
+      </tags>
+      <wornGraphicData>
+        <renderUtilityAsPack>true</renderUtilityAsPack>
+        <north><offset>(0,-0.10)</offset></north>
+        <south><offset>(0,-0.10)</offset></south>
+        <east><offset>(-0.32,-0.05)</offset></east>
+        <west><offset>(0.32,-0.05)</offset></west>
+        <male><scale>(0.5,0.5)</scale></male>
+        <female><scale>(0.5,0.5)</scale></female>
+        <thin><scale>(0.5,0.5)</scale></thin>
+        <fat><scale>(0.55,0.55)</scale></fat>
+        <hulk><scale>(0.55,0.55)</scale></hulk>
+      </wornGraphicData>
+    </apparel>
+    <comps>
+      <li Class="Botania.CompProperties_EquipHediffBase">
+        <hediffDef>Botania_TalismanElfBuff</hediffDef>
+        <applyOnlyWhenEquipped>true</applyOnlyWhenEquipped>
+        <saveKeyPrefix>botaniaTalismanElf</saveKeyPrefix>
+      </li>
+    </comps>
+    <recipeMaker>
+      <researchPrerequisite>Botania_Infusion</researchPrerequisite>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <soundWorking>Recipe_Machining</soundWorking>
+      <recipeUsers>
+        <li>FueledSmithy</li>
+        <li>ElectricSmithy</li>
+      </recipeUsers>
+      <displayPriority>342</displayPriority>
+      <skillRequirements>
+        <Crafting>6</Crafting>
+      </skillRequirements>
+    </recipeMaker>
+  </ThingDef>
+
+  <!-- 泰拉护符：强化近战（倍率与闪避全写在 Hediff stages 里） -->
+  <ThingDef ParentName="ApparelBase">
+    <defName>Botania_TalismanTerrasteel</defName>
+    <label>泰拉护符</label>
+    <description>泰拉护符是一块泰拉钢打成的宽牌，压在腰带靠外侧，走路时会轻轻磕着胯骨。戴着它时，挥出的每一下都更重、更难被躲开，脚步也跟着变快。
+
+金属记得自己被锤炼过多少次，于是每一次抬手都比上一次更熟。</description>
+    <tickerType>Normal</tickerType>
+    <techLevel>Spacer</techLevel>
+    <graphicData>
+      <texPath>Things/Pawn/Humanlike/Apparel/Botania_TalismanTerrasteel/Botania_TalismanTerrasteel</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.75</drawSize>
+    </graphicData>
+    <statBases>
+      <WorkToMake>8000</WorkToMake>
+      <MaxHitPoints>120</MaxHitPoints>
+      <Mass>0.4</Mass>
+      <Flammability>0</Flammability>
+      <EquipDelay>1.5</EquipDelay>
+      <MarketValue>1400</MarketValue>
+    </statBases>
+    <tradeability>None</tradeability>
+    <thingCategories>
+      <li>ApparelUtility</li>
+    </thingCategories>
+    <apparel>
+      <bodyPartGroups>
+        <li>Waist</li>
+      </bodyPartGroups>
+      <layers>
+        <li>Belt</li>
+      </layers>
+      <wornGraphicPath>Things/Pawn/Humanlike/Apparel/Botania_TalismanTerrasteel/Botania_TalismanTerrasteel</wornGraphicPath>
+      <tags>
+        <li>BotaniaTalisman</li>
+      </tags>
+      <wornGraphicData>
+        <renderUtilityAsPack>true</renderUtilityAsPack>
+        <north><offset>(0,-0.10)</offset></north>
+        <south><offset>(0,-0.10)</offset></south>
+        <east><offset>(-0.32,-0.05)</offset></east>
+        <west><offset>(0.32,-0.05)</offset></west>
+        <male><scale>(0.5,0.5)</scale></male>
+        <female><scale>(0.5,0.5)</scale></female>
+        <thin><scale>(0.5,0.5)</scale></thin>
+        <fat><scale>(0.55,0.55)</scale></fat>
+        <hulk><scale>(0.55,0.55)</scale></hulk>
+      </wornGraphicData>
+    </apparel>
+    <comps>
+      <li Class="Botania.CompProperties_EquipHediffBase">
+        <hediffDef>Botania_TalismanTerrasteelBuff</hediffDef>
+        <applyOnlyWhenEquipped>true</applyOnlyWhenEquipped>
+        <saveKeyPrefix>botaniaTalismanTerra</saveKeyPrefix>
+      </li>
+    </comps>
+    <recipeMaker>
+      <researchPrerequisite>Botania_Terrasteel</researchPrerequisite>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <soundWorking>Recipe_Machining</soundWorking>
+      <recipeUsers>
+        <li>FueledSmithy</li>
+        <li>ElectricSmithy</li>
+      </recipeUsers>
+      <displayPriority>343</displayPriority>
+      <skillRequirements>
+        <Crafting>6</Crafting>
+      </skillRequirements>
+    </recipeMaker>
+  </ThingDef>
+
+  <!-- 盖亚护符：周期治疗 + 主动护盾（三个 comp，saveKeyPrefix 各不相同） -->
+  <ThingDef ParentName="ApparelBase">
+    <defName>Botania_TalismanGaia</defName>
+    <label>盖亚护符</label>
+    <description>盖亚护符是一枚盖亚魂锭铸的坠子，表面像水面一样一直在动。戴着它时，身体会自己慢慢合拢伤口，危急时还能撑起一层壁垒替人挡住那一瞬。
+
+它偶尔会安静一下，然后重新流动，像刚想起什么。</description>
+    <tickerType>Normal</tickerType>
+    <techLevel>Archotech</techLevel>
+    <graphicData>
+      <texPath>Things/Pawn/Humanlike/Apparel/Botania_TalismanGaia/Botania_TalismanGaia</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.75</drawSize>
+    </graphicData>
+    <statBases>
+      <WorkToMake>16000</WorkToMake>
+      <MaxHitPoints>120</MaxHitPoints>
+      <Mass>0.4</Mass>
+      <Flammability>0</Flammability>
+      <EquipDelay>1.5</EquipDelay>
+      <MarketValue>3200</MarketValue>
+    </statBases>
+    <tradeability>None</tradeability>
+    <thingCategories>
+      <li>ApparelUtility</li>
+    </thingCategories>
+    <apparel>
+      <bodyPartGroups>
+        <li>Waist</li>
+      </bodyPartGroups>
+      <layers>
+        <li>Belt</li>
+      </layers>
+      <wornGraphicPath>Things/Pawn/Humanlike/Apparel/Botania_TalismanGaia/Botania_TalismanGaia</wornGraphicPath>
+      <tags>
+        <li>BotaniaTalisman</li>
+      </tags>
+      <wornGraphicData>
+        <renderUtilityAsPack>true</renderUtilityAsPack>
+        <north><offset>(0,-0.10)</offset></north>
+        <south><offset>(0,-0.10)</offset></south>
+        <east><offset>(-0.32,-0.05)</offset></east>
+        <west><offset>(0.32,-0.05)</offset></west>
+        <male><scale>(0.5,0.5)</scale></male>
+        <female><scale>(0.5,0.5)</scale></female>
+        <thin><scale>(0.5,0.5)</scale></thin>
+        <fat><scale>(0.55,0.55)</scale></fat>
+        <hulk><scale>(0.55,0.55)</scale></hulk>
+      </wornGraphicData>
+    </apparel>
+    <comps>
+      <li Class="Botania.CompProperties_EquipHediffBase">
+        <hediffDef>Botania_TalismanGaiaShieldBuff</hediffDef>
+        <applyOnlyWhenEquipped>false</applyOnlyWhenEquipped>
+        <saveKeyPrefix>botaniaTalismanGaia</saveKeyPrefix>
+      </li>
+      <li Class="Botania.CompProperties_PeriodicHeal">
+        <healIntervalTicks>120</healIntervalTicks>
+        <saveKeyPrefix>botaniaTalismanGaiaHeal</saveKeyPrefix>
+      </li>
+      <li Class="Botania.CompProperties_TimedShield">
+        <durationTicks>60000</durationTicks>
+        <cooldownTicks>60000</cooldownTicks>
+        <shieldLabel>盖亚壁垒</shieldLabel>
+        <saveKeyPrefix>botaniaTalismanGaiaShield</saveKeyPrefix>
+      </li>
+    </comps>
+    <recipeMaker>
+      <researchPrerequisite>Botania_Gaia</researchPrerequisite>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <soundWorking>Recipe_Machining</soundWorking>
+      <recipeUsers>
+        <li>FueledSmithy</li>
+        <li>ElectricSmithy</li>
+      </recipeUsers>
+      <displayPriority>344</displayPriority>
+      <skillRequirements>
+        <Crafting>6</Crafting>
+      </skillRequirements>
+    </recipeMaker>
+  </ThingDef>
+
+</Defs>

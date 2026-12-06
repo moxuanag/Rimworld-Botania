@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- ============================================================
+       三枚护符的佩戴态 Hediff（Botania_Talisman*）
+         · 全部是「戴着才有」的增益状态，isBad=false、severity 恒为 1
+         · 泰拉护符的力量直接写在 stages 里（近战伤害 / 命中 / 移速）
+         · 精灵与盖亚的效果由 C# 组件读装备实现，这里的 Hediff 只当
+           「戴着」的可视标记，所以 stages 故意留空
+       ============================================================ -->
+
+  <HediffDef>
+    <defName>Botania_TalismanTerrasteelBuff</defName>
+    <hediffClass>HediffWithComps</hediffClass>
+    <label>泰拉之力</label>
+    <description>泰拉钢的重量顺着腰带爬上来，托住每一记出手，也把脚步推得更快。它不改变你是谁，只把每一下都送得更远。</description>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <stages>
+      <li>
+        <statFactors>
+          <MeleeDamageFactor>1.5</MeleeDamageFactor>
+          <MeleeHitChance>1.2</MeleeHitChance>
+          <MoveSpeed>1.5</MoveSpeed>
+        </statFactors>
+        <statOffsets>
+          <MeleeDodgeChance>18</MeleeDodgeChance>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>Botania_TalismanElfBuff</defName>
+    <hediffClass>HediffWithComps</hediffClass>
+    <label>精灵之息</label>
+    <description>有什么东西停在肩上，很轻，偶尔扇动翅膀。它不做事，只是在场。</description>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <stages>
+      <li></li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>Botania_TalismanGaiaShieldBuff</defName>
+    <hediffClass>HediffWithComps</hediffClass>
+    <label>盖亚壁垒</label>
+    <description>一层看不见的东西贴着皮肤，挡住该挡的，别的都放过去。安静得像没发生过。</description>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <stages>
+      <li></li>
+    </stages>
+  </HediffDef>
+
+</Defs>

@@ -141,6 +141,7 @@
     <equippedStatOffsets>
       <MoveSpeed>-0.10</MoveSpeed>
     </equippedStatOffsets>
+    <tradeability>None</tradeability>
     <thingCategories>
       <li>ApparelArmor</li>
     </thingCategories>
@@ -149,20 +150,6 @@
       <Botania_Livingwood>2</Botania_Livingwood>
       <Botania_PixieDust>2</Botania_PixieDust>
     </costList>
-    <recipeMaker>
-      <researchPrerequisite>Botania_Terrasteel</researchPrerequisite>
-      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
-      <workSkill>Crafting</workSkill>
-      <soundWorking>Recipe_Machining</soundWorking>
-      <recipeUsers>
-        <li>FueledSmithy</li>
-        <li>ElectricSmithy</li>
-      </recipeUsers>
-      <displayPriority>350</displayPriority>
-      <skillRequirements>
-        <Crafting>8</Crafting>
-      </skillRequirements>
-    </recipeMaker>
     <apparel>
       <wornGraphicPath>Things/Pawn/Humanlike/Apparel/Botania_TerrasteelArmor/Botania_TerrasteelArmor</wornGraphicPath>
       <bodyPartGroups>
@@ -208,6 +195,7 @@
       <EquipDelay>3</EquipDelay>
       <MarketValue>1800</MarketValue>
     </statBases>
+    <tradeability>None</tradeability>
     <thingCategories>
       <li>ArmorHeadgear</li>
     </thingCategories>
@@ -215,20 +203,6 @@
       <Botania_TerrasteelIngot>1</Botania_TerrasteelIngot>
       <Botania_PixieDust>1</Botania_PixieDust>
     </costList>
-    <recipeMaker>
-      <researchPrerequisite>Botania_Terrasteel</researchPrerequisite>
-      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
-      <workSkill>Crafting</workSkill>
-      <soundWorking>Recipe_Machining</soundWorking>
-      <recipeUsers>
-        <li>FueledSmithy</li>
-        <li>ElectricSmithy</li>
-      </recipeUsers>
-      <displayPriority>351</displayPriority>
-      <skillRequirements>
-        <Crafting>8</Crafting>
-      </skillRequirements>
-    </recipeMaker>
     <apparel>
       <wornGraphicPath>Things/Pawn/Humanlike/Apparel/Botania_TerrasteelHelmet/Botania_TerrasteelHelmet</wornGraphicPath>
       <bodyPartGroups>

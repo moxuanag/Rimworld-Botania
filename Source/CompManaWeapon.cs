@@ -105,7 +105,32 @@ namespace Botania
             }
         }
 
-        public float MaxMana => Props.maxMana;
+        /// <summary>
+        /// 杖内魔力上限 = 配置值 × 精灵护符乘数。
+        /// 全文件凡是要「上限」的地方一律读这个属性，不要直接读配置字段，
+        /// 否则上限被护符抬高后，充能 / 判满 / 面板显示还停在旧值上。
+        /// </summary>
+        public float MaxMana => Props.maxMana * ElfManaFactor;
+
+        /// <summary>
+        /// 精灵护符乘数：佩戴者身上有精灵护符时 2.0，否则 1.0。
+        ///
+        /// **每次读都现查装备，不许缓存。** 装备戴 / 摘在这套引擎里没有回调派发给
+        /// 武器上的 Comp（AGENTS.md 踩坑 24 记过同一件事：`Notify_Equipped` 在本引擎不可靠），
+        /// 缓存出来的值会在玩家换装后一直停在旧状态。
+        /// 查询本身只是遍历 <c>pawn.apparel.WornApparel</c>（通常 3~8 件），
+        /// 调用点都是「开火 / 充能 / 画面板」这类低频路径，成本可以忽略。
+        /// </summary>
+        private float ElfManaFactor
+        {
+            get
+            {
+                Pawn wearer = EquipUtil.GetHolder(parent);
+                return wearer != null && TalismanUtil.WearsElfTalisman(wearer)
+                    ? TalismanUtil.ElfManaFactor
+                    : 1f;
+            }
+        }
 
         /// <summary>
         /// 刚造出来就是满的，不然小人拿到手里就是一根空杖（被拿着不会自充）。
@@ -122,7 +147,7 @@ namespace Botania
             initialized = true;
             if (mana <= 0.01f)
             {
-                mana = Props.maxMana;
+                mana = MaxMana;
             }
         }
 
@@ -153,7 +178,7 @@ namespace Botania
                 return;
             }
             Core.NotifyUsed();
-            if (mana >= Props.maxMana - ManaEpsilon)
+            if (mana >= MaxMana - ManaEpsilon)
             {
                 return;
             }
@@ -169,7 +194,7 @@ namespace Botania
             {
                 return 0f;
             }
-            float room = Props.maxMana - mana;
+            float room = MaxMana - mana;
             if (room <= ManaEpsilon)
             {
                 return 0f;
@@ -224,7 +249,7 @@ namespace Botania
             {
                 return;
             }
-            mana = Mathf.Min(Props.maxMana, mana + amount);
+            mana = Mathf.Min(MaxMana, mana + amount);
         }
 
         /// <summary>
@@ -250,7 +275,7 @@ namespace Botania
 
         public override string CompInspectStringExtra()
         {
-            string line = "Botania.WandMana".Translate(mana.ToString("F0"), Props.maxMana.ToString("F0"));
+            string line = "Botania.WandMana".Translate(mana.ToString("F0"), MaxMana.ToString("F0"));
             // [T11] 魔力不足一次射击时在检视面板追加一行说明。
             // 为什么放这里而不是弹窗：Verb_ManaBolt.Available() 已经把这种状态判为「武器不可用」，
             // 小人不会尝试开火，弹窗只会在狩猎时刷屏。状态说明放在检视面板，玩家选中法杖就能看到。
@@ -280,8 +305,8 @@ namespace Botania
             return new Command_Action
             {
                 defaultLabel = "Botania.WandChargeLabel".Translate()
-                    + " (" + mana.ToString("F0") + "/" + Props.maxMana.ToString("F0") + ")",
-                defaultDesc = "Botania.WandChargeDesc".Translate(Props.maxMana.ToString("F0")),
+                    + " (" + mana.ToString("F0") + "/" + MaxMana.ToString("F0") + ")",
+                defaultDesc = "Botania.WandChargeDesc".Translate(MaxMana.ToString("F0")),
                 icon = parent.def.uiIcon,
                 action = Charge
             };
@@ -290,20 +315,20 @@ namespace Botania
         /// <summary>从**所在格的魔力网络**抽满，返回实际抽到的量（没连上网络就是 0）。</summary>
         public void Charge()
         {
-            if (mana >= Props.maxMana - ManaEpsilon)
+            if (mana >= MaxMana - ManaEpsilon)
             {
                 Messages.Message("Botania.WandAlreadyFull".Translate(),
                     MessageTypeDefOf.RejectInput, false);
                 return;
             }
-            float got = PullFromSource(Props.maxMana - mana);
+            float got = PullFromSource(MaxMana - mana);
             if (got <= 0.01f)
             {
                 Messages.Message("Botania.WandNoSource".Translate(), MessageTypeDefOf.RejectInput, false);
                 return;
             }
             Messages.Message(
-                "Botania.WandCharged".Translate(mana.ToString("F0"), Props.maxMana.ToString("F0")),
+                "Botania.WandCharged".Translate(mana.ToString("F0"), MaxMana.ToString("F0")),
                 MessageTypeDefOf.PositiveEvent, false);
         }
 
