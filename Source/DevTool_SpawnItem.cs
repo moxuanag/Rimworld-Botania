@@ -1,88 +1,204 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using LudeonTK;
 using RimWorld;
+using UnityEngine;
 using Verse;
 using Verse.Sound;
 
 namespace Botania
 {
     /// <summary>
-    /// 开发者工具：生成本模组的任意物品。
+    /// 开发者工具：生成装备 / 生成材料 / 召唤 Boss —— 共三项，不多不少。
     ///
     /// ============ 流程（用户明确要求的形式，不要改）============
-    ///   1. 点「生成物品」→ 弹出选项卡，列出所有可生成物品
-    ///   2. 选中一个物品 → 对话框关闭，进入工具模式（鼠标跟着物品图标）
-    ///   3. 左键点地图 → 在该格生成一件
-    ///   4. 工具**保持激活**，可以连续点多个格子连续生成
-    ///   5. 右键 / Esc 退出工具
+    ///   1. 点菜单项 → 弹出选项列表（装备 / 材料 / Boss）
+    ///   2. 选中一项 → 对话框关闭，进入工具模式（鼠标跟着图标）
+    ///   3. **左键点地图** → 在该格生成
+    ///   4. 工具**保持激活**，可连续点多个格子
+    ///   5. 右键 / Esc 退出
     ///
     /// ============ 为什么必须这样写 ============
     /// 用户原话：「先选择物品再通过左键点击地面生成，不要用先点击地面再选择物品的形式」。
     ///
-    /// 如果用 <c>[DebugAction(actionType = DebugActionType.ToolMap)]</c> 直接挂生成方法，
-    /// 引擎的流程是「先点地图格子，然后才调用方法」——那就变成「先选格子再选物品」，
-    /// 方向反了。
+    /// 若把生成方法直接挂 <c>[DebugAction(actionType = DebugActionType.ToolMap)]</c>，
+    /// 引擎的流程是「先点地图格子，然后才调用方法」——那就变成先选格子再选物品，方向反了。
     ///
-    /// 正确写法是：
-    ///   · <c>actionType = DebugActionType.Action</c>（点菜单项立即执行，不碰地图）
+    /// 正确写法（本文件用的）：
+    ///   · <c>actionType = DebugActionType.Action</c>：点菜单项立即执行，不碰地图
     ///   · 方法里自己 <c>Find.WindowStack.Add(new Dialog_DebugOptionListLister(...))</c>
     ///   · 每个选项用 <c>DebugMenuOptionMode.Tool</c>
     ///   · 引擎的 <c>Dialog_DebugOptionLister.DebugToolMap</c> 会先 <c>Close()</c>
-    ///     关掉对话框，再设 <c>DebugTools.curTool</c>，于是选完物品自动进入点地图模式
+    ///     关掉对话框，再设 <c>DebugTools.curTool</c>，于是选完自动进入点地图模式
     ///
-    /// 同样的形式在 <see cref="MapComponent_GaiaEvent.DevSummonBoss"/> 已经验证过（T59）。
+    /// 同一形式已在 <see cref="MapComponent_GaiaEvent.DevSummonBoss"/> 验证过（T59）。
     /// </summary>
-    public static class DevTool_SpawnItem
+    public static class DevTools_Botania
     {
-        /// <summary>本模组的 PackageId，用来筛选「只列自己的物品」。</summary>
         private const string PackageId = "gz.botania";
 
-        /// <summary>
-        /// 一次生成的堆叠上限。
-        /// 有堆叠的物品（如精灵之尘）给满一堆，没有堆叠的（如护甲）给 1 件。
-        /// </summary>
-        private const int StackCount = 1;
+        // ================================================================
+        // 一、生成装备
+        // ================================================================
 
-        [DebugAction("Botania", "生成物品",
+        /// <summary>
+        /// 生成装备：列出本模组所有 Apparel（护甲 / 头盔 / 护符）。
+        /// 每次生成 1 件。
+        /// </summary>
+        [DebugAction("Botania", "生成装备",
             actionType = DebugActionType.Action,
             allowedGameStates = AllowedGameStates.PlayingOnMap)]
-        public static void DevSpawnItem()
+        public static void DevSpawnEquipment()
         {
-            List<ThingDef> defs = SpawnableDefs();
-            if (defs.Count == 0)
+            List<ThingDef> defs = SpawnableDefs(IsEquipment);
+            ShowPicker(defs, "Botania.DevSpawn.EquipTitle".Translate(), 1);
+        }
+
+        /// <summary>装备 = 有 <c>apparel</c> 的 ThingDef。</summary>
+        private static bool IsEquipment(ThingDef def)
+        {
+            return def.apparel != null;
+        }
+
+        // ================================================================
+        // 二、生成材料
+        // ================================================================
+
+        /// <summary>
+        /// 生成材料：列出本模组所有「可堆叠的资源类物品」
+        /// （锭 / 木 / 石 / 尘 / 石英 / 花瓣 / 蓝图）。
+        /// 每次生成满一堆。
+        /// </summary>
+        [DebugAction("Botania", "生成材料",
+            actionType = DebugActionType.Action,
+            allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        public static void DevSpawnMaterial()
+        {
+            List<ThingDef> defs = SpawnableDefs(IsMaterial);
+            ShowPicker(defs, "Botania.DevSpawn.MaterialTitle".Translate(), -1);
+        }
+
+        /// <summary>
+        /// 材料 = 物品类 且 不是装备 且 有堆叠上限（stackLimit &gt; 1）。
+        ///
+        /// 用「stackLimit &gt; 1」而不是列 thingCategories：
+        ///   材料基类 <c>Botania_MaterialBase</c> 给了 stackLimit 75，
+        ///   装备基类 <c>ApparelBase</c> 是 1。这条判据天然把两类分开，
+        ///   以后加新材料不用改代码。
+        /// </summary>
+        private static bool IsMaterial(ThingDef def)
+        {
+            return def.apparel == null && def.stackLimit > 1;
+        }
+
+        // ================================================================
+        // 三、召唤 Boss
+        // ================================================================
+
+        /// <summary>
+        /// 召唤 Boss：列出本模组所有 combatPower &gt;= 400 的 PawnKindDef
+        /// （盖亚 800 / 守望者 700 / 魔鹿 450）。
+        /// 每次召唤 1 只，归到盖亚阵营（否则 Faction 为 null，召唤出来站着不动）。
+        /// </summary>
+        [DebugAction("Botania", "召唤 Boss",
+            actionType = DebugActionType.Action,
+            allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        public static void DevSummonBoss()
+        {
+            List<PawnKindDef> kinds = BossKinds();
+            if (kinds.Count == 0)
             {
-                Messages.Message("Botania.DevSpawn.Empty".Translate(),
+                Messages.Message("Botania.DevBoss.Empty".Translate(),
                     MessageTypeDefOf.RejectInput, false);
                 return;
             }
 
-            List<DebugMenuOption> options = new List<DebugMenuOption>(defs.Count);
-            for (int i = 0; i < defs.Count; i++)
+            List<DebugMenuOption> options = new List<DebugMenuOption>(kinds.Count);
+            for (int i = 0; i < kinds.Count; i++)
             {
-                ThingDef captured = defs[i];
+                PawnKindDef captured = kinds[i];
                 options.Add(new DebugMenuOption(
-                    captured.LabelCap + "  (" + captured.defName + ")",
+                    captured.LabelCap,
                     DebugMenuOptionMode.Tool,
-                    delegate { SpawnAt(captured); }));
+                    delegate { SpawnBossAt(captured); }));
             }
 
             Find.WindowStack.Add(new Dialog_DebugOptionListLister(
-                options, "Botania.DevSpawn.Title".Translate()));
+                options, "Botania.DevBoss.Title".Translate()));
         }
 
-        /// <summary>
-        /// 可生成的物品列表：本模组所有「能在物品栏里存在」的 ThingDef。
-        ///
-        /// 排除规则：
-        ///   · <c>def.IsBlueprint || def.IsFrame</c>：建造蓝图 / 半成品，生成了也没用
-        ///   · <c>def.thingClass</c> 是 <c>Pawn</c> 子类：那是生物，不是「物品」
-        ///   · <c>def.category != ThingCategory.Item</c>：建筑、植物、投掷物、Mote 全排除
-        ///     （这条已经能把绝大多数垃圾筛掉，上面两条是保险）
-        /// 按中文名排序，方便找。
-        /// </summary>
-        private static List<ThingDef> SpawnableDefs()
+        private static List<PawnKindDef> BossKinds()
+        {
+            List<PawnKindDef> result = new List<PawnKindDef>();
+            foreach (PawnKindDef def in DefDatabase<PawnKindDef>.AllDefs)
+            {
+                if (def == null || def.modContentPack == null)
+                {
+                    continue;
+                }
+                if (!string.Equals(def.modContentPack.PackageId, PackageId,
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+                if (def.combatPower < 400f)
+                {
+                    continue;
+                }
+                result.Add(def);
+            }
+            result.Sort((a, b) => string.Compare(a.LabelCap, b.LabelCap,
+                StringComparison.CurrentCulture));
+            return result;
+        }
+
+        private static void SpawnBossAt(PawnKindDef kind)
+        {
+            Map map = Find.CurrentMap;
+            if (map == null || kind == null)
+            {
+                return;
+            }
+
+            IntVec3 cell = UI.MouseCell();
+            if (!cell.InBounds(map))
+            {
+                Log.Error("[Botania] 召唤 Boss：鼠标位置不在地图内");
+                return;
+            }
+            if (!cell.Walkable(map) || cell.Fogged(map))
+            {
+                IntVec3 near = CellFinder.RandomClosewalkCellNear(cell, map, 4,
+                    c => c.Walkable(map) && !c.Fogged(map));
+                if (near.IsValid)
+                {
+                    cell = near;
+                }
+            }
+
+            Pawn boss = PawnGenerator.GeneratePawn(kind, GaiaFaction.Get());
+            if (boss == null)
+            {
+                Log.Error("[Botania] Boss 生成失败: " + kind.defName);
+                return;
+            }
+            if (kind.defName == "Botania_GaiaWorldSoul")
+            {
+                boss.Name = new NameSingle("Botania.GaiaBossName".Translate());
+            }
+
+            GenSpawn.Spawn(boss, cell, map);
+            BotaniaDebug.Log("[Botania] 开发者召唤 Boss：" + boss.LabelCap);
+            Messages.Message("Botania.DevBoss.Spawned".Translate(boss.LabelCap),
+                new LookTargets(boss), MessageTypeDefOf.NeutralEvent, false);
+        }
+
+        // ================================================================
+        // 公共部分
+        // ================================================================
+
+        /// <summary>本模组所有「物品类」且符合 <paramref name="predicate"/> 的 ThingDef。</summary>
+        private static List<ThingDef> SpawnableDefs(Func<ThingDef, bool> predicate)
         {
             List<ThingDef> result = new List<ThingDef>();
             foreach (ThingDef def in DefDatabase<ThingDef>.AllDefs)
@@ -104,7 +220,7 @@ namespace Botania
                 {
                     continue;
                 }
-                if (def.thingClass != null && typeof(Pawn).IsAssignableFrom(def.thingClass))
+                if (!predicate(def))
                 {
                     continue;
                 }
@@ -116,13 +232,32 @@ namespace Botania
         }
 
         /// <summary>
-        /// 在鼠标所指格子生成一件。
-        ///
-        /// Tool 模式下这个方法被调用时，鼠标就在目标格（<see cref="UI.MouseCell"/>）。
-        /// 工具**不会**在生成后自动退出，可以连续点；这是 DebugTool 的默认行为，
-        /// 不需要额外写。
+        /// 弹出选择器。<paramref name="count"/> &gt; 0 用固定数量，
+        /// &lt; 0 表示「按该 Def 的 stackLimit 给满一堆」。
         /// </summary>
-        private static void SpawnAt(ThingDef def)
+        private static void ShowPicker(List<ThingDef> defs, string title, int count)
+        {
+            if (defs.Count == 0)
+            {
+                Messages.Message("Botania.DevSpawn.Empty".Translate(),
+                    MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+
+            List<DebugMenuOption> options = new List<DebugMenuOption>(defs.Count);
+            for (int i = 0; i < defs.Count; i++)
+            {
+                ThingDef captured = defs[i];
+                options.Add(new DebugMenuOption(
+                    captured.LabelCap + "  (" + captured.defName + ")",
+                    DebugMenuOptionMode.Tool,
+                    delegate { SpawnItemAt(captured, count); }));
+            }
+
+            Find.WindowStack.Add(new Dialog_DebugOptionListLister(options, title));
+        }
+
+        private static void SpawnItemAt(ThingDef def, int count)
         {
             Map map = Find.CurrentMap;
             if (map == null || def == null)
@@ -143,11 +278,7 @@ namespace Botania
                 return;
             }
 
-            int count = StackCount;
-            if (def.stackLimit > 1)
-            {
-                count = def.stackLimit;
-            }
+            int finalCount = count > 0 ? count : Mathf.Max(1, def.stackLimit);
 
             try
             {
@@ -157,10 +288,10 @@ namespace Botania
                     Log.Error("[Botania] 生成物品失败（MakeThing 返回 null）: " + def.defName);
                     return;
                 }
-                made.stackCount = count;
+                made.stackCount = finalCount;
                 GenPlace.TryPlaceThing(made, cell, map, ThingPlaceMode.Near);
                 SoundDefOf.Click.PlayOneShotOnCamera(map);
-                BotaniaDebug.Log("[Botania] 开发者生成物品：" + def.defName + " x" + count
+                BotaniaDebug.Log("[Botania] 开发者生成：" + def.defName + " x" + finalCount
                     + " @ " + cell);
             }
             catch (Exception e)

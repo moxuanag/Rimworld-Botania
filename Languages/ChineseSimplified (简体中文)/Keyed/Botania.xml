@@ -440,7 +440,10 @@
   <Botania.TimedShieldCoolingDesc>护盾冷却中，剩余 {0}。</Botania.TimedShieldCoolingDesc>
 
   <!-- 开发者工具：生成物品 -->
-  <Botania.DevSpawn.Title>生成物品</Botania.DevSpawn.Title>
+
+  <!-- 开发者工具：生成装备 / 生成材料 / 召唤 Boss -->
+  <Botania.DevSpawn.EquipTitle>生成装备</Botania.DevSpawn.EquipTitle>
+  <Botania.DevSpawn.MaterialTitle>生成材料</Botania.DevSpawn.MaterialTitle>
   <Botania.DevSpawn.Empty>没有可生成的物品。</Botania.DevSpawn.Empty>
   <Botania.DevSpawn.Fogged>不能生成在迷雾里。</Botania.DevSpawn.Fogged>
 </LanguageData>
