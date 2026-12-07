@@ -439,4 +439,9 @@ Something on the other side of the door has stood up, and it is looking this way
   <Botania.TimedShieldActiveDesc>Shield active, {0} remaining.</Botania.TimedShieldActiveDesc>
   <Botania.TimedShieldCoolingReason>Shield is recharging.</Botania.TimedShieldCoolingReason>
   <Botania.TimedShieldCoolingDesc>Shield recharging, {0} remaining.</Botania.TimedShieldCoolingDesc>
+
+  <!-- Dev tool: spawn item -->
+  <Botania.DevSpawn.Title>Spawn item</Botania.DevSpawn.Title>
+  <Botania.DevSpawn.Empty>No spawnable items.</Botania.DevSpawn.Empty>
+  <Botania.DevSpawn.Fogged>Cannot spawn in fog.</Botania.DevSpawn.Fogged>
 </LanguageData>

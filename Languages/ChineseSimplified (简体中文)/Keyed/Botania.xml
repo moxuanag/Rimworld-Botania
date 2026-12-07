@@ -438,4 +438,9 @@
   <Botania.TimedShieldActiveDesc>护盾生效中，剩余 {0}。</Botania.TimedShieldActiveDesc>
   <Botania.TimedShieldCoolingReason>护盾冷却中。</Botania.TimedShieldCoolingReason>
   <Botania.TimedShieldCoolingDesc>护盾冷却中，剩余 {0}。</Botania.TimedShieldCoolingDesc>
+
+  <!-- 开发者工具：生成物品 -->
+  <Botania.DevSpawn.Title>生成物品</Botania.DevSpawn.Title>
+  <Botania.DevSpawn.Empty>没有可生成的物品。</Botania.DevSpawn.Empty>
+  <Botania.DevSpawn.Fogged>不能生成在迷雾里。</Botania.DevSpawn.Fogged>
 </LanguageData>
