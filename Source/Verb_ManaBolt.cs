@@ -92,15 +92,22 @@ namespace Botania
         public override ThingDef Projectile => ResolveProjectile();
 
         /// <summary>
-        /// 选弹丸：基础魔力弹 + 戴精灵护符 → 换高伤版 <c>Botania_ManaBoltElf</c>；其余情况原样返回。
+        /// 选弹丸：戴精灵护符时把当前弹丸换成「同款的高伤版」。
         ///
         /// 为什么不改 <c>ProjectileProperties.damageAmountBase</c>：
         /// 那是 **private 字段**（<c>Verse.ProjectileProperties</c>），没有 setter，
         /// 只能靠 <c>GetDamageAmount(Thing, StringBuilder)</c> 读。所以「伤害 ×1.5」只能靠换一个
         /// 伤害更高的弹丸 Def 实现，而不是在运行时改数值。
         ///
-        /// 弹丸 Def 由 XML 侧提供（<c>Botania_ManaBoltElf</c>）；万一还没写出来，
-        /// <c>GetNamedSilentFail</c> 返回 null 时**退回基础弹丸**，不会打出空弹。
+        /// <para><b>对全部法杖生效（主人 2026-12-07 定）</b></para>
+        /// 三把法杖用的是三个不同的弹丸，各自有一个「精灵版」：
+        /// <list type="bullet">
+        /// <item>森林法杖 <c>Botania_ManaBolt</c> → <c>Botania_ManaBoltElf</c>（11 → 17）</item>
+        /// <item>狙击法杖 <c>Botania_ManaLance</c> → <c>Botania_ManaLanceElf</c>（21 → 32）</item>
+        /// <item>霰弹法杖 <c>Botania_ManaBlast</c> → <c>Botania_ManaBlastElf</c>（9 → 14）</item>
+        /// </list>
+        /// 找不到对应精灵版时**退回原弹丸**，不会打出空弹。
+        /// 不在映射表里的弹丸原样返回（将来加新法杖时，没配精灵版就不吃加成，不会出错）。
         /// </summary>
         private ThingDef ResolveProjectile()
         {
@@ -113,13 +120,32 @@ namespace Botania
             {
                 return baseProj;
             }
-            // 只有「基础魔力弹」才换成精灵版；狙击杖/霰弹杖用的是别的弹丸，不吃这个加成
-            if (baseProj.defName != BaseManaBoltDefName)
+
+            string elfName = ElfVariantOf(baseProj.defName);
+            if (elfName == null)
             {
                 return baseProj;
             }
-            ThingDef elf = DefDatabase<ThingDef>.GetNamedSilentFail(ElfProjectileDefName);
+            ThingDef elf = DefDatabase<ThingDef>.GetNamedSilentFail(elfName);
             return elf ?? baseProj;
+        }
+
+        /// <summary>
+        /// 原弹丸 defName → 对应的精灵版 defName。不在表里返回 null。
+        /// </summary>
+        private static string ElfVariantOf(string baseDefName)
+        {
+            switch (baseDefName)
+            {
+                case "Botania_ManaBolt":
+                    return "Botania_ManaBoltElf";
+                case "Botania_ManaLance":
+                    return "Botania_ManaLanceElf";
+                case "Botania_ManaBlast":
+                    return "Botania_ManaBlastElf";
+                default:
+                    return null;
+            }
         }
 
         /// <summary>

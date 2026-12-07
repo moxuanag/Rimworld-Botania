@@ -478,4 +478,55 @@
     </projectile>
   </ThingDef>
 
+
+  <!-- 精灵护符专用：狙击法杖弹丸的高伤版（30 → 45，×1.5）。除伤害外与原版逐项一致。 -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>Botania_ManaLanceElf</defName>
+    <label>精灵魔力长矛</label>
+    <description>被精灵护符理顺后的魔力长矛，束得更紧，扎进去更深。
+
+同一道光，只是不再发散。</description>
+    <graphicData>
+      <texPath>Things/Projectile/Botania/ManaLance</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>50</MaxHitPoints>
+    </statBases>
+    <projectile>
+      <damageDef>Botania_PiercingManaDamage</damageDef>
+      <damageAmountBase>45</damageAmountBase>
+      <armorPenetrationBase>2.4</armorPenetrationBase>
+      <stoppingPower>2.0</stoppingPower>
+      <speed>95</speed>
+    </projectile>
+  </ThingDef>
+
+  <!-- 精灵护符专用：霰弹法杖弹丸的高伤版（50 → 75，×1.5）。除伤害外与原版逐项一致。 -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>Botania_ManaBlastElf</defName>
+    <label>精灵爆裂弹</label>
+    <description>被精灵护符压紧的爆裂弹，落地时炸得更狠。
+
+光团收小了，反而更响。</description>
+    <graphicData>
+      <texPath>Things/Projectile/Botania/ManaBlast</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>50</MaxHitPoints>
+    </statBases>
+    <projectile>
+      <damageDef>Botania_BlastManaDamage</damageDef>
+      <damageAmountBase>75</damageAmountBase>
+      <armorPenetrationBase>0.5</armorPenetrationBase>
+      <stoppingPower>0.5</stoppingPower>
+      <speed>12</speed>
+      <shadowSize>0.4</shadowSize>
+      <arcHeightFactor>2</arcHeightFactor>
+      <explosionRadius>1.9</explosionRadius>
+      <soundExplode>Explosion_Rocket</soundExplode>
+    </projectile>
+  </ThingDef>
+
 </Defs>

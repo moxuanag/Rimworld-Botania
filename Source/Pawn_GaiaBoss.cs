@@ -2901,6 +2901,9 @@ namespace Botania
             SpawnItem(map, pos, "Botania_PixieDust", Rand.RangeInclusive(8, 15));
             SpawnItem(map, pos, "Botania_TerrasteelIngot", Rand.RangeInclusive(3, 5));
 
+            // 三级护符：盖亚·世界之魂必掉一枚（主人 2026-12-07 定）
+            SpawnItem(map, pos, "Botania_TalismanGaia", 1);
+
             ResearchProjectDef gaia = DefDatabase<ResearchProjectDef>.GetNamedSilentFail("Botania_Gaia");
             bool unlocked = gaia != null && gaia.IsFinished;
             if (!unlocked || Rand.Chance(0.25f))

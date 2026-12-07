@@ -259,9 +259,35 @@ namespace Botania
         public override void ExposeData()
         {
             base.ExposeData();
+            Scribe_Values.Look(ref stagTalismanDropped, "stagTalismanDropped", false);
             Scribe_References.Look(ref currentTarget, "stagTarget");
             Scribe_Values.Look(ref nextTargetScanTick, "stagNextScan", -1);
             Scribe_Values.Look(ref runeWarnUntil, "stagRuneWarnUntil", -1);
         }
+
+        // ---------------- 击杀掉落护符 ----------------
+
+        /// <summary>
+        /// 击杀时掉落一枚护符（阿尔夫海姆之鹿 → Botania_TalismanElf）。
+        ///
+        /// 为什么挂在 Kill 上而不是 Tick：Pawn 死亡后会被 Corpse 替换并离开地图，
+        /// Tick 不再执行，写在 tick 里的掉落永远不会触发（盖亚 Boss 那边实测踩过）。
+        /// </summary>
+        private bool stagTalismanDropped;
+
+        public override void Kill(DamageInfo? dinfo, Hediff exactCulprit = null)
+        {
+            Map map = Map;
+            IntVec3 pos = Position;
+            bool already = stagTalismanDropped;
+            stagTalismanDropped = true;
+            base.Kill(dinfo, exactCulprit);
+            if (!already)
+            {
+                BossTalismanDrop.SpawnOne(map, pos, "Botania_TalismanElf");
+            }
+        }
+
+        
     }
 }

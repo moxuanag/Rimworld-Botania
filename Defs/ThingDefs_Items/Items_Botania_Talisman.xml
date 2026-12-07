@@ -65,20 +65,6 @@
         <saveKeyPrefix>botaniaTalismanElf</saveKeyPrefix>
       </li>
     </comps>
-    <recipeMaker>
-      <researchPrerequisite>Botania_Infusion</researchPrerequisite>
-      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
-      <workSkill>Crafting</workSkill>
-      <soundWorking>Recipe_Machining</soundWorking>
-      <recipeUsers>
-        <li>FueledSmithy</li>
-        <li>ElectricSmithy</li>
-      </recipeUsers>
-      <displayPriority>342</displayPriority>
-      <skillRequirements>
-        <Crafting>6</Crafting>
-      </skillRequirements>
-    </recipeMaker>
   </ThingDef>
 
   <!-- 泰拉护符：强化近战（倍率与闪避全写在 Hediff stages 里） -->
@@ -131,20 +117,6 @@
         <saveKeyPrefix>botaniaTalismanTerra</saveKeyPrefix>
       </li>
     </comps>
-    <recipeMaker>
-      <researchPrerequisite>Botania_Terrasteel</researchPrerequisite>
-      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
-      <workSkill>Crafting</workSkill>
-      <soundWorking>Recipe_Machining</soundWorking>
-      <recipeUsers>
-        <li>FueledSmithy</li>
-        <li>ElectricSmithy</li>
-      </recipeUsers>
-      <displayPriority>343</displayPriority>
-      <skillRequirements>
-        <Crafting>7</Crafting>
-      </skillRequirements>
-    </recipeMaker>
   </ThingDef>
 
   <!-- 盖亚护符：周期治疗 + 主动护盾（两个 Comp 各自独立结算） -->
@@ -205,19 +177,6 @@
         <saveKeyPrefix>botaniaTalismanGaiaShield</saveKeyPrefix>
       </li>
     </comps>
-    <recipeMaker>
-      <researchPrerequisite>Botania_Gaia</researchPrerequisite>
-      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
-      <workSkill>Crafting</workSkill>
-      <soundWorking>Recipe_Machining</soundWorking>
-      <recipeUsers>
-        <li>FabricationBench</li>
-      </recipeUsers>
-      <displayPriority>344</displayPriority>
-      <skillRequirements>
-        <Crafting>9</Crafting>
-      </skillRequirements>
-    </recipeMaker>
   </ThingDef>
 
 </Defs>

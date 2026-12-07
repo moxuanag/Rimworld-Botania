@@ -25,7 +25,7 @@
           <MoveSpeed>1.5</MoveSpeed>
         </statFactors>
         <statOffsets>
-          <MeleeDodgeChance>18</MeleeDodgeChance>
+          <MeleeDodgeChance>20</MeleeDodgeChance>
         </statOffsets>
       </li>
     </stages>
