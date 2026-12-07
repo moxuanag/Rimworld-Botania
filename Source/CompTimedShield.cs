@@ -37,6 +37,17 @@ namespace Botania
         public string shieldLabel = "盖亚壁垒";
 
         /// <summary>
+        /// 护盾气泡的最小 / 最大绘制直径（格）。
+        /// 原版 <c>CompProperties_Shield</c> 有同样的两个字段，取值 <c>minDrawSize 2.5</c> /
+        /// <c>maxDrawSize 2.8</c>（Data/Royalty/.../Apparel_Mech.xml 的 ShieldBubble 那段）。
+        /// 本护盾无耐久，所以永远用 <see cref="maxDrawSize"/>。
+        /// </summary>
+        public float minDrawSize = 2.5f;
+
+        /// <summary>护盾气泡的实际绘制直径（格）。本护盾恒用这个值。</summary>
+        public float maxDrawSize = 2.8f;
+
+        /// <summary>
         /// 存档键前缀。本引擎的存档把组件字段平铺在 Thing 节点下（没有按类分组），
         /// 所以键必须够独特，避免同一件东西上多个组件撞键（AGENTS.md §7）。
         /// </summary>
@@ -285,6 +296,92 @@ namespace Botania
             }
 
             absorbed = true;
+        }
+
+        // ---------------------------------------------------------------- 绘制（护盾气泡）
+
+        /// <summary>
+        /// 原版护盾气泡的材质：<c>Other/ShieldBubble</c>，Transparent 着色器。
+        /// 路径与着色器照抄原版 <c>CompShield</c>（_dev/_decomp/ilspy/CompShield.cs:29）：
+        /// <c>MaterialPool.MatFrom("Other/ShieldBubble", ShaderDatabase.Transparent)</c>。
+        /// 没有这张图就整个不画（<see cref="BubbleMat"/> 为 null 时 Draw 直接 return）。
+        /// </summary>
+        private static Material bubbleMat;
+
+        private static Material BubbleMat
+        {
+            get
+            {
+                if (bubbleMat == null)
+                {
+                    // ContentFinder 找不到时 MatFrom 会返回 null 并刷一条红字，
+                    // 所以先安静探测一次，确认存在再建材质。
+                    if (ContentFinder<Texture2D>.Get("Other/ShieldBubble", false) == null)
+                    {
+                        return null;
+                    }
+                    bubbleMat = MaterialPool.MatFrom("Other/ShieldBubble", ShaderDatabase.Transparent);
+                }
+                return bubbleMat;
+            }
+        }
+
+        /// <summary>护盾开着时，画在原版护盾腰带同一个位置。</summary>
+        public override void CompDrawWornExtras()
+        {
+            base.CompDrawWornExtras();
+            DrawBubble();
+        }
+
+        /// <summary>物品掉在地上被选中时也画（与原版 CompShield 的双出口一致）。</summary>
+        public override void PostDraw()
+        {
+            base.PostDraw();
+            DrawBubble();
+        }
+
+        /// <summary>
+        /// 画护盾气泡。几何与朝向完全照原版 <c>CompShield.Draw()</c>
+        /// （_dev/_decomp/ilspy/CompShield.cs:303-322）：
+        /// <list type="bullet">
+        /// <item>位置 = <c>PawnOwner.Drawer.DrawPos</c>（角色绘制原点）；</item>
+        /// <item>尺寸 = <c>Lerp(minDrawSize, maxDrawSize, energy)</c>。本护盾**无耐久**，
+        ///       所以 energy 恒取 1，即永远用 maxDrawSize；</item>
+        /// <item>平面尺寸 <c>(size, 1f, size)</c>，绕 Y 轴按角色朝向转，网格用 <c>MeshPool.plane10</c>。</item>
+        /// </list>
+        /// </summary>
+        private void DrawBubble()
+        {
+            if (state != TimedShieldState.Active)
+            {
+                return;
+            }
+
+            Pawn wearer = Wearer;
+            if (wearer == null || !wearer.Spawned || wearer.Dead)
+            {
+                return;
+            }
+            if (wearer.Drawer == null)
+            {
+                return;
+            }
+            Material mat = BubbleMat;
+            if (mat == null)
+            {
+                return;
+            }
+
+            Vector3 drawPos = wearer.Drawer.DrawPos;
+            // 原版把气泡抬到躯干高度（TrueCenter 的 y），否则会贴在地面。
+            drawPos.y = wearer.TrueCenter().y;
+
+            float size = Props.maxDrawSize;
+            float angle = wearer.Rotation.AsAngle;
+            Vector3 scale = new Vector3(size, 1f, size);
+            Matrix4x4 matrix = default(Matrix4x4);
+            matrix.SetTRS(drawPos, Quaternion.AngleAxis(angle, Vector3.up), scale);
+            Graphics.DrawMesh(MeshPool.plane10, matrix, mat, 0);
         }
 
         // ---------------------------------------------------------------- 存档

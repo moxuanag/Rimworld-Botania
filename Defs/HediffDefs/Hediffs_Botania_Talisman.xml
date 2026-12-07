@@ -44,17 +44,4 @@
     </stages>
   </HediffDef>
 
-  <HediffDef>
-    <defName>Botania_TalismanGaiaShieldBuff</defName>
-    <hediffClass>HediffWithComps</hediffClass>
-    <label>盖亚壁垒</label>
-    <description>一层看不见的东西贴着皮肤，挡住该挡的，别的都放过去。安静得像没发生过。</description>
-    <isBad>false</isBad>
-    <initialSeverity>1</initialSeverity>
-    <maxSeverity>1</maxSeverity>
-    <stages>
-      <li></li>
-    </stages>
-  </HediffDef>
-
 </Defs>

@@ -193,11 +193,6 @@
       </tags>
     </apparel>
     <comps>
-      <li Class="Botania.CompProperties_EquipHediffBase">
-        <hediffDef>Botania_TalismanGaiaShieldBuff</hediffDef>
-        <applyOnlyWhenEquipped>true</applyOnlyWhenEquipped>
-        <saveKeyPrefix>botaniaTalismanGaia</saveKeyPrefix>
-      </li>
       <li Class="Botania.CompProperties_PeriodicHeal">
         <healIntervalTicks>120</healIntervalTicks>
         <healAmountPerTick>1.0</healAmountPerTick>
