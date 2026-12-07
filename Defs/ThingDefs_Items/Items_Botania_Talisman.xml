@@ -3,12 +3,16 @@
 
   <!-- ============================================================
        三枚护符（腰带位 · BotaniaTalisman 标签）
+
          · 只挂 Belt 层、Waist 部位组，可与护甲叠穿
-         · 全部暂不可制作（没有 recipeMaker，研究由后续版本定）
          · 增益一律走 Botania.CompProperties_EquipHediffBase → 对应 HediffDef
            （引擎 ThingDef 没有 equippedStatFactors，倍率只能写在 Hediff stages 里）
          · 物品 Def 必须写 tickerType=Normal，否则 CompTick 不跑，
            盖亚护符的周期治疗与主动护盾永远不会触发
+         · 有 recipeMaker 就必须有 costList，否则启动报
+           "has a recipeMaker but no costList or costStuffCount"
+         · ApparelBase 继承链上 smeltable=true，没有 smeltProducts 会报
+           "is smeltable but does not give anything for smelting" → 显式关掉
        ============================================================ -->
 
   <!-- 精灵护符：增强法杖（效果由 C# 读装备实现，Hediff 只作「戴着」标记） -->
@@ -20,6 +24,7 @@
 精灵石英里一直有很轻的拍翅声，像有什么东西刚好路过。</description>
     <tickerType>Normal</tickerType>
     <techLevel>Spacer</techLevel>
+    <smeltable>false</smeltable>
     <graphicData>
       <texPath>Things/Pawn/Humanlike/Apparel/Botania_TalismanElf/Botania_TalismanElf</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -31,12 +36,17 @@
       <Mass>0.4</Mass>
       <Flammability>0</Flammability>
       <EquipDelay>1.5</EquipDelay>
-      <MarketValue>1200</MarketValue>
+      <MarketValue>1506</MarketValue>
     </statBases>
     <tradeability>None</tradeability>
     <thingCategories>
       <li>ApparelUtility</li>
     </thingCategories>
+    <costList>
+      <Botania_ElementiumIngot>5</Botania_ElementiumIngot>
+      <Botania_PixieDust>8</Botania_PixieDust>
+      <Botania_Dreamwood>5</Botania_Dreamwood>
+    </costList>
     <apparel>
       <bodyPartGroups>
         <li>Waist</li>
@@ -93,23 +103,29 @@
 金属记得自己被锤炼过多少次，于是每一次抬手都比上一次更熟。</description>
     <tickerType>Normal</tickerType>
     <techLevel>Spacer</techLevel>
+    <smeltable>false</smeltable>
     <graphicData>
       <texPath>Things/Pawn/Humanlike/Apparel/Botania_TalismanTerrasteel/Botania_TalismanTerrasteel</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <drawSize>0.75</drawSize>
     </graphicData>
     <statBases>
-      <WorkToMake>8000</WorkToMake>
+      <WorkToMake>12000</WorkToMake>
       <MaxHitPoints>120</MaxHitPoints>
       <Mass>0.4</Mass>
       <Flammability>0</Flammability>
       <EquipDelay>1.5</EquipDelay>
-      <MarketValue>1400</MarketValue>
+      <MarketValue>3000</MarketValue>
     </statBases>
     <tradeability>None</tradeability>
     <thingCategories>
       <li>ApparelUtility</li>
     </thingCategories>
+    <costList>
+      <Botania_TerrasteelIngot>3</Botania_TerrasteelIngot>
+      <Botania_PixieDust>10</Botania_PixieDust>
+      <Botania_Livingwood>14</Botania_Livingwood>
+    </costList>
     <apparel>
       <bodyPartGroups>
         <li>Waist</li>
@@ -152,37 +168,45 @@
       </recipeUsers>
       <displayPriority>343</displayPriority>
       <skillRequirements>
-        <Crafting>6</Crafting>
+        <Crafting>7</Crafting>
       </skillRequirements>
     </recipeMaker>
   </ThingDef>
 
-  <!-- 盖亚护符：周期治疗 + 主动护盾（三个 comp，saveKeyPrefix 各不相同） -->
+  <!-- 盖亚护符：周期治疗 + 主动护盾（两个 Comp 各自独立结算） -->
   <ThingDef ParentName="ApparelBase">
     <defName>Botania_TalismanGaia</defName>
     <label>盖亚护符</label>
-    <description>盖亚护符是一枚盖亚魂锭铸的坠子，表面像水面一样一直在动。戴着它时，身体会自己慢慢合拢伤口，危急时还能撑起一层壁垒替人挡住那一瞬。
+    <description>盖亚护符是一枚世界之魂的碎片，裹在两层泰拉钢之间，摸上去一直是温的。戴着它时，伤口会自己合上，断掉的地方也会慢慢长回来。
 
-它偶尔会安静一下，然后重新流动，像刚想起什么。</description>
+需要的时候，它还能张开一层薄薄的光，把飞来的东西挡在外面。
+
+碎片里偶尔传来很远的鼓声，像是有人在另一头等着。</description>
     <tickerType>Normal</tickerType>
     <techLevel>Archotech</techLevel>
+    <smeltable>false</smeltable>
     <graphicData>
       <texPath>Things/Pawn/Humanlike/Apparel/Botania_TalismanGaia/Botania_TalismanGaia</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <drawSize>0.75</drawSize>
     </graphicData>
     <statBases>
-      <WorkToMake>16000</WorkToMake>
-      <MaxHitPoints>120</MaxHitPoints>
+      <WorkToMake>20000</WorkToMake>
+      <MaxHitPoints>160</MaxHitPoints>
       <Mass>0.4</Mass>
       <Flammability>0</Flammability>
       <EquipDelay>1.5</EquipDelay>
-      <MarketValue>3200</MarketValue>
+      <MarketValue>6000</MarketValue>
     </statBases>
     <tradeability>None</tradeability>
     <thingCategories>
       <li>ApparelUtility</li>
     </thingCategories>
+    <costList>
+      <Botania_TerrasteelIngot>6</Botania_TerrasteelIngot>
+      <Botania_PixieDust>20</Botania_PixieDust>
+      <Botania_Dreamwood>18</Botania_Dreamwood>
+    </costList>
     <apparel>
       <bodyPartGroups>
         <li>Waist</li>
@@ -210,7 +234,7 @@
     <comps>
       <li Class="Botania.CompProperties_EquipHediffBase">
         <hediffDef>Botania_TalismanGaiaShieldBuff</hediffDef>
-        <applyOnlyWhenEquipped>false</applyOnlyWhenEquipped>
+        <applyOnlyWhenEquipped>true</applyOnlyWhenEquipped>
         <saveKeyPrefix>botaniaTalismanGaia</saveKeyPrefix>
       </li>
       <li Class="Botania.CompProperties_PeriodicHeal">
@@ -230,12 +254,11 @@
       <workSkill>Crafting</workSkill>
       <soundWorking>Recipe_Machining</soundWorking>
       <recipeUsers>
-        <li>FueledSmithy</li>
-        <li>ElectricSmithy</li>
+        <li>FabricationBench</li>
       </recipeUsers>
       <displayPriority>344</displayPriority>
       <skillRequirements>
-        <Crafting>6</Crafting>
+        <Crafting>9</Crafting>
       </skillRequirements>
     </recipeMaker>
   </ThingDef>
