@@ -102,12 +102,40 @@ namespace Botania
 
         private static bool SaveTexture(string texPath, string outDir)
         {
+            // 新增：以 "def:" 开头的条目按 ThingDef 导出。
+            //
+            // 为什么需要这条：材料类（Steel / WoodLog / Gold …）的 graphicClass 是
+            // Graphic_StackCount，它内部用 Graphic_Random 从**目录**里扫 _a/_b/_c 变体，
+            // 这些变体从不注册到 ContentFinder 的路径表里，
+            // 所以 ContentFinder<Texture2D>.Get("Things/Item/Resource/Steel") 永远是 null。
+            // 只能先拿到 ThingDef.uiIcon（引擎已经按 subGraphic 选好的那一张）再回写。
+            if (texPath.StartsWith("def:"))
+            {
+                string defName = texPath.Substring(4).Trim();
+                ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
+                if (def == null)
+                {
+                    return false;
+                }
+                Texture2D icon = def.uiIcon;
+                if (icon == null)
+                {
+                    return false;
+                }
+                return SaveTexture2D(icon, "DEF_" + defName, outDir);
+            }
+
             Texture2D tex = ContentFinder<Texture2D>.Get(texPath, false);
             if (tex == null)
             {
                 return false;
             }
+            return SaveTexture2D(tex, texPath, outDir);
+        }
 
+        /// <summary>把一张 Texture2D 写成 PNG。<paramref name="label"/> 用于文件名。</summary>
+        private static bool SaveTexture2D(Texture2D tex, string label, string outDir)
+        {
             Texture2D readable = tex;
             RenderTexture rt = null;
             Texture2D temp = null;
@@ -132,7 +160,7 @@ namespace Botania
                 return false;
             }
 
-            string safe = texPath.Replace('/', '_').Replace('\\', '_');
+            string safe = label.Replace('/', '_').Replace('\\', '_');
             File.WriteAllBytes(Path.Combine(outDir, safe + ".png"), png);
             return true;
         }
