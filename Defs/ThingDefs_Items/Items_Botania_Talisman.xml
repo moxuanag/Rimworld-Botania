@@ -167,7 +167,6 @@
     <comps>
       <li Class="Botania.CompProperties_PeriodicHeal">
         <healIntervalTicks>120</healIntervalTicks>
-        <healAmountPerTick>1.0</healAmountPerTick>
         <saveKeyPrefix>botaniaTalismanGaiaHeal</saveKeyPrefix>
       </li>
       <li Class="Botania.CompProperties_TimedShield">
