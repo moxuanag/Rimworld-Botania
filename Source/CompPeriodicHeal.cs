@@ -21,6 +21,17 @@ namespace Botania
         public int healIntervalTicks = 120;
 
         /// <summary>
+        /// 每次结算愈合多少点伤口 Severity。
+        ///
+        /// 参照原版愈合速度：一个轻伤（Severity 约 1–8）在正常愈合下需要几天。
+        /// 这里给 1.0，即每 2 秒削 1 点 —— 一个 Severity 8 的伤口约 16 秒愈合，
+        /// 既明显快于自然愈合，又不会「瞬间消失」。
+        ///
+        /// 注意：Severity 归零时 Hediff 会被引擎自动移除，所以不需要手动 RemoveHediff。
+        /// </summary>
+        public float healAmountPerTick = 1.0f;
+
+        /// <summary>
         /// 存档键前缀。本引擎的存档把组件字段平铺在 Thing 节点下（没有按类分组），
         /// 所以键必须够独特，避免同一件东西上多个组件撞键。
         /// </summary>
@@ -44,6 +55,10 @@ namespace Botania
             {
                 yield return "healIntervalTicks must be greater than 0.";
             }
+            if (healAmountPerTick <= 0f)
+            {
+                yield return "healAmountPerTick must be greater than 0.";
+            }
             if (saveKeyPrefix.NullOrEmpty())
             {
                 yield return "saveKeyPrefix must not be empty (save fields are flat per Thing).";
@@ -54,47 +69,23 @@ namespace Botania
     /// <summary>
     /// 盖亚护符的「周期治疗」：每 <c>healIntervalTicks</c> 对佩戴者结算**一件事**，按优先级短路。
     ///
-    /// <para><b>优先级（每 tick 只做最高的一件，做完立刻 return）</b></para>
+    /// <para><b>优先级（每次结算只做最高的一件，做完立刻 return）</b></para>
     /// <list type="number">
-    /// <item>有可包扎的 <see cref="Hediff_Injury"/> → 把它包扎上；</item>
-    /// <item>无伤、有永久伤/慢性病（疤痕）→ 治好它；</item>
-    /// <item>无伤无疤、有 <see cref="Hediff_MissingPart"/> → 再生该部位。</item>
+    /// <item>有<b>未愈合的伤口</b> → 让它的 Severity 减少 <see cref="CompProperties_PeriodicHeal.healAmountPerTick"/>
+    ///       （同时把还没包扎的包扎上）。Severity 归零时引擎自动移除该 Hediff；</item>
+    /// <item>没有未愈合伤口、但身上有<b>永久伤痕</b>（<c>IsPermanent()</c> 为真且 Severity 仍 &gt; 0）
+    ///       → 同样削减其 Severity（疤痕也会消退，这也是「修疤」）；</item>
+    /// <item>以上都没有，但有<b>缺失部位</b> → 再生一个部位。</item>
     /// </list>
     ///
-    /// <para><b>三项动作全部照原版做法，不自己发明：</b></para>
-    /// <list type="bullet">
-    /// <item>包扎 = <c>Hediff.Tended(quality, maxQuality, batchPosition)</c>。
-    ///   原版 <c>TendUtility.DoTend</c> 对每个待包扎 Hediff 就是调它
-    ///   （_dev/_decomp/ilspy/_TendUtility.cs:40-43）；落地到
-    ///   <c>HediffComp_TendDuration.CompTended</c> 写 <c>tendQuality</c> 与 <c>tendTicksLeft</c>，
-    ///   而 <c>IsTended</c> 只判 <c>tendTicksLeft &gt; 0</c>
-    ///   （_dev/_decomp/ilspy/HediffComp_TendDuration.cs:44-53、182-200）。
-    ///   质量用原版「无药」口径：<c>NoMedicinePotency = 0.3f</c>、<c>NoMedicineQualityMax = 0.7f</c>
-    ///   （_TendUtility.cs:10-12），医生传 null（原版 <c>CalculateBaseTendQuality</c> 对 null doctor
-    ///   兜底 0.75，再乘药效、再被 <c>MedicalQualityMax</c> 夹住，_TendUtility.cs:97-111）。</item>
-    /// <item>治疤痕 = <c>HealthUtility.Cure(hediff)</c>，**不是**扣 Severity。原版
-    ///   <c>HediffComp_HealPermanentWounds.TryHealRandomPermanentWound</c> 筛
-    ///   <c>hd.IsPermanent() || hd.def.chronic</c> 后就是调 <c>HealthUtility.Cure</c>
-    ///   （_dev/_decomp/ilspy/HediffComp_HealPermanentWounds.cs:33-43）；
-    ///   <c>HealthUtility.Cure</c> 内部是 <c>pawn.health.RemoveHediff(hediff)</c>
-    ///   （_dev/_decomp/ilspy/HealthUtility.cs:823-847）。</item>
-    /// <item>再生肢体 = <c>pawn.health.RestorePart(part)</c>。**原版没有「RegeneratedPart」这种 HediffDef**：
-    ///   <c>HediffDefOf</c> 里只有 <c>MissingBodyPart</c>
-    ///   （_dev/_decomp/ilspy/HediffDefOf.cs:16），Luciferium 的描述也明确写
-    ///   「it cannot regenerate lost limbs」（Data/Core/Defs/Drugs/Luciferium.xml:9 附近）。
-    ///   真正恢复部位的是 <c>Pawn_HealthTracker.RestorePart</c>
-    ///   （_dev/_decomp/ilspy/Pawn_HealthTracker.cs:447-478）：它对目标部位及其所有子部位
-    ///   直接移除 Hediff（<c>!hediff.def.keepOnBodyPartRestoration</c> 的才移，所以 MissingPart 自己会被移掉），
-    ///   然后 <c>DirtyCache()</c> + <c>CheckForStateChange</c>。原版调用点：
-    ///   <c>HealthUtility.Cure(BodyPartRecord, Pawn)</c>（HealthUtility.cs:849-853）、
-    ///   <c>HealthUtility.HealNonPermanentInjuriesAndRestoreLegs</c>（HealthUtility.cs:160-163）、
-    ///   生物塑形仓再生周期（_CompBiosculpterPod_HealingCycle.cs:104-107 用 <c>HealthUtility.Cure</c>）。</item>
-    /// </list>
+    /// <para><b>为什么不再用 <c>HealthUtility.Cure</c></b></para>
+    /// 上一版把「慢性病 / 已变疤痕的伤」整条 Cure 掉，玩家的观感是「戴上护符所有伤口和病瞬间消失」。
+    /// 现在改成**逐点削减 Severity**：伤口、疤痕、慢性病都按同一套速率慢慢退，看得见过程。
+    /// 唯一保留的「一次性动作」是第 3 项的 <c>RestorePart</c>，因为肢体没有 Severity 可以削。
     ///
-    /// <para><b>节流只有一处</b>：<c>Find.TickManager.TicksGame &lt; nextTick</c>。
-    /// 不叠 <c>IsHashIntervalTick</c>（AGENTS.md §6 第 3 条：两层节流相位不同会永不触发）。</para>
-    ///
-    /// <para><b>不在 <c>PostSpawnSetup</c> 里结算</b>（AGENTS.md §6 第 2 条）：这里干脆不重写它。</para>
+    /// <para><b>节流只有一处</b></para>
+    /// <c>Find.TickManager.TicksGame &lt; nextTick</c>（见 <see cref="CompTick"/>）。
+    /// 不要叠 <c>IsHashIntervalTick</c>（AGENTS.md §6 第 3 条）。
     /// </summary>
     public class CompPeriodicHeal : ThingComp
     {
@@ -130,12 +121,12 @@ namespace Botania
                 return;
             }
 
-            // 每 tick 只做最高优先级的那一件，做完立刻 return。
-            if (TryTendOneInjury(wearer))
+            // 每次结算只做最高优先级的那一件，做完立刻 return。
+            if (TryHealOneInjury(wearer))
             {
                 return;
             }
-            if (TryCureOnePermanentHediff(wearer))
+            if (TryHealOneScar(wearer))
             {
                 return;
             }
@@ -143,49 +134,73 @@ namespace Botania
         }
 
         /// <summary>
-        /// 优先级 1：把一条未包扎、且现在确实可包扎的伤口包上。
-        /// 「可包扎」直接用原版谓词 <c>Hediff.TendableNow()</c>（Hediff.cs:322-337），
-        /// 另外排除已包扎（避免把 tick 浪费在刷新包扎时长上）。
+        /// 优先级 1：挑**最重的一条未愈合伤口**，削它 <c>healAmountPerTick</c> 点 Severity；
+        /// 顺便把还没包扎的包上（主人要求「既愈合又保留包扎」）。
+        ///
+        /// 为什么挑最重的：轻伤会随愈合自然先好，重的东西拖着才危险；
+        /// 而且挑最重的会让面板上的伤口条肉眼可见地一格一格降。
         /// </summary>
-        private static bool TryTendOneInjury(Pawn wearer)
+        private bool TryHealOneInjury(Pawn wearer)
         {
             List<Hediff> hediffs = wearer.health.hediffSet.hediffs;
+            Hediff_Injury worst = null;
             for (int i = 0; i < hediffs.Count; i++)
             {
                 if (!(hediffs[i] is Hediff_Injury injury))
                 {
                     continue;
                 }
-                if (injury.IsPermanent() || injury.IsTended())
+                // 已经永久化（疤痕）的交给优先级 2，这里只处理仍然「可愈合」的伤口。
+                if (injury.IsPermanent())
                 {
                     continue;
                 }
-                if (!injury.TendableNow())
+                if (injury.Severity <= 0f)
                 {
                     continue;
                 }
-                TendInjury(injury, wearer);
-                return true;
+                if (worst == null || injury.Severity > worst.Severity)
+                {
+                    worst = injury;
+                }
             }
-            return false;
-        }
 
-        private static void TendInjury(Hediff_Injury injury, Pawn wearer)
-        {
-            // 原版「无药」口径：药效 0.3、质量上限 0.7（TendUtility.cs:10-12）。
-            float quality = TendUtility.CalculateBaseTendQuality(
-                null, wearer, TendUtility.NoMedicinePotency, TendUtility.NoMedicineQualityMax);
-            injury.Tended(quality, TendUtility.NoMedicineQualityMax, 0);
+            if (worst == null)
+            {
+                return false;
+            }
+
+            // 先包扎（只在确实可包扎时做，避免白白消耗包扎时长）。
+            if (!worst.IsTended() && worst.TendableNow())
+            {
+                // 原版「无药」口径：药效 0.3、质量上限 0.7（TendUtility.cs:10-12）。
+                float quality = TendUtility.CalculateBaseTendQuality(
+                    null, wearer, TendUtility.NoMedicinePotency, TendUtility.NoMedicineQualityMax);
+                worst.Tended(quality, TendUtility.NoMedicineQualityMax, 0);
+            }
+
+            // 愈合：Severity 归零时引擎会自己把 Hediff 移除（Hediff_AddInjury 的 PostTick 逻辑）。
+            worst.Severity -= Props.healAmountPerTick;
+            if (worst.Severity <= 0f)
+            {
+                wearer.health.RemoveHediff(worst);
+            }
+            else
+            {
+                wearer.health.Notify_HediffChanged(worst);
+            }
+            return true;
         }
 
         /// <summary>
-        /// 优先级 2：治好一处疤痕 / 慢性病。筛选条件与动作都照抄原版
-        /// <c>HediffComp_HealPermanentWounds.TryHealRandomPermanentWound</c>
-        /// （_dev/_decomp/ilspy/HediffComp_HealPermanentWounds.cs:33-43）：
-        /// <c>IsPermanent() || def.chronic</c> → <c>HealthUtility.Cure</c>。
-        /// 额外跳过「算作人造部件/植入物」的 Hediff 与缺肢（缺肢归优先级 3）。
+        /// 优先级 2：没有可愈合伤口时，削一条**永久伤痕 / 慢性病**的 Severity。
+        ///
+        /// 判据保留原版 <c>HediffComp_HealPermanentWounds</c> 的筛选
+        /// （<c>IsPermanent() || def.chronic</c>），但动作从「整条 Cure」改成「削一点」，
+        /// 于是疤痕会慢慢淡掉而不是瞬间消失。
+        /// 跳过「算作人造部件/植入物」的 Hediff（义体不是病）。
         /// </summary>
-        private static bool TryCureOnePermanentHediff(Pawn wearer)
+        private bool TryHealOneScar(Pawn wearer)
         {
             List<Hediff> hediffs = wearer.health.hediffSet.hediffs;
             for (int i = 0; i < hediffs.Count; i++)
@@ -207,8 +222,21 @@ namespace Botania
                 {
                     continue;
                 }
-                // Cure = RemoveHediff，会改 hediffs 列表；调用后立刻返回，不再继续遍历。
-                HealthUtility.Cure(hediff);
+                if (hediff.Severity <= 0f)
+                {
+                    continue;
+                }
+
+                hediff.Severity -= Props.healAmountPerTick;
+                if (hediff.Severity <= 0f)
+                {
+                    // 改 hediffs 列表，调用后立刻返回，不再继续遍历。
+                    wearer.health.RemoveHediff(hediff);
+                }
+                else
+                {
+                    wearer.health.Notify_HediffChanged(hediff);
+                }
                 return true;
             }
             return false;
@@ -219,7 +247,7 @@ namespace Botania
         /// 因为 <c>RestorePart</c> 本身会递归清掉该部位下所有子部位的 Hediff
         /// （_dev/_decomp/ilspy/Pawn_HealthTracker.cs:462-478）。
         /// </summary>
-        private static bool TryRestoreOneMissingPart(Pawn wearer)
+        private bool TryRestoreOneMissingPart(Pawn wearer)
         {
             List<Hediff> hediffs = wearer.health.hediffSet.hediffs;
             for (int i = 0; i < hediffs.Count; i++)

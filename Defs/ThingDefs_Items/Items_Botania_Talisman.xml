@@ -54,22 +54,9 @@
       <layers>
         <li>Belt</li>
       </layers>
-      <wornGraphicPath>Things/Pawn/Humanlike/Apparel/Botania_TalismanElf/Botania_TalismanElf</wornGraphicPath>
       <tags>
         <li>BotaniaTalisman</li>
       </tags>
-      <wornGraphicData>
-        <renderUtilityAsPack>true</renderUtilityAsPack>
-        <north><offset>(0,-0.10)</offset></north>
-        <south><offset>(0,-0.10)</offset></south>
-        <east><offset>(-0.32,-0.05)</offset></east>
-        <west><offset>(0.32,-0.05)</offset></west>
-        <male><scale>(0.5,0.5)</scale></male>
-        <female><scale>(0.5,0.5)</scale></female>
-        <thin><scale>(0.5,0.5)</scale></thin>
-        <fat><scale>(0.55,0.55)</scale></fat>
-        <hulk><scale>(0.55,0.55)</scale></hulk>
-      </wornGraphicData>
     </apparel>
     <comps>
       <li Class="Botania.CompProperties_EquipHediffBase">
@@ -133,22 +120,9 @@
       <layers>
         <li>Belt</li>
       </layers>
-      <wornGraphicPath>Things/Pawn/Humanlike/Apparel/Botania_TalismanTerrasteel/Botania_TalismanTerrasteel</wornGraphicPath>
       <tags>
         <li>BotaniaTalisman</li>
       </tags>
-      <wornGraphicData>
-        <renderUtilityAsPack>true</renderUtilityAsPack>
-        <north><offset>(0,-0.10)</offset></north>
-        <south><offset>(0,-0.10)</offset></south>
-        <east><offset>(-0.32,-0.05)</offset></east>
-        <west><offset>(0.32,-0.05)</offset></west>
-        <male><scale>(0.5,0.5)</scale></male>
-        <female><scale>(0.5,0.5)</scale></female>
-        <thin><scale>(0.5,0.5)</scale></thin>
-        <fat><scale>(0.55,0.55)</scale></fat>
-        <hulk><scale>(0.55,0.55)</scale></hulk>
-      </wornGraphicData>
     </apparel>
     <comps>
       <li Class="Botania.CompProperties_EquipHediffBase">
@@ -214,22 +188,9 @@
       <layers>
         <li>Belt</li>
       </layers>
-      <wornGraphicPath>Things/Pawn/Humanlike/Apparel/Botania_TalismanGaia/Botania_TalismanGaia</wornGraphicPath>
       <tags>
         <li>BotaniaTalisman</li>
       </tags>
-      <wornGraphicData>
-        <renderUtilityAsPack>true</renderUtilityAsPack>
-        <north><offset>(0,-0.10)</offset></north>
-        <south><offset>(0,-0.10)</offset></south>
-        <east><offset>(-0.32,-0.05)</offset></east>
-        <west><offset>(0.32,-0.05)</offset></west>
-        <male><scale>(0.5,0.5)</scale></male>
-        <female><scale>(0.5,0.5)</scale></female>
-        <thin><scale>(0.5,0.5)</scale></thin>
-        <fat><scale>(0.55,0.55)</scale></fat>
-        <hulk><scale>(0.55,0.55)</scale></hulk>
-      </wornGraphicData>
     </apparel>
     <comps>
       <li Class="Botania.CompProperties_EquipHediffBase">
@@ -239,6 +200,7 @@
       </li>
       <li Class="Botania.CompProperties_PeriodicHeal">
         <healIntervalTicks>120</healIntervalTicks>
+        <healAmountPerTick>1.0</healAmountPerTick>
         <saveKeyPrefix>botaniaTalismanGaiaHeal</saveKeyPrefix>
       </li>
       <li Class="Botania.CompProperties_TimedShield">
