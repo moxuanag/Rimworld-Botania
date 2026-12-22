@@ -5,7 +5,10 @@
        4 种秘药（方式 A：纯 Def，靠 ingestible.outcomeDoers 挂 Hediff）
        · 全部继承原版 DrugBase（在 Data/Core/Defs/Drugs/DrugBases.xml）
        · graphicClass=Graphic_StackCount，三档子贴图同名 + _a / _b
-       · 不挂 CompProperties_Drug：无成瘾、无耐受、无过量
+       · 必须挂 CompProperties_Drug（仿原版 Penoxycyline，只写 listOrder）：
+         DrugPolicy.InitializeIfNeeded 会对所有 IsDrug 的东西读
+         GetCompProperties<CompProperties_Drug>().listOrder 排序，漏了就是空引用崩溃。
+         不写 chemical / addictiveness 即无成瘾、无耐受
        · outcomeDoers 里 IngestionOutcomeDoer_GiveHediff 挂对应 Hediff，
          Hediff 自己带 HediffCompProperties_Disappears 控制 24/12 小时
        · 配方在 RecipeDefs/Recipes_Botania_Elixir.xml，统一用秘药工作台
@@ -19,7 +22,7 @@
 
 瓶口拔开时有很淡的一股凉风。</description>
     <graphicData>
-      <texPath>Things/Item/Drug/Botania/HasteElixir/HasteElixir</texPath>
+      <texPath>Things/Item/Drug/Botania/HasteElixir</texPath>
       <graphicClass>Graphic_StackCount</graphicClass>
     </graphicData>
     <rotatable>false</rotatable>
@@ -47,6 +50,12 @@
         </li>
       </outcomeDoers>
     </ingestible>
+    <comps>
+      <li Class="CompProperties_Drug">
+        <listOrder>900</listOrder>
+      </li>
+    </comps>
+
   </ThingDef>
 
   <!-- 秘法：紫色花瓣 → 心灵熵上限 +80%、学习 +50%、心灵敏感度 +30% --> 
@@ -57,7 +66,7 @@
 
 瓶身上方浮着三颗不掉下来的小光点。</description>
     <graphicData>
-      <texPath>Things/Item/Drug/Botania/ArcaneElixir/ArcaneElixir</texPath>
+      <texPath>Things/Item/Drug/Botania/ArcaneElixir</texPath>
       <graphicClass>Graphic_StackCount</graphicClass>
     </graphicData>
     <rotatable>false</rotatable>
@@ -85,6 +94,12 @@
         </li>
       </outcomeDoers>
     </ingestible>
+    <comps>
+      <li Class="CompProperties_Drug">
+        <listOrder>910</listOrder>
+      </li>
+    </comps>
+
   </ThingDef>
 
   <!-- 狂怒：红色花瓣 → 近战伤害 +50%、近战冷却 x0.7、命中 +4 --> 
@@ -95,7 +110,7 @@
 
 瓶子握在手里比看上去要烫一点。</description>
     <graphicData>
-      <texPath>Things/Item/Drug/Botania/FuryElixir/FuryElixir</texPath>
+      <texPath>Things/Item/Drug/Botania/FuryElixir</texPath>
       <graphicClass>Graphic_StackCount</graphicClass>
     </graphicData>
     <rotatable>false</rotatable>
@@ -123,6 +138,12 @@
         </li>
       </outcomeDoers>
     </ingestible>
+    <comps>
+      <li Class="CompProperties_Drug">
+        <listOrder>920</listOrder>
+      </li>
+    </comps>
+
   </ThingDef>
 
   <!-- 暗影：黑色花瓣 → 12 小时隐身 + 半透明贴图 --> 
@@ -133,7 +154,7 @@
 
 受伤、倒地或着火会短暂显形。</description>
     <graphicData>
-      <texPath>Things/Item/Drug/Botania/ShadowElixir/ShadowElixir</texPath>
+      <texPath>Things/Item/Drug/Botania/ShadowElixir</texPath>
       <graphicClass>Graphic_StackCount</graphicClass>
     </graphicData>
     <rotatable>false</rotatable>
@@ -161,6 +182,12 @@
         </li>
       </outcomeDoers>
     </ingestible>
+    <comps>
+      <li Class="CompProperties_Drug">
+        <listOrder>930</listOrder>
+      </li>
+    </comps>
+
   </ThingDef>
 
 </Defs>

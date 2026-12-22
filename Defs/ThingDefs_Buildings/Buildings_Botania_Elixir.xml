@@ -42,7 +42,6 @@
     <useHitPoints>True</useHitPoints>
     <size>(3,1)</size>
     <castEdgeShadows>true</castEdgeShadows>
-    <staticSunShadowHeight>0.20</staticSunShadowHeight>
 
     <costStuffCount>65</costStuffCount>
     <stuffCategories>
