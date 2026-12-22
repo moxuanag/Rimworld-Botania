@@ -10,8 +10,13 @@
        · 贴图：横向 768x256、竖向 256x768（256 px/格，与 drawSize 同比例 3:1）
        · defaultPlacingRot=South（BuildableDef 字段，默认 North）：
          Designator_Place.Selected 用它设 placingRot，保证默认朝下
-       · interactionCellOffset=(0,0,-1) 与原版 TableMachining / DrugLab 一致：
-         RotatedBy(North)=不变，工位在中间格下方；旋转后跟着正面转
+       · interactionCellOffset=(0,0,1)：ThingUtility.InteractionCell 做
+         interactionOffset.RotatedBy(rot) + center。本台 defaultPlacingRot=South，
+         RotatedBy(South=2) = (-x, y, -z)，所以 (0,0,1) -> (0,0,-1)，
+         工位在图中间【下方】，与 South.FacingCell 一致；
+         North 时不变 -> (0,0,1) 即在【上方】；East/West 时落到右/左。
+         原版 TableMachining / DrugLab 是 (0,0,-1)，但它们默认朝 North，
+         本台默认朝 South，故不照抄。
        · 照原版 TableMachining 的写法：Building_WorkTable + ITab_Bills
          + ToolCabinet 加成 + PlaceWorker_PreventInteractionSpotOverlap
        ============================================================ -->
@@ -66,7 +71,7 @@
     <passability>PassThroughOnly</passability>
     <pathCost>50</pathCost>
     <hasInteractionCell>True</hasInteractionCell>
-    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
+    <interactionCellOffset>(0,0,1)</interactionCellOffset>
     <surfaceType>Item</surfaceType>
 
     <inspectorTabs>
