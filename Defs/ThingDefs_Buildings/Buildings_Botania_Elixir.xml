@@ -5,10 +5,11 @@
        秘药工作台（3x1 横向，可旋转，四视角）
        · 用来把魔力花瓣酿成 4 种有时限加成的秘药
        · graphicClass=Graphic_Multi，四张 _north/_east/_south/_west
-       · drawSize=(3.15,1.05)、size=(3,1)：严格 3:1（3.15/1.05=3.000），
-         与贴图 3:1 比例一致不变形，且比原版 (3.5,1.5) 的 2.333:1 更窄；
-         内容占格 3.15x0.90 = 2.835，短边 1.05x0.969 = 1.017，
-         均比原版 3.000 x 1.141 收一截
+       · drawSize=(3.25,1.0833333)、size=(3,1)：严格 3:1
+         （1.0833333 = 3.25/3），与贴图 3:1 一致不变形；
+         横向 768x256 与竖向 256x768 是精确转置，四方向旋转后
+         绘制边界对齐，与原版四视角可围成圈同理；
+         内容占格长边 3.25x0.90 = 2.925，短边 1.0833333x0.969 = 1.049
        · 贴图：横向 768x256、竖向 256x768（3:1 比例）
        · interactionCellIconReverse=true：GenDraw.DrawInteractionCell 用
          placingRot.Opposite 画椅子图标，使椅子朝向工作台
@@ -36,7 +37,7 @@
       <texPath>Things/Building/Botania/ElixirBench</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
       <shaderType>CutoutComplex</shaderType>
-      <drawSize>(3.15,1.05)</drawSize>
+      <drawSize>(3.25,1.0833333)</drawSize>
       <shadowData>
         <volume>(2.9,0.3,0.9)</volume>
         <offset>(0,0,-0.04)</offset>
