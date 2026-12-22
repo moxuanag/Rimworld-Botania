@@ -5,11 +5,17 @@
        秘药工作台（3x1 横向，可旋转，四视角）
        · 用来把魔力花瓣酿成 4 种有时限加成的秘药
        · graphicClass=Graphic_Multi，四张 _north/_east/_south/_west
-       · drawSize=(3.25,1.0833333)、size=(3,1)：严格 3:1
-         （1.0833333 = 3.25/3），与贴图 3:1 一致不变形；
-         横向 768x256 与竖向 256x768 是精确转置，四方向旋转后
-         绘制边界对齐，与原版四视角可围成圈同理；
-         内容占格长边 3.25x0.90 = 2.925，短边 1.0833333x0.969 = 1.049
+       · drawSize=(3.333333,1.111111)、size=(3,1)：由格子几何反推
+         一格 = 1 世界单位（GenThing.TrueCenter 偶数边只偏移 0.5，
+         Printer_Plane.PrintPlane 用 ±0.5*size 建面，size 即 drawSize）。
+         原版 TableMachining 贴图 224x96 = 2.333:1 与 drawSize(3.5,1.5)
+         同比例，内容 bbox(16,16,208,89) 左右留白各 16 对称，
+         内容宽世界单位 = 3.5 x 0.8571 = 3.0000 正好 3 格，
+         故四条 3x1 长条能围成 5x5 外框 / 3x3 内空且边贴边。
+         本台贴图 768x256 / 256x768 精确转置，内容长边占比 ~0.90，
+         要内容宽 = 3.000 需 drawSize.x = 3/0.8997 = 3.333333；
+         严格 3:1 则 y = x/3 = 1.111111（比值误差 3e-7），
+         四方向内容长边 2.956~3.021，短边 1.076
        · 贴图：横向 768x256、竖向 256x768（3:1 比例）
        · interactionCellIconReverse=true：GenDraw.DrawInteractionCell 用
          placingRot.Opposite 画椅子图标，使椅子朝向工作台
@@ -37,7 +43,7 @@
       <texPath>Things/Building/Botania/ElixirBench</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
       <shaderType>CutoutComplex</shaderType>
-      <drawSize>(3.25,1.0833333)</drawSize>
+      <drawSize>(3.333333,1.111111)</drawSize>
       <shadowData>
         <volume>(2.9,0.3,0.9)</volume>
         <offset>(0,0,-0.04)</offset>
