@@ -7,9 +7,11 @@
        · graphicClass=Graphic_Multi，四张 _north/_east/_south/_west
        · drawSize=(3,1)、size=(3,1)：North/South 为横向 3x1，
          GenAdj.AdjustForRotation 在 East/West 时自动交换成竖向 1x3
-       · 贴图：横向 768x256、竖向 256x768（256 px/格，与武器同级）
-       · interactionCellOffset=(0,0,1)：经 ThingUtility.InteractionCell 的
-         RotatedBy(rot)，South 朝向时为 (0,0,-1)，正好是中间格下方工位
+       · 贴图：横向 768x256、竖向 256x768（256 px/格，与 drawSize 同比例 3:1）
+       · defaultPlacingRot=South（BuildableDef 字段，默认 North）：
+         Designator_Place.Selected 用它设 placingRot，保证默认朝下
+       · interactionCellOffset=(0,0,-1) 与原版 TableMachining / DrugLab 一致：
+         RotatedBy(North)=不变，工位在中间格下方；旋转后跟着正面转
        · 照原版 TableMachining 的写法：Building_WorkTable + ITab_Bills
          + ToolCabinet 加成 + PlaceWorker_PreventInteractionSpotOverlap
        ============================================================ -->
@@ -41,6 +43,7 @@
     <fillPercent>0.5</fillPercent>
     <useHitPoints>True</useHitPoints>
     <size>(3,1)</size>
+    <defaultPlacingRot>South</defaultPlacingRot>
     <castEdgeShadows>true</castEdgeShadows>
 
     <costStuffCount>65</costStuffCount>
@@ -62,7 +65,7 @@
     <passability>PassThroughOnly</passability>
     <pathCost>50</pathCost>
     <hasInteractionCell>True</hasInteractionCell>
-    <interactionCellOffset>(0,0,1)</interactionCellOffset>
+    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
     <surfaceType>Item</surfaceType>
 
     <inspectorTabs>
