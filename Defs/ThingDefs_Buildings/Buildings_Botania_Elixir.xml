@@ -19,7 +19,7 @@
   <ThingDef ParentName="BenchBase">
     <defName>Botania_ElixirBench</defName>
     <label>秘药工作台</label>
-    <description>秘药工作台是一张竖长的石台，台面镶着魔力钢条：上端三只小瓶、中段一个浸着花瓣的浅凹槽、下端一口黄铜蒸馏釜。把魔力花瓣和中性胺放上去，花瓣的颜色会决定酿出来的是哪一种秘药。
+    <description>秘药工作台是一张魔力钢打造的横向长台：台面上从左到右嵌着三只小瓶、一个浸着花瓣的浅凹槽、一口黄铜蒸馏釜。把魔力花瓣和中性胺放上去，花瓣的颜色会决定酿出来的是哪一种秘药。
 
 药液在瓶里不晃，像被谁按住了。</description>
     <thingClass>Building_WorkTable</thingClass>
@@ -48,8 +48,9 @@
 
     <costStuffCount>65</costStuffCount>
     <stuffCategories>
-      <li>Stony</li>
+      <li>Metallic</li>
     </stuffCategories>
+    <defaultStuff>Botania_ManasteelIngot</defaultStuff>
     <costList>
       <Botania_ManasteelIngot>4</Botania_ManasteelIngot>
       <ComponentIndustrial>2</ComponentIndustrial>
