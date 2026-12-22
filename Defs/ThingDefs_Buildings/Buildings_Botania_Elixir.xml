@@ -5,9 +5,12 @@
        秘药工作台（3x1 横向，可旋转，四视角）
        · 用来把魔力花瓣酿成 4 种有时限加成的秘药
        · graphicClass=Graphic_Multi，四张 _north/_east/_south/_west
-       · drawSize=(3,1)、size=(3,1)：North/South 为横向 3x1，
+       · drawSize=(3.5,1.5)、size=(3,1)：与原版 TableMachining/DrugLab 同值，
+         贴图略大于占地格，视觉上占满；North/South 为横向 3x1，
          GenAdj.AdjustForRotation 在 East/West 时自动交换成竖向 1x3
-       · 贴图：横向 768x256、竖向 256x768（256 px/格，与 drawSize 同比例 3:1）
+       · 贴图：横向 768x256、竖向 256x768（3:1 比例，drawSize 略放大）
+       · interactionCellIconReverse=true：GenDraw.DrawInteractionCell 用
+         placingRot.Opposite 画椅子图标，使椅子朝向工作台
        · defaultPlacingRot=South（BuildableDef 字段，默认 North）：
          Designator_Place.Selected 用它设 placingRot，保证默认朝下
        · interactionCellOffset=(0,0,1)：ThingUtility.InteractionCell 做
@@ -32,7 +35,7 @@
       <texPath>Things/Building/Botania/ElixirBench</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
       <shaderType>CutoutComplex</shaderType>
-      <drawSize>(3,1)</drawSize>
+      <drawSize>(3.5,1.5)</drawSize>
       <shadowData>
         <volume>(2.9,0.3,0.9)</volume>
         <offset>(0,0,-0.04)</offset>
@@ -72,6 +75,7 @@
     <pathCost>50</pathCost>
     <hasInteractionCell>True</hasInteractionCell>
     <interactionCellOffset>(0,0,1)</interactionCellOffset>
+    <interactionCellIconReverse>true</interactionCellIconReverse>
     <surfaceType>Item</surfaceType>
 
     <inspectorTabs>
