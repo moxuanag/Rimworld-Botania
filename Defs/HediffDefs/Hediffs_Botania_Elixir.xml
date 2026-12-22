@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- ============================================================
+       四种秘药的增益 Hediff
+       · 全部 hediffClass=HediffWithComps、isBad=false、severity 恒为 1
+       · 时限统一走 HediffCompProperties_Disappears
+         24 小时 = 60000 tick；12 小时 = 30000 tick
+       · 暗影药剂直接挂原版 HediffCompProperties_Invisibility
+         visibleToPlayer=true：玩家看得见，但引擎用 InvisibilityMatPool
+         给小人换成淡蓝半透明扭曲材质，正好是「半透明的感觉」
+       · 与 HediffSet.AddHediff 的 TryMergeWith 配合：同种重复服用会合并
+         severity 累加，但 maxSeverity=1 会夹住，Disappears 计时不叠加
+       ============================================================ -->
+
+  <!-- 疾风：移动速度 --> 
+  <HediffDef>
+    <defName>Botania_ElixirHaste</defName>
+    <hediffClass>HediffWithComps</hediffClass>
+    <label>疾风药剂</label>
+    <labelNoun>疾风药效</labelNoun>
+    <description>青色的药液在血管里跑，脚下像被谁往前推了一把。持续 24 小时。</description>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>1.50</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>60000</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="HediffCompProperties_DisappearsOnDeath"/>
+    </comps>
+  </HediffDef>
+
+  <!-- 秘法：心灵熵上限 + 全局学习倍率 --> 
+  <HediffDef>
+    <defName>Botania_ElixirArcane</defName>
+    <hediffClass>HediffWithComps</hediffClass>
+    <label>秘法药剂</label>
+    <labelNoun>秘法药效</labelNoun>
+    <description>紫色药液把念头擦亮了，脑子里那道墙往外挪了一截，学什么都快一点，心灵也更敏感。持续 24 小时。</description>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <stages>
+      <li>
+        <statOffsets>
+          <GlobalLearningFactor>0.5</GlobalLearningFactor>
+        </statOffsets>
+        <statFactors>
+          <PsychicEntropyMax>1.80</PsychicEntropyMax>
+          <PsychicSensitivity>1.30</PsychicSensitivity>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>60000</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="HediffCompProperties_DisappearsOnDeath"/>
+    </comps>
+  </HediffDef>
+
+  <!-- 狂怒：近战伤害 + 近战攻速（冷却系数压到 0.7） --> 
+  <HediffDef>
+    <defName>Botania_ElixirFury</defName>
+    <hediffClass>HediffWithComps</hediffClass>
+    <label>狂怒药剂</label>
+    <labelNoun>狂怒药效</labelNoun>
+    <description>红色药液烧着胸口，出手更重、收手更快。持续 24 小时。</description>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <stages>
+      <li>
+        <statFactors>
+          <MeleeDamageFactor>1.50</MeleeDamageFactor>
+          <MeleeCooldownFactor>0.70</MeleeCooldownFactor>
+        </statFactors>
+        <statOffsets>
+          <MeleeHitChance>4</MeleeHitChance>
+        </statOffsets>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>60000</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="HediffCompProperties_DisappearsOnDeath"/>
+    </comps>
+  </HediffDef>
+
+  <!-- 暗影：12 小时隐身 + 半透明 --> 
+  <HediffDef>
+    <defName>Botania_ElixirShadow</defName>
+    <hediffClass>HediffWithComps</hediffClass>
+    <label>暗影药剂</label>
+    <labelNoun>暗影药效</labelNoun>
+    <description>墨黑的药液把轮廓泡软了，别人的目光会从身上滑过去。持续 12 小时；受伤、倒地或着火会短暂显形。</description>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Invisibility">
+        <visibleToPlayer>true</visibleToPlayer>
+        <fadeDurationTicks>60</fadeDurationTicks>
+        <recoverFromDisruptedTicks>90</recoverFromDisruptedTicks>
+      </li>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>30000</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="HediffCompProperties_DisappearsOnDeath"/>
+    </comps>
+  </HediffDef>
+
+</Defs>

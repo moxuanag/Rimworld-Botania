@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- ============================================================
+       4 种秘药（方式 A：纯 Def，靠 ingestible.outcomeDoers 挂 Hediff）
+       · 全部继承原版 DrugBase（在 Data/Core/Defs/Drugs/DrugBases.xml）
+       · graphicClass=Graphic_StackCount，三档子贴图同名 + _a / _b
+       · 不挂 CompProperties_Drug：无成瘾、无耐受、无过量
+       · outcomeDoers 里 IngestionOutcomeDoer_GiveHediff 挂对应 Hediff，
+         Hediff 自己带 HediffCompProperties_Disappears 控制 24/12 小时
+       · 配方在 RecipeDefs/Recipes_Botania_Elixir.xml，统一用秘药工作台
+       ============================================================ -->
+
+  <!-- 疾风：青色花瓣 → 移动速度 +50% --> 
+  <ThingDef ParentName="DrugBase">
+    <defName>Botania_ElixirHaste</defName>
+    <label>疾风药剂</label>
+    <description>短颈青玻璃瓶里装着浅青色药液，瓶身贴着一圈银标签，上面一道风纹。喝下去 24 小时内脚步会轻得多。
+
+瓶口拔开时有很淡的一股凉风。</description>
+    <graphicData>
+      <texPath>Things/Item/Drug/Botania/HasteElixir/HasteElixir</texPath>
+      <graphicClass>Graphic_StackCount</graphicClass>
+    </graphicData>
+    <rotatable>false</rotatable>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>45</MarketValue>
+      <Mass>0.1</Mass>
+      <WorkToMake>600</WorkToMake>
+    </statBases>
+    <techLevel>Medieval</techLevel>
+    <ingestible>
+      <foodType>Processed, Fluid</foodType>
+      <joyKind>Chemical</joyKind>
+      <joy>0.10</joy>
+      <drugCategory>Medical</drugCategory>
+      <baseIngestTicks>80</baseIngestTicks>
+      <ingestSound>Ingest_Drink</ingestSound>
+      <ingestCommandString>喝下 {0}</ingestCommandString>
+      <ingestReportString>正在喝下 {0}。</ingestReportString>
+      <chairSearchRadius>0</chairSearchRadius>
+      <outcomeDoers>
+        <li Class="IngestionOutcomeDoer_GiveHediff">
+          <hediffDef>Botania_ElixirHaste</hediffDef>
+          <severity>1</severity>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <!-- 秘法：紫色花瓣 → 心灵熵上限 +80%、学习 +50%、心灵敏感度 +30% --> 
+  <ThingDef ParentName="DrugBase">
+    <defName>Botania_ElixirArcane</defName>
+    <label>秘法药剂</label>
+    <description>短颈紫玻璃瓶里装着深紫色药液，银标签上压着一枚菱形符文。喝下去 24 小时内容得下更多心灵热，学东西也快。
+
+瓶身上方浮着三颗不掉下来的小光点。</description>
+    <graphicData>
+      <texPath>Things/Item/Drug/Botania/ArcaneElixir/ArcaneElixir</texPath>
+      <graphicClass>Graphic_StackCount</graphicClass>
+    </graphicData>
+    <rotatable>false</rotatable>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>55</MarketValue>
+      <Mass>0.1</Mass>
+      <WorkToMake>700</WorkToMake>
+    </statBases>
+    <techLevel>Medieval</techLevel>
+    <ingestible>
+      <foodType>Processed, Fluid</foodType>
+      <joyKind>Chemical</joyKind>
+      <joy>0.10</joy>
+      <drugCategory>Medical</drugCategory>
+      <baseIngestTicks>80</baseIngestTicks>
+      <ingestSound>Ingest_Drink</ingestSound>
+      <ingestCommandString>喝下 {0}</ingestCommandString>
+      <ingestReportString>正在喝下 {0}。</ingestReportString>
+      <chairSearchRadius>0</chairSearchRadius>
+      <outcomeDoers>
+        <li Class="IngestionOutcomeDoer_GiveHediff">
+          <hediffDef>Botania_ElixirArcane</hediffDef>
+          <severity>1</severity>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <!-- 狂怒：红色花瓣 → 近战伤害 +50%、近战冷却 x0.7、命中 +4 --> 
+  <ThingDef ParentName="DrugBase">
+    <defName>Botania_ElixirFury</defName>
+    <label>狂怒药剂</label>
+    <description>短颈红玻璃瓶里装着深红色药液，银标签上一道火焰纹。喝下去 24 小时内出手更重、收手更快。
+
+瓶子握在手里比看上去要烫一点。</description>
+    <graphicData>
+      <texPath>Things/Item/Drug/Botania/FuryElixir/FuryElixir</texPath>
+      <graphicClass>Graphic_StackCount</graphicClass>
+    </graphicData>
+    <rotatable>false</rotatable>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>60</MarketValue>
+      <Mass>0.1</Mass>
+      <WorkToMake>700</WorkToMake>
+    </statBases>
+    <techLevel>Medieval</techLevel>
+    <ingestible>
+      <foodType>Processed, Fluid</foodType>
+      <joyKind>Chemical</joyKind>
+      <joy>0.10</joy>
+      <drugCategory>Medical</drugCategory>
+      <baseIngestTicks>80</baseIngestTicks>
+      <ingestSound>Ingest_Drink</ingestSound>
+      <ingestCommandString>喝下 {0}</ingestCommandString>
+      <ingestReportString>正在喝下 {0}。</ingestReportString>
+      <chairSearchRadius>0</chairSearchRadius>
+      <outcomeDoers>
+        <li Class="IngestionOutcomeDoer_GiveHediff">
+          <hediffDef>Botania_ElixirFury</hediffDef>
+          <severity>1</severity>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <!-- 暗影：黑色花瓣 → 12 小时隐身 + 半透明贴图 --> 
+  <ThingDef ParentName="DrugBase">
+    <defName>Botania_ElixirShadow</defName>
+    <label>暗影药剂</label>
+    <description>短颈墨黑玻璃瓶里装着近黑的深紫药液，银灰标签上压着一枚月牙。喝下去 12 小时内别人的目光会从身上滑过去，玩家看得见一层淡蓝半透明的轮廓。
+
+受伤、倒地或着火会短暂显形。</description>
+    <graphicData>
+      <texPath>Things/Item/Drug/Botania/ShadowElixir/ShadowElixir</texPath>
+      <graphicClass>Graphic_StackCount</graphicClass>
+    </graphicData>
+    <rotatable>false</rotatable>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>70</MarketValue>
+      <Mass>0.1</Mass>
+      <WorkToMake>800</WorkToMake>
+    </statBases>
+    <techLevel>Medieval</techLevel>
+    <ingestible>
+      <foodType>Processed, Fluid</foodType>
+      <joyKind>Chemical</joyKind>
+      <joy>0.10</joy>
+      <drugCategory>Medical</drugCategory>
+      <baseIngestTicks>80</baseIngestTicks>
+      <ingestSound>Ingest_Drink</ingestSound>
+      <ingestCommandString>喝下 {0}</ingestCommandString>
+      <ingestReportString>正在喝下 {0}。</ingestReportString>
+      <chairSearchRadius>0</chairSearchRadius>
+      <outcomeDoers>
+        <li Class="IngestionOutcomeDoer_GiveHediff">
+          <hediffDef>Botania_ElixirShadow</hediffDef>
+          <severity>1</severity>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+</Defs>
