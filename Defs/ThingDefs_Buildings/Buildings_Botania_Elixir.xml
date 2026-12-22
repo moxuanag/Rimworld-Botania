@@ -2,11 +2,16 @@
 <Defs>
 
   <!-- ============================================================
-       秘药工作台（1x3 竖向）
+       秘药工作台（3x1 横向，可旋转，四视角）
        · 用来把魔力花瓣酿成 4 种有时限加成的秘药
-       · graphicClass=Graphic_Single，rotatable=false，drawSize 与 size 都是 (1,3)
-       · 贴图 256x768（256 px/格，与武器同级）
-       · 照花药台的写法：Building_WorkTable + ITab_Bills + ToolCabinet 加成
+       · graphicClass=Graphic_Multi，四张 _north/_east/_south/_west
+       · drawSize=(3,1)、size=(3,1)：North/South 为横向 3x1，
+         GenAdj.AdjustForRotation 在 East/West 时自动交换成竖向 1x3
+       · 贴图：横向 768x256、竖向 256x768（256 px/格，与武器同级）
+       · interactionCellOffset=(0,0,1)：经 ThingUtility.InteractionCell 的
+         RotatedBy(rot)，South 朝向时为 (0,0,-1)，正好是中间格下方工位
+       · 照原版 TableMachining 的写法：Building_WorkTable + ITab_Bills
+         + ToolCabinet 加成 + PlaceWorker_PreventInteractionSpotOverlap
        ============================================================ -->
 
   <ThingDef ParentName="BenchBase">
@@ -18,18 +23,24 @@
     <thingClass>Building_WorkTable</thingClass>
     <graphicData>
       <texPath>Things/Building/Botania/ElixirBench</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(1,3)</drawSize>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <shaderType>CutoutComplex</shaderType>
+      <drawSize>(3,1)</drawSize>
       <shadowData>
-        <volume>(0.9,0.3,2.9)</volume>
+        <volume>(2.9,0.3,0.9)</volume>
         <offset>(0,0,-0.04)</offset>
       </shadowData>
+      <damageData>
+        <cornerTL>Damage/Corner</cornerTL>
+        <cornerTR>Damage/Corner</cornerTR>
+        <cornerBL>Damage/Corner</cornerBL>
+        <cornerBR>Damage/Corner</cornerBR>
+      </damageData>
     </graphicData>
     <altitudeLayer>Building</altitudeLayer>
     <fillPercent>0.5</fillPercent>
     <useHitPoints>True</useHitPoints>
-    <size>(1,3)</size>
-    <rotatable>false</rotatable>
+    <size>(3,1)</size>
     <castEdgeShadows>true</castEdgeShadows>
     <staticSunShadowHeight>0.20</staticSunShadowHeight>
 
@@ -52,7 +63,7 @@
     <passability>PassThroughOnly</passability>
     <pathCost>50</pathCost>
     <hasInteractionCell>True</hasInteractionCell>
-    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
+    <interactionCellOffset>(0,0,1)</interactionCellOffset>
     <surfaceType>Item</surfaceType>
 
     <inspectorTabs>
@@ -73,6 +84,11 @@
       <workTableRoomRole>Laboratory</workTableRoomRole>
       <workTableNotInRoomRoleFactor>0.8</workTableNotInRoomRoleFactor>
     </building>
+
+    <placeWorkers>
+      <li>PlaceWorker_ShowFacilitiesConnections</li>
+      <li>PlaceWorker_PreventInteractionSpotOverlap</li>
+    </placeWorkers>
 
     <designationCategory>Botania</designationCategory>
     <researchPrerequisites>
