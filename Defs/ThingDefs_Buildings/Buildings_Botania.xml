@@ -104,7 +104,7 @@
       <Mass>12</Mass>
       <Flammability>0.2</Flammability>
       <Beauty>-2</Beauty>
-      <MarketValue>2100</MarketValue>
+      <MarketValue>2200</MarketValue>
     </statBases>
     <building>
       <destroySound>BuildingDestroyed_Metal_Medium</destroySound>
@@ -174,7 +174,7 @@
       <Mass>15</Mass>
       <Flammability>0.3</Flammability>
       <Beauty>-1</Beauty>
-      <MarketValue>2300</MarketValue>
+      <MarketValue>2400</MarketValue>
     </statBases>
     <building>
       <destroySound>BuildingDestroyed_Metal_Medium</destroySound>

@@ -42,7 +42,7 @@
       <Mass>40</Mass>
       <Flammability>0.1</Flammability>
       <Beauty>6</Beauty>
-      <MarketValue>2800</MarketValue>
+      <MarketValue>3100</MarketValue>
     </statBases>
     <building>
       <destroySound>BuildingDestroyed_Metal_Medium</destroySound>
@@ -163,7 +163,7 @@
       <Mass>25</Mass>
       <Flammability>0.1</Flammability>
       <Beauty>4</Beauty>
-      <MarketValue>2400</MarketValue>
+      <MarketValue>2300</MarketValue>
     </statBases>
     <building>
       <destroySound>BuildingDestroyed_Wood_Medium</destroySound>
@@ -217,7 +217,7 @@
       <Mass>25</Mass>
       <Flammability>0.1</Flammability>
       <Beauty>4</Beauty>
-      <MarketValue>2400</MarketValue>
+      <MarketValue>2300</MarketValue>
     </statBases>
     <building>
       <destroySound>BuildingDestroyed_Wood_Medium</destroySound>

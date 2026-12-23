@@ -39,7 +39,7 @@
       <Mass>80</Mass>
       <Flammability>0.0</Flammability>
       <Beauty>12</Beauty>
-      <MarketValue>3600</MarketValue>
+      <MarketValue>3500</MarketValue>
     </statBases>
     <building>
       <destroySound>BuildingDestroyed_Metal_Medium</destroySound>

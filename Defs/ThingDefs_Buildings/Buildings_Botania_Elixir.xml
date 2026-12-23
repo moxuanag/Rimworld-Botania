@@ -76,7 +76,7 @@
       <MaxHitPoints>220</MaxHitPoints>
       <WorkToBuild>4800</WorkToBuild>
       <Mass>30</Mass>
-      <MarketValue>8800</MarketValue>
+      <MarketValue>8400</MarketValue>
     </statBases>
 
     <passability>PassThroughOnly</passability>

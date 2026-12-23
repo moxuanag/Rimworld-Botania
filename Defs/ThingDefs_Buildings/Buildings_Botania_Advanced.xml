@@ -135,7 +135,7 @@
       <Mass>3</Mass>
       <Flammability>1.0</Flammability>
       <Beauty>3</Beauty>
-      <MarketValue>1300</MarketValue>
+      <MarketValue>1600</MarketValue>
     </statBases>
     <building>
       <destroySound>BuildingDestroyed_Soft_Small</destroySound>
@@ -202,7 +202,7 @@
       <Mass>2</Mass>
       <Flammability>1.0</Flammability>
       <Beauty>4</Beauty>
-      <MarketValue>700</MarketValue>
+      <MarketValue>1000</MarketValue>
     </statBases>
     <building>
       <destroySound>BuildingDestroyed_Soft_Small</destroySound>
