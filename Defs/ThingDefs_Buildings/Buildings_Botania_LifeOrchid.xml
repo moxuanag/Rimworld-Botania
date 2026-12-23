@@ -45,14 +45,14 @@
       <Mass>2</Mass>
       <Flammability>1.0</Flammability>
       <Beauty>4</Beauty>
-      <MarketValue>367</MarketValue>
+      <MarketValue>1100</MarketValue>
     </statBases>
     <building>
       <destroySound>BuildingDestroyed_Soft_Small</destroySound>
     </building>
     <costList>
-      <Botania_ManaPowder>12</Botania_ManaPowder>
-      <Botania_Petal_Purple>6</Botania_Petal_Purple>
+      <Botania_ManaPowder>25</Botania_ManaPowder>
+      <Botania_Petal_Purple>8</Botania_Petal_Purple>
     </costList>
     <comps>
       <li Class="Botania.CompProperties_ManaLifeOrchid">

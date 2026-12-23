@@ -40,14 +40,14 @@
       <Mass>2</Mass>
       <Flammability>1.0</Flammability>
       <Beauty>2</Beauty>
-      <MarketValue>195</MarketValue>
+      <MarketValue>700</MarketValue>
     </statBases>
     <building>
       <destroySound>BuildingDestroyed_Soft_Small</destroySound>
     </building>
     <costList>
-      <Botania_Petal_Red>4</Botania_Petal_Red>
-      <Botania_ManaPowder>6</Botania_ManaPowder>
+      <Botania_Petal_Red>15</Botania_Petal_Red>
+      <Botania_ManaPowder>10</Botania_ManaPowder>
     </costList>
     <comps>
       <li Class="Botania.CompProperties_ManaBitterBloom">
@@ -115,14 +115,14 @@
       <Mass>2</Mass>
       <Flammability>1.0</Flammability>
       <Beauty>1</Beauty>
-      <MarketValue>147</MarketValue>
+      <MarketValue>700</MarketValue>
     </statBases>
     <building>
       <destroySound>BuildingDestroyed_Soft_Small</destroySound>
     </building>
     <costList>
-      <Botania_Petal_Green>4</Botania_Petal_Green>
-      <Botania_ManaPowder>4</Botania_ManaPowder>
+      <Botania_Petal_Green>15</Botania_Petal_Green>
+      <Botania_ManaPowder>10</Botania_ManaPowder>
     </costList>
     <comps>
       <li Class="Botania.CompProperties_HealingBloom">

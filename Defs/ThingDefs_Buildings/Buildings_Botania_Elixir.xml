@@ -62,21 +62,21 @@
     <defaultPlacingRot>South</defaultPlacingRot>
     <castEdgeShadows>true</castEdgeShadows>
 
-    <costStuffCount>65</costStuffCount>
+    <costStuffCount>75</costStuffCount>
     <stuffCategories>
       <li>Metallic</li>
     </stuffCategories>
     <defaultStuff>Botania_ManasteelIngot</defaultStuff>
     <costList>
-      <Botania_ManasteelIngot>4</Botania_ManasteelIngot>
-      <ComponentIndustrial>2</ComponentIndustrial>
+      <Botania_ManasteelIngot>6</Botania_ManasteelIngot>
+      <ComponentIndustrial>5</ComponentIndustrial>
     </costList>
 
     <statBases>
       <MaxHitPoints>220</MaxHitPoints>
       <WorkToBuild>4800</WorkToBuild>
       <Mass>30</Mass>
-      <MarketValue>720</MarketValue>
+      <MarketValue>8800</MarketValue>
     </statBases>
 
     <passability>PassThroughOnly</passability>

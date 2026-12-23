@@ -44,14 +44,14 @@
       <Mass>4</Mass>
       <Flammability>1.0</Flammability>
       <Beauty>2</Beauty>
-      <MarketValue>553</MarketValue>
+      <MarketValue>2600</MarketValue>
     </statBases>
     <building>
       <destroySound>BuildingDestroyed_Soft_Small</destroySound>
     </building>
     <costList>
-      <Botania_ManasteelIngot>6</Botania_ManasteelIngot>
-      <Botania_Livingrock>10</Botania_Livingrock>
+      <Botania_ManasteelIngot>20</Botania_ManasteelIngot>
+      <Botania_Livingrock>25</Botania_Livingrock>
     </costList>
     <comps>
       <!-- 0.9.1 平衡：炉心蕙改成「必须烧燃料」，间歇泉只帮你维持高温、不再白嫖产魔 -->
@@ -135,14 +135,14 @@
       <Mass>3</Mass>
       <Flammability>1.0</Flammability>
       <Beauty>3</Beauty>
-      <MarketValue>322</MarketValue>
+      <MarketValue>1300</MarketValue>
     </statBases>
     <building>
       <destroySound>BuildingDestroyed_Soft_Small</destroySound>
     </building>
     <costList>
-      <Botania_Petal_Cyan>4</Botania_Petal_Cyan>
-      <Botania_ManasteelIngot>4</Botania_ManasteelIngot>
+      <Botania_Petal_Cyan>15</Botania_Petal_Cyan>
+      <Botania_ManasteelIngot>10</Botania_ManasteelIngot>
     </costList>
     <comps>
       <li Class="Botania.CompProperties_ManaStormBloom">
@@ -202,14 +202,14 @@
       <Mass>2</Mass>
       <Flammability>1.0</Flammability>
       <Beauty>4</Beauty>
-      <MarketValue>171</MarketValue>
+      <MarketValue>700</MarketValue>
     </statBases>
     <building>
       <destroySound>BuildingDestroyed_Soft_Small</destroySound>
     </building>
     <costList>
-      <Botania_Petal_Purple>6</Botania_Petal_Purple>
-      <Botania_ManaPowder>4</Botania_ManaPowder>
+      <Botania_Petal_Purple>15</Botania_Petal_Purple>
+      <Botania_ManaPowder>10</Botania_ManaPowder>
     </costList>
     <comps>
       <li Class="Botania.CompProperties_ManaRosaArcana">

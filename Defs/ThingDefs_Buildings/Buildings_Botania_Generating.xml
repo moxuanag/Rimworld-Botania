@@ -40,14 +40,14 @@
       <Mass>2</Mass>
       <Flammability>1.0</Flammability>
       <Beauty>4</Beauty>
-      <MarketValue>98</MarketValue>
+      <MarketValue>700</MarketValue>
     </statBases>
     <building>
       <destroySound>BuildingDestroyed_Soft_Small</destroySound>
     </building>
     <costList>
-      <Botania_Petal_Yellow>4</Botania_Petal_Yellow>
-      <Botania_ManaPowder>2</Botania_ManaPowder>
+      <Botania_Petal_Yellow>15</Botania_Petal_Yellow>
+      <Botania_ManaPowder>10</Botania_ManaPowder>
     </costList>
     <comps>
       <li Class="Botania.CompProperties_ManaPassiveFlower">
@@ -108,14 +108,14 @@
       <Mass>2</Mass>
       <Flammability>1.0</Flammability>
       <Beauty>4</Beauty>
-      <MarketValue>98</MarketValue>
+      <MarketValue>700</MarketValue>
     </statBases>
     <building>
       <destroySound>BuildingDestroyed_Soft_Small</destroySound>
     </building>
     <costList>
-      <Botania_Petal_Black>4</Botania_Petal_Black>
-      <Botania_ManaPowder>2</Botania_ManaPowder>
+      <Botania_Petal_Black>15</Botania_Petal_Black>
+      <Botania_ManaPowder>10</Botania_ManaPowder>
     </costList>
     <comps>
       <li Class="Botania.CompProperties_ManaPassiveFlower">

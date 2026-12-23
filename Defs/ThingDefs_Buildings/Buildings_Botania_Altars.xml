@@ -49,11 +49,12 @@
       <Mass>80</Mass>
       <Flammability>0.0</Flammability>
       <Beauty>6</Beauty>
-      <MarketValue>844</MarketValue>
+      <MarketValue>2600</MarketValue>
     </statBases>
     <costList>
-      <Botania_Livingrock>30</Botania_Livingrock>
-      <Botania_ElvenQuartz>10</Botania_ElvenQuartz>
+      <Botania_Livingrock>50</Botania_Livingrock>
+      <Botania_ElvenQuartz>20</Botania_ElvenQuartz>
+      <ComponentIndustrial>3</ComponentIndustrial>
     </costList>
     <building>
       <destroySound>BuildingDestroyed_Stone_Medium</destroySound>
