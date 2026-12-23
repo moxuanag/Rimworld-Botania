@@ -32,7 +32,7 @@
       <WorkToMake>6000</WorkToMake>
       <MaxHitPoints>120</MaxHitPoints>
       <Mass>2.5</Mass>
-      <MarketValue>522</MarketValue>
+      <MarketValue>1224</MarketValue>
       <AccuracyTouch>0.60</AccuracyTouch>
       <AccuracyShort>0.70</AccuracyShort>
       <AccuracyMedium>0.65</AccuracyMedium>
@@ -40,8 +40,8 @@
       <RangedWeapon_Cooldown>1.70</RangedWeapon_Cooldown>
     </statBases>
     <costList>
-      <Botania_Livingwood>12</Botania_Livingwood>
-      <Botania_Livingrock>12</Botania_Livingrock>
+      <Botania_Livingwood>30</Botania_Livingwood>
+      <Botania_Livingrock>30</Botania_Livingrock>
     </costList>
     <recipeMaker>
       <researchPrerequisite>Botania_Garden</researchPrerequisite>
@@ -202,7 +202,7 @@
       <WorkToMake>6000</WorkToMake>
       <MaxHitPoints>140</MaxHitPoints>
       <Mass>3</Mass>
-      <MarketValue>3573</MarketValue>
+      <MarketValue>5076</MarketValue>
       <AccuracyTouch>0.65</AccuracyTouch>
       <AccuracyShort>0.85</AccuracyShort>
       <AccuracyMedium>0.85</AccuracyMedium>
@@ -216,10 +216,10 @@
          显式写 smeltProducts，否则熔炼会按 costList 把基础法杖吐回来。 -->
     <costList>
       <Botania_WandOfTheForest>1</Botania_WandOfTheForest>
-      <Botania_Livingwood>25</Botania_Livingwood>
-      <Botania_Livingrock>15</Botania_Livingrock>
-      <Botania_ManasteelIngot>20</Botania_ManasteelIngot>
-      <ComponentIndustrial>2</ComponentIndustrial>
+      <Botania_Livingwood>30</Botania_Livingwood>
+      <Botania_Livingrock>20</Botania_Livingrock>
+      <Botania_ManasteelIngot>25</Botania_ManasteelIngot>
+      <ComponentIndustrial>3</ComponentIndustrial>
     </costList>
     <smeltProducts>
       <Botania_ManasteelIngot>5</Botania_ManasteelIngot>
@@ -307,7 +307,7 @@
       <WorkToMake>6000</WorkToMake>
       <MaxHitPoints>140</MaxHitPoints>
       <Mass>3.5</Mass>
-      <MarketValue>3795</MarketValue>
+      <MarketValue>5298</MarketValue>
       <RangedWeapon_Cooldown>2.66</RangedWeapon_Cooldown>
     </statBases>
     <!-- 改造配方由 recipeMaker + costList 生成（原版武器都是这条路）。
@@ -317,10 +317,10 @@
          显式写 smeltProducts，否则熔炼会按 costList 把基础法杖吐回来。 -->
     <costList>
       <Botania_WandOfTheForest>1</Botania_WandOfTheForest>
-      <Botania_Livingwood>15</Botania_Livingwood>
-      <Botania_Livingrock>25</Botania_Livingrock>
-      <Botania_ManasteelIngot>20</Botania_ManasteelIngot>
-      <ComponentIndustrial>4</ComponentIndustrial>
+      <Botania_Livingwood>20</Botania_Livingwood>
+      <Botania_Livingrock>30</Botania_Livingrock>
+      <Botania_ManasteelIngot>25</Botania_ManasteelIngot>
+      <ComponentIndustrial>5</ComponentIndustrial>
     </costList>
     <smeltProducts>
       <Botania_ManasteelIngot>5</Botania_ManasteelIngot>
