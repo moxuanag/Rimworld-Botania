@@ -36,7 +36,7 @@
       <Mass>0.4</Mass>
       <Flammability>0</Flammability>
       <EquipDelay>1.5</EquipDelay>
-      <MarketValue>15060</MarketValue>
+      <MarketValue>2000</MarketValue>
     </statBases>
     <tradeability>None</tradeability>
     <thingCategories>
@@ -88,7 +88,7 @@
       <Mass>0.4</Mass>
       <Flammability>0</Flammability>
       <EquipDelay>1.5</EquipDelay>
-      <MarketValue>30000</MarketValue>
+      <MarketValue>3000</MarketValue>
     </statBases>
     <tradeability>None</tradeability>
     <thingCategories>
@@ -142,7 +142,7 @@
       <Mass>0.4</Mass>
       <Flammability>0</Flammability>
       <EquipDelay>1.5</EquipDelay>
-      <MarketValue>60000</MarketValue>
+      <MarketValue>6000</MarketValue>
     </statBases>
     <tradeability>None</tradeability>
     <thingCategories>
