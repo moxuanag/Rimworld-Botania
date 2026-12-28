@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <Botania.TrainingDummy.Remove>Remove training dummy</Botania.TrainingDummy.Remove>
+  <Botania.TrainingDummy.RemoveDesc>Remove this training dummy immediately. No materials will be left behind.</Botania.TrainingDummy.RemoveDesc>
+  <Botania.TrainingDummy.InvalidCell>Place the training dummy on visible, open ground clear of pawns and buildings.</Botania.TrainingDummy.InvalidCell>
+</LanguageData>

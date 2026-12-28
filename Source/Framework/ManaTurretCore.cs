@@ -209,9 +209,8 @@ namespace Botania
         /// <summary>
         /// 选中时的范围提示。
         ///
-        /// 引擎的 <see cref="Building_TurretGun.DrawExtraSelectionOverlays"/> 只在射程 < 90 时画外圈，
-        /// 射程 ≥ 90 的炮塔（爆萼花 100 格）选中时看不到自己能打多远，这里补画。
-        /// 具体绘制交给共用的 <see cref="BotaniaOverlays.DrawRadiusRingSafe"/>（处理半径上限与渲染高度）。
+        /// 引擎的 <see cref="Building_TurretGun.DrawExtraSelectionOverlays"/> 分别绘制小于 90 格
+        /// 的射程和死区。远古陨击花的死区已由基类画好，这里只补画其全图射程外圈。
         /// </summary>
         public override void DrawExtraSelectionOverlays()
         {

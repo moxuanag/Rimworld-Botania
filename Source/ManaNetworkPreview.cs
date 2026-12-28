@@ -25,12 +25,8 @@ namespace Botania
     /// 而不是 <c>from</c> 那个节点自己的半径 —— 魔力池半径 7、中继塔 11，
     /// 用 11 去搜池子的邻居会连出一堆实际连不上的节点。
     ///
-    /// <para><b>为什么自己扫建筑而不用 MapComponent_ManaNetwork.Nodes</b></para>
-    /// 那个组件是「每 250 tick 重建 + 建筑增删打 dirty」，放置预览这一帧
-    /// 完全可能拿到上一轮的旧快照（甚至刚进图时是空的）。
-    /// 预览要的是「此刻地图上真实有什么」，所以这里自己走一遍
-    /// <c>listerThings.ThingsInGroup(BuildingArtificial)</c>，与重建逻辑同一套取节点方式，
-    /// 但保证是即时数据。
+    /// 此处只预演能扩展网络的节点。产能花直接查询落点所在的现有分量，
+    /// 由 <see cref="PlaceWorker_ManaProducerNetwork"/> 单独预览。
     /// </summary>
     public static class ManaNetworkPreview
     {
@@ -107,7 +103,7 @@ namespace Botania
             {
                 // 接不上任何含魔力池的网络 → 只画自己这一圈并标红，
                 // 告诉玩家「放这里没网可用」（与建成后 IsNodeConnected == false 的红圈一致）。
-                GenDraw.DrawRadiusRing(center, selfRadius, IsolatedColor);
+                BotaniaOverlays.DrawRadiusRingSafe(center, selfRadius, IsolatedColor);
                 return;
             }
 
@@ -131,7 +127,7 @@ namespace Botania
 
             // 幽灵自己那一圈再描一遍亮色：合并边界看不出「我要放在哪」，
             // 单独一圈能立刻定位落点。
-            GenDraw.DrawRadiusRing(center, selfRadius, BoundaryColor);
+            BotaniaOverlays.DrawRadiusRingSafe(center, selfRadius, BoundaryColor);
         }
 
         /// <summary>

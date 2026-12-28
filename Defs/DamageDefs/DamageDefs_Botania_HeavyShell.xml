@@ -80,6 +80,8 @@
     <graphicData>
       <texPath>Things/Skyfaller/Botania/Meteor</texPath>
       <graphicClass>Graphic_Single</graphicClass>
+      <!-- 石核位于图心，尾焰沿 +Z。仅让 Skyfaller 叠加实际下落角，避免再叠加物体朝向。 -->
+      <drawRotated>false</drawRotated>
       <shaderType>Transparent</shaderType>
       <drawSize>(10, 10)</drawSize>
     </graphicData>

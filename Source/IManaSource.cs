@@ -4,9 +4,8 @@ using Verse;
 namespace Botania
 {
     /// <summary>
-    /// 能提供魔力的东西。目前有两个实现：魔力池（CompManaStorage）和魔力中继塔（CompManaRelay）。
-    /// 设备通过这个接口找"最近的可用魔力源"，因此池子和中继塔对设备是等价的，
-    /// 中继塔之间也能互相抽取，天然形成链式中继。
+    /// 可存取魔力的来源。联网设备按所在格访问共享的魔力网络。
+    /// 中继塔只扩展覆盖范围，不储存魔力。
     /// </summary>
     public interface IManaSource
     {

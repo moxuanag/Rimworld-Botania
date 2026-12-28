@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <Botania_TrainingDummy.label>training dummy</Botania_TrainingDummy.label>
+  <Botania_TrainingDummy.description>An unarmored sandbag for testing weapons and abilities. White numbers show the incoming damage of each hit. The dummy never fights back and cannot be downed or killed. Abilities with knockback can still push it away.</Botania_TrainingDummy.description>
+</LanguageData>

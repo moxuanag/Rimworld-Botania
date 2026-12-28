@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <ThinkTreeDef>
+    <defName>Botania_TrainingDummy</defName>
+    <thinkRoot Class="ThinkNode_Priority">
+      <subNodes>
+        <li Class="Botania.JobGiver_TrainingDummy" />
+      </subNodes>
+    </thinkRoot>
+  </ThinkTreeDef>
+
+  <!-- 仅开发者工具生成。独立于动物的驯养、手术、疾病及战利品配置。 -->
+  <ThingDef ParentName="BasePawn">
+    <defName>Botania_TrainingDummy</defName>
+    <thingClass>Botania.Pawn_TrainingDummy</thingClass>
+    <label>沙袋人偶</label>
+    <description>供武器与技能测试的无甲沙袋。命中时白字显示每次攻击的入射伤害。人偶不会反击、倒地或死亡，带击退的技能仍能将它推开。</description>
+    <tradeability>None</tradeability>
+    <race>
+      <body>Human</body>
+      <renderTree>Animal</renderTree>
+      <intelligence>ToolUser</intelligence>
+      <fleshType>Normal</fleshType>
+      <hasGenders>false</hasGenders>
+      <foodType>None</foodType>
+      <needsRest>false</needsRest>
+      <alwaysAwake>true</alwaysAwake>
+      <disableIgniteVerb>true</disableIgniteVerb>
+      <trainability>None</trainability>
+      <hideTrainingTab>true</hideTrainingTab>
+      <gestationPeriodDays>1</gestationPeriodDays>
+      <disableMating>true</disableMating>
+      <hasMeat>false</hasMeat>
+      <hasCorpse>false</hasCorpse>
+      <bleedRateFactor>0</bleedRateFactor>
+      <canBecomeShambler>false</canBecomeShambler>
+      <canBePredatorPrey>false</canBePredatorPrey>
+      <canBeVacuumBurnt>false</canBeVacuumBurnt>
+      <isImmuneToInfections>true</isImmuneToInfections>
+      <thinkTreeMain>Botania_TrainingDummy</thinkTreeMain>
+      <lifeStageAges>
+        <li>
+          <def>AnimalAdult</def>
+          <minAge>0</minAge>
+        </li>
+      </lifeStageAges>
+    </race>
+    <statBases>
+      <Flammability>0</Flammability>
+      <MoveSpeed>1</MoveSpeed>
+      <ToxicResistance>1</ToxicResistance>
+      <ToxicEnvironmentResistance>1</ToxicEnvironmentResistance>
+      <ComfyTemperatureMin>-150</ComfyTemperatureMin>
+      <ComfyTemperatureMax>250</ComfyTemperatureMax>
+      <ArmorRating_Sharp>0</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0</ArmorRating_Blunt>
+      <ArmorRating_Heat>0</ArmorRating_Heat>
+      <MarketValue>0</MarketValue>
+      <LeatherAmount>0</LeatherAmount>
+      <MeatAmount>0</MeatAmount>
+    </statBases>
+  </ThingDef>
+
+  <PawnKindDef ParentName="AnimalKindBase">
+    <defName>Botania_TrainingDummy</defName>
+    <label>沙袋人偶</label>
+    <race>Botania_TrainingDummy</race>
+    <combatPower>1</combatPower>
+    <appearsRandomlyInCombatGroups>false</appearsRandomlyInCombatGroups>
+    <allowOldAgeInjuries>false</allowOldAgeInjuries>
+    <canArriveManhunter>false</canArriveManhunter>
+    <canBeScattered>false</canBeScattered>
+    <canMeleeAttack>false</canMeleeAttack>
+    <ignoresPainShock>true</ignoresPainShock>
+    <immuneToGameConditionEffects>true</immuneToGameConditionEffects>
+    <immuneToTraps>true</immuneToTraps>
+    <lifeStages Inherit="False">
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Botania/TrainingDummy</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>1.4</drawSize>
+          <drawOffset>(0, 0, 0.39)</drawOffset>
+          <shadowData>
+            <volume>(0.48, 0.3, 0.35)</volume>
+          </shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+</Defs>

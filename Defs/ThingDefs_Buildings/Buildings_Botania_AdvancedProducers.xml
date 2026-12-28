@@ -34,6 +34,7 @@
     </building>
     <placeWorkers>
       <li>Botania.PlaceWorker_RadiusFromComp</li>
+      <li>Botania.PlaceWorker_ManaProducerNetwork</li>
     </placeWorkers>
     <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
     <designationCategory>Botania</designationCategory>
@@ -45,9 +46,9 @@
   <ThingDef ParentName="Botania_AdvancedProducerBase" MayRequire="Ludeon.RimWorld.Biotech">
     <defName>Botania_TidalFungus</defName>
     <label>潮汐蕈</label>
-    <description>菌褶一张一合，魔力像涨潮一样涌入池中。潮水退去后，土壤里留下了一圈暗斑。
+    <description>菌褶一张一合，魔力像涨潮一样涌入脚下的魔力网络。潮水退去，暗斑便从菌柄旁一点点向外蔓延。
 
-每秒产出 12 魔力。每送入魔力池 6000 魔力，就从近到远污染半径 26.9 格内的一格土地。若范围内已无可污染的土地，或魔力网络无法接收，便停止工作。</description>
+附近再也找不到能污染的土地，或网络收不下更多魔力时，她就合起菌褶，静静等候。</description>
     <graphicData>
       <texPath>Things/Building/Botania/TidalFungus</texPath>
     </graphicData>
@@ -73,9 +74,9 @@
   <ThingDef ParentName="Botania_AdvancedProducerBase" MayRequire="Ludeon.RimWorld.Biotech">
     <defName>Botania_DeathrestOrchid</defName>
     <label>死眠兰</label>
-    <description>床边的兰花随着沉睡者的呼吸缓缓起伏。等到那人睁眼，花瓣上的露珠会一齐落下。
+    <description>床边的兰花随着附近死眠者的呼吸缓缓起伏，把魔力送入脚下的魔力网络。
 
-半径 8 格内每名正在死眠的殖民者每秒提供 12 魔力。在范围内正常结束死眠时额外提供 600 魔力。强行中断死眠不会触发这次脉冲。</description>
+等到死眠者自然苏醒，花瓣上的露珠会一齐落下，激起一阵魔力脉冲。若有人提前唤醒了他，露珠就悄悄蒸发了。</description>
     <graphicData>
       <texPath>Things/Building/Botania/DeathrestOrchid</texPath>
     </graphicData>
@@ -101,9 +102,9 @@
   <ThingDef ParentName="Botania_AdvancedProducerBase" MayRequire="Ludeon.RimWorld.Royalty">
     <defName>Botania_PsyfocusBloom</defName>
     <label>灵能蕊</label>
-    <description>冥想者闭上眼时，灵能蕊便亮了起来。离花太近，刚聚起的专注就会一点点流进魔力池。
+    <description>附近的冥想者闭上眼时，灵能蕊便亮了起来。她从冥想者刚聚起的精神力里取出一小部分，化作魔力送入脚下的魔力网络。
 
-从半径 8 格内正在冥想的殖民者身上汲取精神力。每人每秒最多消耗 0.06 个百分点，转化为 12 魔力。只按魔力池实际接收的量扣除精神力。</description>
+网络收得越少，她取走的精神力就越少。若网络无法接收，她便不再打扰冥想者。</description>
     <graphicData>
       <texPath>Things/Building/Botania/PsyfocusBloom</texPath>
     </graphicData>

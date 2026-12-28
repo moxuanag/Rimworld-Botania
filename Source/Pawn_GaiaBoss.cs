@@ -751,7 +751,7 @@ namespace Botania
                 {
                     continue;
                 }
-                if (!IsEnemyOfBoss(th))
+                if (th is Pawn_TrainingDummy || !IsEnemyOfBoss(th))
                 {
                     continue;
                 }
@@ -784,7 +784,7 @@ namespace Botania
             if (chosen == null)
             {
                 breachWall = null;
-                return null;
+                return BossSkillGeometry.FindPracticeTarget(this);
             }
 
             // 有野外可达的目标就正常打；只有全都被墙挡住时才破墙
@@ -966,6 +966,7 @@ namespace Botania
         /// <summary>是否与 Boss 敌对（阵营为空时按「玩家阵营的敌人」兜底）。</summary>
         private bool IsEnemyOfBoss(Thing th)
         {
+            if (th is Pawn_TrainingDummy) return true;
             if (th == null || th.Faction == null)
             {
                 return false;
@@ -1429,7 +1430,7 @@ namespace Botania
         /// 注意：不能用 Map.attackTargetsCache —— 本引擎里它经常是空的，
         /// 之前根须缠绕一直放不出来就是这个原因。
         /// </summary>
-        private List<Pawn> HostilePawnsInRange(float range)
+        private List<Pawn> HostilePawnsInRange(float range, bool manual = false)
         {
             List<Pawn> result = new List<Pawn>();
             Map map = Map;
@@ -1445,7 +1446,7 @@ namespace Botania
                 {
                     continue;
                 }
-                if (!IsEnemyOfBoss(p))
+                if (!IsEnemyOfBoss(p) || p is Pawn_TrainingDummy && !manual && p != currentTarget)
                 {
                     continue;
                 }
@@ -2705,7 +2706,7 @@ namespace Botania
                 case GaiaSkill.Entangle:
                 {
                     List<Pawn> picked = new List<Pawn>();
-                    List<Pawn> all = HostilePawnsInRange(GaiaSkills.EntangleRange);
+                    List<Pawn> all = HostilePawnsInRange(GaiaSkills.EntangleRange, manual: true);
                     all.Sort((a, b) => a.Position.DistanceToSquared(target).CompareTo(b.Position.DistanceToSquared(target)));
                     for (int i = 0; i < all.Count && picked.Count < GaiaSkills.EntangleMaxTargets; i++)
                     {

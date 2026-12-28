@@ -5,7 +5,7 @@
   <Botania.FlowerWorking>正在产出魔力</Botania.FlowerWorking>
   <Botania.FlowerWorkingNoPool>正在燃烧燃料（魔力无处存放）</Botania.FlowerWorkingNoPool>
   <Botania.FlowerNoFuel>缺少燃料</Botania.FlowerNoFuel>
-  <Botania.FlowerNoPool>范围内没有可用的魔力池</Botania.FlowerNoPool>
+  <Botania.FlowerNoPool>未接入魔力网络</Botania.FlowerNoPool>
   <Botania.FluxfieldWorking>正在从所在魔力网络取魔</Botania.FluxfieldWorking>
   <Botania.FluxfieldNoMana>所在魔力网络没有可用的魔力</Botania.FluxfieldNoMana>
   <Botania.FluxfieldOutput>输出：{0} W</Botania.FluxfieldOutput>
@@ -67,7 +67,7 @@
   <Botania.WandAlreadyFull>法杖已经是满的。</Botania.WandAlreadyFull>
 
   <Botania.FlowerWithered>{0} 枯萎了</Botania.FlowerWithered>
-  <Botania.PassiveFlowerNoPool>附近没有魔力池</Botania.PassiveFlowerNoPool>
+  <Botania.PassiveFlowerNoPool>未接入魔力网络</Botania.PassiveFlowerNoPool>
   <Botania.PassiveFlowerWaitingDay>等到白天开始产魔</Botania.PassiveFlowerWaitingDay>
   <Botania.PassiveFlowerWaitingNight>等到夜里开始产魔</Botania.PassiveFlowerWaitingNight>
   <Botania.PassiveFlowerWorking>正在产魔</Botania.PassiveFlowerWorking>
@@ -230,8 +230,9 @@
   <Botania.FleshSeedCellInfo>启命英的活细胞 · 第 {0} 代 · 年龄 {1}/{2}</Botania.FleshSeedCellInfo>
     <Botania.DeviceWorking>设备：正在消耗魔力运转</Botania.DeviceWorking>
     <Botania.DeviceNoMana>设备：附近没有可用魔力，已停工</Botania.DeviceNoMana>
-    <Botania.ProducerWorking>产能：正在把魔力送入附近的魔力池</Botania.ProducerWorking>
-    <Botania.ProducerNoPool>产能：附近没有可接收魔力的魔力池，魔力无处可去</Botania.ProducerNoPool>
+    <Botania.ProducerWorking>已接入魔力网络，可接收魔力</Botania.ProducerWorking>
+    <Botania.ProducerNoPool>未接入魔力网络，请检查魔力池或中继塔的覆盖范围</Botania.ProducerNoPool>
+    <Botania.ProducerNetworkFull>已接入魔力网络，储存空间已满</Botania.ProducerNetworkFull>
     <Botania.ProducerStored>缓存：{0} / {1} 魔力</Botania.ProducerStored>
     <Botania.DevBld.Title>植物魔法建筑</Botania.DevBld.Title>
     <Botania.DevBld.SceneTitle>测试场景：建筑 + 满魔力池</Botania.DevBld.SceneTitle>
@@ -319,7 +320,7 @@
     <Botania.Dev.RosaSiphonNow>立刻吸取一次附近小人的智力</Botania.Dev.RosaSiphonNow>
     <Botania.Dev.RosaSiphonNowDesc>开发者工具：按真实经验差分路径结算一次。</Botania.Dev.RosaSiphonNowDesc>
     <Botania.Dev.RosaSiphonDone>已从 {0} 名小人吸取智力，产出 {1} 魔力</Botania.Dev.RosaSiphonDone>
-    <Botania.Dev.RosaSiphonNoPool>已吸取 {0} 名小人，但没有魔力池接收，{1} 魔力流失</Botania.Dev.RosaSiphonNoPool>
+    <Botania.Dev.RosaSiphonNoPool>已吸取 {0} 名小人，网络无法接收 {1} 魔力</Botania.Dev.RosaSiphonNoPool>
     <Botania.Dev.RosaSiphonNone>附近没有可吸取的小人</Botania.Dev.RosaSiphonNone>
     <Botania.Dev.TransmuterConvert>转化一次相邻材料</Botania.Dev.TransmuterConvert>
     <Botania.Dev.TransmuterConvertDesc>开发者工具：对相邻材料走一次真实转化周期。</Botania.Dev.TransmuterConvertDesc>

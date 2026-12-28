@@ -262,8 +262,9 @@ namespace Botania
                     {
                         continue;
                     }
-                    // 只打敌对阵营的东西（自己人、中立建筑不动）
-                    if (th.Faction == null || bossFaction == null || !th.HostileTo(bossFaction))
+                    // 人偶无阵营，但允许范围伤害和技能击退。
+                    if (th is not Pawn_TrainingDummy
+                        && (th.Faction == null || bossFaction == null || !th.HostileTo(bossFaction)))
                     {
                         continue;
                     }

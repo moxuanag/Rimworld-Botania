@@ -4,20 +4,8 @@ using Verse;
 namespace Botania
 {
     /// <summary>
-    /// 地图 overlay（范围环 / 圆环）的公共绘制工具。
-    ///
-    /// 为什么需要它：<see cref="GenDraw.DrawRadiusRing"/> 有两个硬限制，
-    /// 每个需要画大范围环的建筑都会踩：
-    ///
-    ///  1. 半径上限是 <c>GenRadial.MaxRadialPatternRadius</c>（约 79 格，引擎用 20000 格的预计算表）。
-    ///     超过就每帧报 "Cannot draw radius ring of radius N: not enough squares in the precalculated list"
-    ///     并且**什么都不画**。
-    ///  2. 自己用 <c>GenDraw.DrawLineBetween</c> 补画时，**必须**传 layer 抬到
-    ///     <c>AltitudeLayer.MetaOverlays</c>，否则线段贴在 y≈0，被地形/建筑盖住，
-    ///     玩家看到的就是「点了没反应」。
-    ///
-    /// 所以统一走 <see cref="DrawRadiusRingSafe"/>：
-    /// 能在引擎能力内就用引擎的环（好看、性能好），超限才用线段画（并自动抬高）。
+    /// 地图范围环共用入口。小范围沿用引擎格线，超过预计算表的范围在
+    /// <c>MetaOverlays</c> 层用线段绘制，避免被地形盖住。
     /// </summary>
     public static class BotaniaOverlays
     {
@@ -31,36 +19,44 @@ namespace Botania
         /// <param name="radius">半径（格）</param>
         public static void DrawRadiusRingSafe(IntVec3 center, float radius)
         {
-            if (radius <= 0.1f)
+            DrawRadiusRingSafe(center, radius, Color.white);
+        }
+
+        public static void DrawRadiusRingSafe(IntVec3 center, float radius, Color color)
+        {
+            if (!float.IsFinite(radius) || radius <= 0.1f)
             {
                 return;
             }
-            if (radius <= GenRadial.MaxRadialPatternRadius)
+            // 1.7 的 NumCellsInRadius 在恰好等于上限时也会报错。
+            if (radius < GenRadial.MaxRadialPatternRadius)
             {
-                GenDraw.DrawRadiusRing(center, radius);
+                GenDraw.DrawRadiusRing(center, radius, color);
                 return;
             }
-            DrawRingWithLines(center, radius);
+            DrawRingWithLines(center, radius, color);
         }
 
         /// <summary>超限半径用线段画圆（抬到 MetaOverlays，保证可见）。</summary>
-        private static void DrawRingWithLines(IntVec3 center, float radius)
+        private static void DrawRingWithLines(IntVec3 center, float radius, Color color)
         {
             float layer = AltitudeLayer.MetaOverlays.AltitudeFor();
+            Material material = SolidColorMaterials.SimpleSolidColorMaterial(color);
             Vector3 c = center.ToVector3Shifted();
             c.y = 0f;
-            Vector3 prev = c + new Vector3(radius, 0f, 0f);
-            for (int i = 1; i <= LineSegments; i++)
+            Vector3 first = c + new Vector3(radius, 0f, 0f);
+            Vector3 prev = first;
+            for (int i = 1; i < LineSegments; i++)
             {
                 float ang = i * Mathf.PI * 2f / LineSegments;
                 Vector3 cur = c + new Vector3(
-                    Mathf.Sin(ang) * radius,
+                    Mathf.Cos(ang) * radius,
                     0f,
-                    Mathf.Cos(ang) * radius);
-                // 3 参重载 = 用 layer 抬高 + 内置白色线材质（与强制目标线同一套渲染）
-                GenDraw.DrawLineBetween(prev, cur, layer);
+                    Mathf.Sin(ang) * radius);
+                GenDraw.DrawLineBetween(prev, cur, layer, material, 0.2f);
                 prev = cur;
             }
+            GenDraw.DrawLineBetween(prev, first, layer, material, 0.2f);
         }
     }
 }

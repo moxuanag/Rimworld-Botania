@@ -19,7 +19,7 @@ namespace Botania
 
             // 注意：本引擎传进来的 center 已经是建筑占用区的中点（3x3 时是正中那格），
             // 不能再按 size 偏移，否则圆心会跑到右上角（实机踩过）。
-            GenDraw.DrawRadiusRing(center, Radius);
+            BotaniaOverlays.DrawRadiusRingSafe(center, Radius);
         }
     }
 }

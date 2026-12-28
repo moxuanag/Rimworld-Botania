@@ -29,7 +29,7 @@ namespace Botania
         IManaSource PoolSource { get; }
     }
 
-    /// <summary>网络里的一个节点实例（每帧重建，不存档）。</summary>
+    /// <summary>网络快照里的节点，随连通分量一起重建，不存档。</summary>
     public class ManaNetworkNode
     {
         public Thing thing;
@@ -122,7 +122,21 @@ namespace Botania
             return drained;
         }
 
-        /// <summary>把魔力送进本网络：按距离由近到远找有空位的池子。</summary>
+        /// <summary>网络是否至少有一个当前能接受输入的池子。</summary>
+        public bool CanReceiveMana
+        {
+            get
+            {
+                for (int i = 0; i < nodes.Count; i++)
+                {
+                    if (nodes[i].isPool && IsPoolAccepting(nodes[i]))
+                        return true;
+                }
+                return false;
+            }
+        }
+
+        /// <summary>把魔力送进本网络，按节点顺序填充能接收的池子。</summary>
         public float AddMana(float amount)
         {
             if (amount <= 0f)

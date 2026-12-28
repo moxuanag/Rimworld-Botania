@@ -55,10 +55,8 @@ namespace Botania
         {
             if (!parent.Spawned)
                 return null;
-            string status = HasTarget()
-                ? "Botania.FlowerLastDelivery".Translate(lastAccepted.ToString("0.##"))
-                : ProducerProps.NoPoolKey.Translate();
-            return status + "\n" + ExtraInspectString();
+            return base.CompInspectStringExtra() + "\n"
+                + "Botania.FlowerLastDelivery".Translate(lastAccepted.ToString("0.##"));
         }
     }
 

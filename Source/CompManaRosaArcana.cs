@@ -9,15 +9,13 @@ namespace Botania
     /// 阿卡纳蔷薇：把附近小人「还没学完的那部分」抽成魔力。
     /// 范围内的小人会带上「灵思被引」——学得更慢、心情更差；已经全技能满级的人抽不出东西。
     ///
-    /// 框架迁移（0.8.4 S2）：找魔力池 / 结算节流 / 存档键交给 <see cref="CompManaProducer"/>，
+    /// 接入网络、结算节流和存档键交给 <see cref="CompManaProducer"/>，
     /// 本文件只保留「谁在学、每人抽多少、hediff / 念头怎么挂」。
     /// </summary>
     public class CompProperties_ManaRosaArcana : CompProperties_ManaProducer
     {
         /// <summary>
-        /// 抽取半径（格）。旧字段名是 radius；
-        /// 因为基类 <see cref="CompProperties_ManaProducer.radius"/> 是「找魔力池的半径」，
-        /// 这里必须改名，避免同名（XML 里旧的 &lt;radius&gt; 需同步改成 &lt;siphonRadius&gt;）。
+        /// 抽取半径（格）。基类 radius 是兼容旧配置的字段，不参与抽取或联网。
         /// </summary>
         public float siphonRadius = 8f;
 
@@ -37,8 +35,7 @@ namespace Botania
         {
             compClass = typeof(CompManaRosaArcana);
 
-            // 基类配置：每秒结算一次、无缓冲、只喂魔力池（行为与旧版一致）；
-            // 送魔半径沿用旧 poolRadius = 6（XML 里旧的 <poolRadius> 需同步改成 <radius>）。
+            // 每秒直接向网络结算一次，无缓冲。
             radius = 6f;
             settleIntervalTicks = 60;
             bufferCapacity = 0f;
@@ -95,7 +92,7 @@ namespace Botania
         /// <summary>
         /// 一次结算（基类每 settleIntervalTicks = 60 tick 调用一次）：
         /// 收集范围内小人 → 挑出「还在学」的 → 按人数折算魔力 → 挂 hediff/念头 → 清理离场小人。
-        /// 魔力入池由基类负责（本设备无缓冲：直接送半径内最近的魔力池）。
+        /// 魔力入网由基类负责，抽取半径只用于筛选小人。
         /// 旧行为是每结算固定 +manaPerPawnSecond（结算间隔固定 60 tick = 1 秒），这里保持。
         /// </summary>
         protected override float ProducePerSettle(int ticks)
@@ -339,12 +336,12 @@ namespace Botania
         /// <summary>
         /// 开发者工具：立刻吸取一次附近小人的智力。
         ///
-        /// 走的是真实的「技能经验差分 → 挂 hediff / 念头 → 按人数产魔 → 推魔力池」路径：
+        /// 走的是真实的「技能经验差分 → 挂 hediff / 念头 → 按人数产魔 → 送入网络」路径：
         ///   · 只把每个候选小人的上次经验快照压到当前值以下（种一个必定更小的差分基线），
         ///     真实结算里的 xpGrew 判定于是自然成立——不直接改小人经验、不直接塞魔力；
         ///   · 然后调用基类的真实结算 <see cref="CompManaProducer.SettleNow"/>（与每 60 tick
         ///     正常结算同一条路径），由 ProducePerSettle 自己复核「还有没有可学」「有没有在学」、
-        ///     给符合条件的人挂 hediff/念头，并把产物推进最近的魔力池。
+        ///     给符合条件的人挂 hediff/念头，并把产物送入所在网络。
         ///
         /// 差分基线只影响这一次结算，结算后 lastXp 会写回真实当前值，不影响后续正常 tick。
         /// </summary>

@@ -13,6 +13,7 @@
 """
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -84,6 +85,21 @@ def main(argv):
         results.append(("DLC 产能花", run("DLC 产能花", [PY, scripts / "check_flowers.py", "--game", game])))
     else:
         print("[!] 找不到完整的 Core、Biotech、Royalty 数据，跳过花研究检查。可设置 RIMWORLD_DIR。")
+
+    if subprocess.run([py, "-c", "from PIL import Image"], capture_output=True).returncode == 0:
+        results.append(("贴图对齐", run("贴图对齐", [py, scripts / "check_sprites.py"])))
+    else:
+        print("[!] 未找到 Pillow，跳过贴图对齐检查。")
+
+    # 在独立进程中加载本机 1.7 的 .NET 10 程序集。缺少游戏文件的 CI 仍能跑其余项目。
+    pwsh = shutil.which("pwsh")
+    if (pwsh and (game / "Assembly-CSharp.dll").is_file()
+            and subprocess.run([pwsh, "-NoProfile", "-Command", "exit [int]([Environment]::Version.Major -lt 10)"],
+                               capture_output=True, timeout=30).returncode == 0):
+        results.append(("射程与陨石方向", run("射程与陨石方向",
+                                        [pwsh, "-NoProfile", "-File", scripts / "check_starfall.ps1", "-Game", game])))
+    else:
+        print("[!] 射程与陨石检查需要本机 RimWorld 1.7 和运行于 .NET 10 的 PowerShell，已跳过。")
     checks = [
         (name, [py, DEV / (name + ".py")])
         for name in ("validate_mod", "check_comp_fields", "check_xml_fields",

@@ -72,9 +72,16 @@ namespace Botania
         {
         }
 
-        public IReadOnlyList<ManaNetworkNode> Nodes => nodes;
+        public IReadOnlyList<ManaNetworkNode> Nodes
+        {
+            get
+            {
+                EnsureCurrent();
+                return nodes;
+            }
+        }
 
-        /// <summary>建筑增删 / 读档后调用，下一次 tick 重建。</summary>
+        /// <summary>池或中继塔增删时标记。下次查询或地图 tick 合并重建一次。</summary>
         public void MarkDirty()
         {
             dirty = true;
@@ -92,10 +99,7 @@ namespace Botania
                 rebuildCountdown = RebuildIntervalTicks;
                 dirty = true;
             }
-            if (dirty)
-            {
-                Rebuild();
-            }
+            EnsureCurrent();
 
             // [T12] 装备中的法杖充能：每 RechargeTickInterval 跑一次。
             // 为什么必须在这里做、而不是 CompManaWeapon.CompTick：
@@ -154,6 +158,14 @@ namespace Botania
         }
 
         // ---------------- 重建 ----------------
+
+        // 暂停时也能放置或拆除节点。按节点和按格查询必须命中同一份快照，
+        // 否则充能任务在遍历 Nodes 途中调用 SourceAt 时会切到另一批节点。
+        private void EnsureCurrent()
+        {
+            if (dirty)
+                Rebuild();
+        }
 
         private void Rebuild()
         {
@@ -277,6 +289,7 @@ namespace Botania
         /// <summary>某格所在的网络分量（取覆盖它的最近节点所属分量），没有则 null。</summary>
         public ManaNetworkGroup GroupAt(IntVec3 cell)
         {
+            EnsureCurrent();
             ManaNetworkNode best = null;
             float bestDist = float.MaxValue;
             for (int i = 0; i < nodes.Count; i++)
@@ -316,6 +329,7 @@ namespace Botania
         /// <summary>该节点是否已连入有效网络（给中继塔的提示用）。</summary>
         public bool IsNodeConnected(Thing thing)
         {
+            EnsureCurrent();
             for (int i = 0; i < nodes.Count; i++)
             {
                 if (nodes[i].thing == thing)
@@ -329,6 +343,7 @@ namespace Botania
         /// <summary>某节点所在网络的全部覆盖格（用于画边界）。</summary>
         public List<IntVec3> CoverageCellsOf(Thing thing)
         {
+            EnsureCurrent();
             ManaNetworkGroup group = null;
             for (int i = 0; i < nodes.Count; i++)
             {
@@ -469,7 +484,7 @@ namespace Botania
                 {
                     if (n.thing == thing)
                     {
-                        GenDraw.DrawRadiusRing(n.cell, n.radius, IsolatedColor);
+                        BotaniaOverlays.DrawRadiusRingSafe(n.cell, n.radius, IsolatedColor);
                         break;
                     }
                 }

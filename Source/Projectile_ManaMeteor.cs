@@ -8,8 +8,8 @@ namespace Botania
     ///
     /// 复用原版的 <c>SkyfallerBase</c> 机制（就是原版陨石事件用的那套）：
     /// 弹体一出膛就把自己变成一枚**从天空落下的陨石**（Botania_MeteorIncoming），
-    /// 陨石按 Skyfaller 的抛物线落到落点并爆炸，爆炸半径与伤害由
-    /// <c>&lt;skyfaller&gt;</c> 块决定（7.45 格 / Botania_HeavyManaBomb = 275 伤害）。
+    /// 下落轨迹及贴图旋转交给 Skyfaller，爆炸半径与伤害由
+    /// Botania_MeteorIncoming 的 skyfaller 配置及对应 DamageDef 决定。
     ///
     /// 这样做的好处：
     ///   · 观感与原版陨石完全一致（下落弧线、投影、落地扬尘、震屏）

@@ -181,7 +181,7 @@
     <defName>Botania_Endoflame</defName>
     <designatorDropdown>Botania_ManaFlowers</designatorDropdown>
     <label>火红莲</label>
-    <description>一朵开在灰烬上的花。很久以前她就爱看东西被火吞掉的样子：木头进去，灰出来。有人把木头、活木或燃料喂给她，她就慢慢把它们化作魔力，送进附近的池子；要是没有池子愿意接，她宁可让燃料干放着，也不肯白费。
+    <description>一朵开在灰烬上的花。很久以前她就爱看东西被火吞掉的样子，木头进去，灰出来。有人把木头、活木或燃料喂给她，她就慢慢把它们化作魔力，送入脚下的魔力网络。要是网络收不下，她宁可让燃料干放着，也不肯白费。
 
 花心里那点火不烫手，只是安静地烧着，像有人在里面守着炉子。</description>
     <thingClass>Building</thingClass>

@@ -49,10 +49,13 @@ namespace Botania
 
     public static class BossSkillGeometry
     {
+        private const float PracticeRange = 12f;
+
         public static bool IsEnemy(Pawn boss, Thing target) =>
             target != null && target != boss && target.Spawned && target.Map == boss.Map
             && target is not Pawn { Downed: true } && target is not Pawn { Dead: true }
-            && target.Faction != null && boss.Faction != null && target.HostileTo(boss);
+            && (target is Pawn_TrainingDummy
+                || target.Faction != null && boss.Faction != null && target.HostileTo(boss));
 
         // 优先选择视野内的目标，避免隔墙的近敌挡住面前可以攻击的敌人。
         public static Thing FindNearestEnemy(Pawn boss)
@@ -62,7 +65,7 @@ namespace Botania
             float bestScore = float.MaxValue;
             foreach (Thing target in map.listerThings.ThingsInGroup(ThingRequestGroup.AttackTarget))
             {
-                if (!IsEnemy(boss, target))
+                if (target is Pawn_TrainingDummy || !IsEnemy(boss, target))
                 {
                     continue;
                 }
@@ -85,7 +88,26 @@ namespace Botania
                     bestScore = distance;
                 }
             }
-            return best;
+            return best ?? FindPracticeTarget(boss);
+        }
+
+        // 三个 Boss 仅在没有正常目标时选取近处的练习靶，不穿墙寻靶。
+        // 关闭开发者模式后仍可手动攻击，范围技能也能继续波及人偶。
+        internal static Pawn FindPracticeTarget(Pawn boss)
+        {
+            if (!Prefs.DevMode) return null;
+            Pawn nearest = null;
+            float range = PracticeRange;
+            foreach (Pawn pawn in boss.Map.mapPawns.AllPawnsSpawned)
+            {
+                if (pawn is not Pawn_TrainingDummy || pawn.Dead || pawn.Downed) continue;
+                float distance = pawn.Position.DistanceTo(boss.Position);
+                if (distance > range || !GenSight.LineOfSightToThing(boss.Position, pawn, boss.Map, true)
+                    || !boss.CanReach(pawn, PathEndMode.Touch, Danger.Deadly)) continue;
+                range = distance;
+                nearest = pawn;
+            }
+            return nearest;
         }
 
         // 施法中止已经下发的追击任务。只改 JobGiver 不会打断正在执行的任务。

@@ -7,14 +7,14 @@ namespace Botania
 {
     /// <summary>
     /// 泰拉刃的剑气：一条 48 格长、**3 格宽**的直线冲击，伤害从 30 递减到 10，
-    /// 吃 8 秒冷却，**每剑抽 400 魔力**（从刃周围 8 格内的魔力池里整笔扣）。
+    /// 冷却 8 秒，每剑从所在的魔力网络抽取 400 魔力。
     ///
     /// 2026-10-24 定的两条：
     /// 1. 只对**自己人和自家建筑**免伤，中立/敌对的人、动物、建筑都要吃伤害；
     ///    瞄准时不再显示原版蓝色准星，改画「射程圈 + 剑气扫过的格」（见 `Verb_TerraWave`）。
     /// 2. 旧版是「不耗魔力」，现在改回付费：价码与半径都写在
     ///    <see cref="CompProperties_TerraBlade"/>（waveManaCost = 400，取魔走所在格的魔力网络）里，
-    ///    取魔与扣款走物品付款框架 <see cref="ManaItemCore"/>（= 就近找魔力池 + 凑够才扣）。
+    ///    取魔与扣款由 <see cref="ManaItemCore"/> 负责，凑够才扣。
     ///
     /// 技能由 MapComponent_WandState 根据「手里有没有泰拉刃」授予/收回，
     /// 所以卸下武器后这个技能会自动消失，不需要自己维护 UI。
@@ -220,7 +220,8 @@ namespace Botania
             {
                 return false;
             }
-            if (!thing.def.useHitPoints)
+            // 原版 BasePawn 用身体部位和伤口结算伤害，useHitPoints 为 false。
+            if (thing is not Pawn && !thing.def.useHitPoints)
             {
                 return false;
             }

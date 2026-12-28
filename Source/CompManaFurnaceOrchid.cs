@@ -10,7 +10,7 @@ namespace Botania
     /// 产量 ∝ (T − 20) × √A，A 是这朵花分到的有效面积（房间面积 ÷ 房间里的花数，上限 150）。
     /// 维持成本由游戏自身的温度模拟承担：房间越细长、墙越外露，掉温越快，玩家就得烧更多热。
     ///
-    /// 框架迁移（0.8.4 S3-b）：找魔力池 / 结算节流 / 存档键交给 <see cref="CompManaProducer"/>；
+    /// 接入网络、结算节流和存档键交给 <see cref="CompManaProducer"/>。
     /// 本文件只保留「房间面积 → 有效面积 → 产量」的换算，以及过温掉血 / 自燃这两笔账。
     /// 过温与自燃的结算时机与旧版一致：仍是**每次结算（60 tick = 1 秒）一次**，
     /// 挂在产魔之后的 <see cref="OnManaAccepted"/> / <see cref="OnNoTarget"/> 上
@@ -56,8 +56,7 @@ namespace Botania
         {
             compClass = typeof(CompManaFurnaceOrchid);
 
-            // 基类配置：每秒结算一次、无缓冲、只喂魔力池（均与旧版一致）。
-            // 送魔半径沿用旧 poolRadius = 6（XML 里旧的 <poolRadius> 需同步改成 <radius>）。
+            // 每秒直接向网络结算一次，旧 radius 字段不参与送魔。
             radius = 6f;
             settleIntervalTicks = 60;
             bufferCapacity = 0f;
@@ -192,10 +191,10 @@ namespace Botania
             return mana;
         }
 
-        /// <summary>旧版：魔力送池成功之后结算过温掉血 / 自燃。</summary>
+        /// <summary>魔力入网成功后结算过温掉血和自燃。</summary>
         protected override void OnManaAccepted(float acceptedMana)
         {
-            // 只按「真的送进池子」的量烧燃料，没池子就不浪费
+            // 只按网络实际接收量烧燃料。
             CompRefuelable refuelable = Refuelable;
             if (refuelable != null && Props.manaPerFuel > 0f && acceptedMana > 0f)
             {
@@ -204,7 +203,7 @@ namespace Botania
             Overheat();
         }
 
-        /// <summary>旧版：附近没有池子时魔力直接损失，但过温掉血 / 自燃照旧结算。</summary>
+        /// <summary>网络无法接收时，过温掉血和自燃照旧结算。</summary>
         protected override void OnNoTarget()
         {
             Overheat();

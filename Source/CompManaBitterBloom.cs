@@ -13,11 +13,11 @@ namespace Botania
     /// 缝一件衣服涨几十点，于是收益天然按「干了多少活」分层，不需要给工作类型列白名单，
     /// 也不依赖 job / 账单在哪一刻结束。
     ///
-    /// 框架迁移（0.8.4 S2）：找魔力池（<see cref="CompManaProducer.FindTarget"/>）、
+    /// 框架迁移（0.8.4 S2）：接入网络（<see cref="CompManaProducer.FindTarget"/>）、
     /// 结算节流（基类的 <c>settleIntervalTicks</c>，旧版是自建的 60 tick 累加器）、
     /// 存档键前缀交给 <see cref="CompManaProducer"/>。本文件只保留苦丽花独有的账：
     /// 「经验 → 魔力」计价、零碎小活冷却、劳累 hediff / 心情念头，
-    /// 以及<b>按小人逐笔送池</b>的旧行为（每个小人各找一次最近的池子，不合并成一笔）。
+    /// 以及按小人逐笔向所在网络送魔的行为。
     /// </summary>
     public class CompProperties_ManaBitterBloom : CompProperties_ManaProducer
     {
@@ -67,11 +67,7 @@ namespace Botania
         {
             compClass = typeof(CompManaBitterBloom);
 
-            // 基类配置：
-            //   radius = 6            —— 送魔力池的半径（旧版 poolRadius，旧值 6）
-            //   settleIntervalTicks   —— 60 tick 结算一次（旧版自建累加器的 TicksPerSettle）
-            //   bufferCapacity = 0    —— 不缓冲：结算到的魔力直接送池（旧版行为）
-            //   feedRelays = false    —— 只喂魔力池，不喂中继塔（旧版行为）
+            // 每秒直接向所在网络结算一次，无缓冲。radius、feedRelays 仅兼容旧配置。
             radius = 6f;
             settleIntervalTicks = 60;
             bufferCapacity = 0f;
@@ -191,9 +187,7 @@ namespace Botania
         /// <summary>
         /// 结算「攒下的经验 → 魔力」。
         ///
-        /// 返回 0：旧行为是<b>每个小人各找一次最近的魔力池再 AddMana</b>
-        /// （池子满了会跳到下一个），合并成一整笔交给基类推送会改变多池 / 池子快满时的目标选择，
-        /// 因此这里逐笔付款，不触发基类的整笔推送。
+        /// 逐人向网络送魔，按每笔实际接收量判定劳累和冷却。返回 0 避免基类重复推送。
         /// </summary>
         protected override float ProducePerSettle(int ticks)
         {

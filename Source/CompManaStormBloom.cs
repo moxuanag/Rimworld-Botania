@@ -9,7 +9,7 @@ namespace Botania
     /// 电暴花：监听电网短路（Zzztt），把电池爆炸释放的能量按比例转成魔力存进自己的小缓存。
     /// 缓存刻意做得小——它是「捡漏」，不是稳定电源。
     ///
-    /// 框架迁移（0.8.4 S1.5）：找池子 / 缓冲 / 结算节流 / 存档 / 提示文案交给 <see cref="CompManaProducer"/>，
+    /// 接入网络、缓冲、结算节流、存档和提示文案交给 <see cref="CompManaProducer"/>，
     /// 本文件只保留「瓦日能量 → 魔力」的换算与短路吸收半径。
     /// </summary>
     public class CompProperties_ManaStormBloom : CompProperties_ManaProducer
@@ -21,7 +21,7 @@ namespace Botania
         {
             compClass = typeof(CompManaStormBloom);
 
-            // 基类配置：只喂魔力池、每秒结算一次、旧存档里叫 manaBuffer
+            // 每秒向网络结算一次，旧存档里叫 manaBuffer。
             radius = 6f;
             settleIntervalTicks = 60;
             // 用产能框架实际读写的同一字段，避免面板显示 2400、实际容量却为 0。

@@ -14,7 +14,7 @@ namespace Botania
     /// （0 = 全黑，1 = 正午），比算小时更贴合实际照明，
     /// 日食、火山灰这类异常天气也会自动跟着变暗。
     ///
-    /// 框架迁移（0.8.4 S1.5）：找池子 / 结算节流 / 存档交给 <see cref="CompManaProducer"/>，
+    /// 网络接入、结算节流和存档交给 <see cref="CompManaProducer"/>，
     /// 本文件只保留「昼夜判定 + 每秒产多少 + 寿命枯萎」。
     /// </summary>
     public class CompProperties_ManaPassiveFlower : CompProperties_ManaProducer
@@ -35,7 +35,7 @@ namespace Botania
         {
             compClass = typeof(CompManaPassiveFlower);
 
-            // 基类配置：每秒结算、无缓冲、只喂魔力池、沿用旧提示文案
+            // 每秒直接向所在网络结算，无缓冲。
             radius = 6f;
             settleIntervalTicks = 60;
             bufferCapacity = 0f;
@@ -152,7 +152,7 @@ namespace Botania
             parent.Destroy(DestroyMode.Vanish);
         }
 
-        /// <summary>提示文案保持旧版措辞：无池子 / 等白天 / 等夜晚 / 工作中，再附剩余寿命。</summary>
+        /// <summary>显示网络、昼夜或生产状态，再附剩余寿命。</summary>
         public override string CompInspectStringExtra()
         {
             if (parent.Map == null)
@@ -161,9 +161,10 @@ namespace Botania
             }
 
             string state;
-            if (!HasTarget())
+            string issue = DeliveryIssueKey();
+            if (issue != null)
             {
-                state = "Botania.PassiveFlowerNoPool".Translate();
+                state = issue.Translate();
             }
             else if (!IsActiveTime(parent.Map))
             {

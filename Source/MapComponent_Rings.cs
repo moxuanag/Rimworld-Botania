@@ -69,7 +69,7 @@ namespace Botania
                     float radius = ring.Radius;
                     if (radius > 0f)
                     {
-                        GenDraw.DrawRadiusRing(pos, radius, BuildingRing);
+                        BotaniaOverlays.DrawRadiusRingSafe(pos, radius, BuildingRing);
                     }
                 }
 
@@ -131,7 +131,7 @@ namespace Botania
                 CompSecondaryRing inner = thing.TryGetComp<CompSecondaryRing>();
                 if (inner != null && inner.Props.radius > 0f)
                 {
-                    GenDraw.DrawRadiusRing(pos, inner.Props.radius, InnerRing);
+                    BotaniaOverlays.DrawRadiusRingSafe(pos, inner.Props.radius, InnerRing);
                 }
             }
         }

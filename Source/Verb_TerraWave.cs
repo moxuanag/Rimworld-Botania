@@ -36,7 +36,7 @@ namespace Botania
                 float range = verbProps?.range ?? TerraWavePath.MaxCells;
 
                 // 1. 技能射程
-                GenDraw.DrawRadiusRing(caster.Position, range, RangeColor);
+                BotaniaOverlays.DrawRadiusRingSafe(caster.Position, range, RangeColor);
 
                 if (!target.IsValid)
                 {

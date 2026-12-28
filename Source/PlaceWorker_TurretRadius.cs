@@ -31,31 +31,39 @@ namespace Botania
         {
             base.DrawGhost(def, center, rot, ghostCol, thing);
 
-            float range = TurretRangeOf(def);
-            if (range > 0f)
+            VerbProperties verb = TurretVerbOf(def);
+            if (verb == null)
             {
-                GenDraw.DrawRadiusRing(center, range);
+                return;
+            }
+
+            // 与建成后原版炮塔的死区一致。全图射程的外圈常在地图外。
+            BotaniaOverlays.DrawRadiusRingSafe(center, verb.range);
+            float minRange = verb.EffectiveMinRange(true);
+            if (minRange > 0.1f && minRange < verb.range)
+            {
+                BotaniaOverlays.DrawRadiusRingSafe(center, minRange);
             }
         }
 
+        /// <summary>从炮塔 Def 读出主武器的射程，读不到就返回 0。</summary>
+        public static float TurretRangeOf(ThingDef def)
+        {
+            return TurretVerbOf(def)?.range ?? 0f;
+        }
+
         /// <summary>
-        /// 从炮塔 Def 读出主武器的射程；读不到就返回 0（调用方据此跳过绘制）。
-        ///
         /// <para>挑 Verb 的顺序：先找「远程射击类」（<c>Verb_Shoot</c> /
         /// <c>Verb_Spray</c> 及其子类），找不到再退一步取第一个 range &gt; 0 的 Verb。
         /// 退这一步是为了兼容将来可能换用别的 Verb 基类的炮管 ——
         /// 只要它写了 range，就还能画出圈来。</para>
         /// </summary>
-        public static float TurretRangeOf(ThingDef def)
+        private static VerbProperties TurretVerbOf(ThingDef def)
         {
-            if (def?.building == null || def.building.turretGunDef == null)
+            ThingDef gunDef = def?.building?.turretGunDef;
+            if (gunDef?.Verbs == null || gunDef.Verbs.Count == 0)
             {
-                return 0f;
-            }
-            ThingDef gunDef = def.building.turretGunDef;
-            if (gunDef.Verbs == null || gunDef.Verbs.Count == 0)
-            {
-                return 0f;
+                return null;
             }
 
             // 第一优先：远程射击类 Verb（含子类）。原版用的是精确相等，这里用 is 才认继承。
@@ -71,7 +79,7 @@ namespace Botania
                 {
                     if (verb.range > 0f)
                     {
-                        return verb.range;
+                        return verb;
                     }
                 }
             }
@@ -82,11 +90,11 @@ namespace Botania
                 VerbProperties verb = gunDef.Verbs[i];
                 if (verb != null && verb.range > 0f)
                 {
-                    return verb.range;
+                    return verb;
                 }
             }
 
-            return 0f;
+            return null;
         }
     }
 }

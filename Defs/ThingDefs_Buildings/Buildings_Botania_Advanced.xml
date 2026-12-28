@@ -106,7 +106,7 @@
     <defName>Botania_StormBloom</defName>
     <designatorDropdown>Botania_ManaFlowers</designatorDropdown>
     <label>电暴花</label>
-    <description>她故意长得很小，小到没人会多看一眼。电网短路、电池把储能一次放出来的时候，她喝得下多少算多少，再喂进附近的池子。她是捡漏的，不是电源。
+    <description>她故意长得很小，小到没人会多看一眼。电网短路、电池把储能一次放出来的时候，她喝得下多少算多少，再慢慢送进脚下的魔力网络。
 
 它总在等一声爆响，平时看起来只是个装着水的小囊。</description>
     <thingClass>Building</thingClass>

@@ -58,7 +58,13 @@ def main():
     assert not {r.findtext("defName") for r in other_research}.intersection(research), "Duplicate research defName"
     common = ET.parse(building_path).find("ThingDef[@Name='Botania_AdvancedProducerBase']")
     assert common is not None and common.findtext("tickerType") == "Normal"
-    assert common.findtext("placeWorkers/li") == "Botania.PlaceWorker_RadiusFromComp"
+    workers = {el.text for el in common.findall("placeWorkers/li")}
+    assert {"Botania.PlaceWorker_RadiusFromComp", "Botania.PlaceWorker_ManaProducerNetwork"} <= workers
+    assert "Botania.PlaceWorker_ManaRelayNetwork" not in workers
+    for lang, term in (("English", "network"), ("ChineseSimplified (简体中文)", "网络")):
+        keys = language(LANG / lang / "Keyed/Botania.xml")
+        for status in ("ProducerWorking", "ProducerNoPool", "ProducerNetworkFull"):
+            assert term in keys[f"Botania.{status}"].lower(), (lang, status)
 
     translations = "Botania_AdvancedProducers.xml"
     source = (ROOT / "Source/CompManaAdvancedFlowers.cs").read_text(encoding="utf-8-sig")
@@ -70,6 +76,12 @@ def main():
     for kind, group in [("ResearchProjectDef", research), ("ThingDef", buildings)]:
         localized = language(LANG / "English/DefInjected" / kind / translations)
         assert set(localized) == {f"{n}.{field}" for n in group for field in ("label", "description")}
+        if kind == "ThingDef":
+            for n, building in group.items():
+                zh_desc = building.findtext("description")
+                en_desc = localized[n + ".description"]
+                assert "魔力网络" in zh_desc and "mana network" in en_desc, n
+                assert not re.search(r"\d", zh_desc + en_desc), n
 
     for name, (dlc, prerequisite, coords, radius) in FLOWERS.items():
         building = buildings["Botania_" + name]

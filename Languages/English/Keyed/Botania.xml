@@ -5,7 +5,7 @@
   <Botania.FlowerWorking>Producing mana</Botania.FlowerWorking>
   <Botania.FlowerWorkingNoPool>Burning fuel (mana is lost)</Botania.FlowerWorkingNoPool>
   <Botania.FlowerNoFuel>Out of fuel</Botania.FlowerNoFuel>
-  <Botania.FlowerNoPool>No mana pool in range</Botania.FlowerNoPool>
+  <Botania.FlowerNoPool>Outside the mana network</Botania.FlowerNoPool>
   <Botania.FluxfieldWorking>Drawing mana from the network</Botania.FluxfieldWorking>
   <Botania.FluxfieldNoMana>No mana in the network</Botania.FluxfieldNoMana>
   <Botania.FluxfieldOutput>Output: {0} W</Botania.FluxfieldOutput>
@@ -67,7 +67,7 @@
   <Botania.WandAlreadyFull>The wand is already full.</Botania.WandAlreadyFull>
 
   <Botania.FlowerWithered>{0} withered away</Botania.FlowerWithered>
-  <Botania.PassiveFlowerNoPool>No mana pool nearby</Botania.PassiveFlowerNoPool>
+  <Botania.PassiveFlowerNoPool>Outside the mana network</Botania.PassiveFlowerNoPool>
   <Botania.PassiveFlowerWaitingDay>Waiting for daylight</Botania.PassiveFlowerWaitingDay>
   <Botania.PassiveFlowerWaitingNight>Waiting for nightfall</Botania.PassiveFlowerWaitingNight>
   <Botania.PassiveFlowerWorking>Producing mana</Botania.PassiveFlowerWorking>
@@ -230,8 +230,9 @@
   <Botania.FleshSeedCellInfo>Life-orchid cell · generation {0} · age {1}/{2}</Botania.FleshSeedCellInfo>
     <Botania.DeviceWorking>Device: running on mana</Botania.DeviceWorking>
     <Botania.DeviceNoMana>Device: no usable mana nearby, halted</Botania.DeviceNoMana>
-    <Botania.ProducerWorking>Producing: feeding mana into a nearby pool</Botania.ProducerWorking>
-    <Botania.ProducerNoPool>Producing: no mana pool in range to accept mana</Botania.ProducerNoPool>
+    <Botania.ProducerWorking>Connected to the mana network. Storage available.</Botania.ProducerWorking>
+    <Botania.ProducerNoPool>Outside the mana network. Check pool or relay coverage.</Botania.ProducerNoPool>
+    <Botania.ProducerNetworkFull>Connected to the mana network. Storage full.</Botania.ProducerNetworkFull>
     <Botania.ProducerStored>Buffer: {0} / {1} mana</Botania.ProducerStored>
     <Botania.DevBld.Title>Botania buildings</Botania.DevBld.Title>
     <Botania.DevBld.SceneTitle>Test scene: building + full mana pool</Botania.DevBld.SceneTitle>
@@ -319,7 +320,7 @@
     <Botania.Dev.RosaSiphonNow>Siphon nearby pawns now</Botania.Dev.RosaSiphonNow>
     <Botania.Dev.RosaSiphonNowDesc>Dev tool: settle once through the real XP-difference path.</Botania.Dev.RosaSiphonNowDesc>
     <Botania.Dev.RosaSiphonDone>Siphoned {0} pawns, produced {1} mana</Botania.Dev.RosaSiphonDone>
-    <Botania.Dev.RosaSiphonNoPool>Siphoned {0} pawns but no pool; {1} mana lost</Botania.Dev.RosaSiphonNoPool>
+    <Botania.Dev.RosaSiphonNoPool>Siphoned {0} pawns. The network could not accept {1} mana.</Botania.Dev.RosaSiphonNoPool>
     <Botania.Dev.RosaSiphonNone>No pawns available to siphon</Botania.Dev.RosaSiphonNone>
     <Botania.Dev.TransmuterConvert>Convert adjacent input once</Botania.Dev.TransmuterConvert>
     <Botania.Dev.TransmuterConvertDesc>Dev tool: run one real conversion cycle on an adjacent input.</Botania.Dev.TransmuterConvertDesc>

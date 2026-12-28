@@ -16,7 +16,7 @@ namespace Botania
             float radius = FindRadius(def);
             if (radius > 0.1f)
             {
-                GenDraw.DrawRadiusRing(center, radius);
+                BotaniaOverlays.DrawRadiusRingSafe(center, radius);
             }
         }
 

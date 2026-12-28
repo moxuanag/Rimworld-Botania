@@ -24,13 +24,13 @@ namespace Botania
             float radius = RadiusOf(def);
             if (radius > 0f)
             {
-                GenDraw.DrawRadiusRing(center, radius);
+                BotaniaOverlays.DrawRadiusRingSafe(center, radius);
             }
 
             float inner = SecondaryRadiusOf(def);
             if (inner > 0f)
             {
-                GenDraw.DrawRadiusRing(center, inner, InnerRing);
+                BotaniaOverlays.DrawRadiusRingSafe(center, inner, InnerRing);
             }
         }
 

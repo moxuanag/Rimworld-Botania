@@ -9,31 +9,31 @@ namespace Botania
     /// 产能（产魔）设备的公共配置。
     ///
     /// 框架思路与 <see cref="CompProperties_ManaDevice"/> 对称：
-    /// 设备负责「花魔力干活」，产能设备负责「凭空/靠资源产生魔力并送进最近魔力池」。
-    /// 以前每朵产魔花各自抄一遍：找池子、定时结算、缓冲、存档、提示文案。
+    /// 耗魔设备从所在格的魔力网络取魔，产能设备把魔力送入所在格的网络。
+    /// 花的作用范围只决定如何产生魔力，不延伸网络覆盖范围。
     ///
     /// 两种用法：
-    ///   · 无缓冲（bufferCapacity = 0）：每次结算直接把产物送进池子（太阳花 / 夜颠茄）；
+    ///   · 无缓冲（bufferCapacity = 0）：每次结算直接送入网络（太阳花 / 夜颠茄）；
     ///   · 有缓冲（bufferCapacity &gt; 0）：产物先进自己的缓存，结算时整块推送（电暴花）。
     /// </summary>
     public class CompProperties_ManaProducer : CompProperties
     {
-        /// <summary>寻找魔力池的半径（格）。</summary>
+        /// <summary>保留旧 XML 的搜索半径字段。联网只看建筑所在格，作用半径由各花另行定义。</summary>
         public float radius = 6f;
 
         /// <summary>结算间隔（tick）。60 = 每秒一次。</summary>
         public int settleIntervalTicks = 60;
 
         /// <summary>
-        /// 缓冲上限。0 表示不缓冲（产物直接送池子）；
+        /// 缓冲上限。0 表示不缓冲（产物直接送入网络）；
         /// 大于 0 时产物先攒在自己身上，再整块推送。
         /// </summary>
         public float bufferCapacity = 0f;
 
-        /// <summary>「正在产能」提示文案的 Keyed 键；null 用通用键。</summary>
+        /// <summary>网络可接收时的 Keyed 键。是否实际产魔取决于各花的工作条件。</summary>
         public string inspectWorkingKey;
 
-        /// <summary>「附近没有可接收的魔力池」提示文案的 Keyed 键；null 用通用键。</summary>
+        /// <summary>未接入网络时的 Keyed 键，沿用旧字段名。</summary>
         public string inspectNoPoolKey;
 
         /// <summary>
@@ -44,7 +44,7 @@ namespace Botania
         /// <summary>旧版存档里的缓冲字段名（迁移兼容，读得到就续上）。</summary>
         public string legacyBufferKey;
 
-        /// <summary>是否也允许把魔力送进中继塔（默认 false：行为与旧版一致，只喂魔力池）。</summary>
+        /// <summary>旧 XML 兼容字段。中继塔只扩展网络，不再是独立的送魔目标。</summary>
         public bool feedRelays = false;
 
         public string BufferSaveKey => saveKeyPrefix + "Buffer";
@@ -82,7 +82,7 @@ namespace Botania
     ///   · <see cref="WantsProduce"/> —— 现在能不能产（昼夜、燃料、是否枯萎…）
     ///   · <see cref="ProducePerSettle"/> —— 这一次结算产多少魔力
     ///   · <see cref="ExtraTick"/> —— 每 tick 的记账（年龄、枯萎）可选
-    /// 找池子 / 缓冲 / 结算节流 / 存档 / 提示文案全部由基类负责。
+    /// 网络接入、缓冲、结算节流、存档和提示文案全部由基类负责。
     ///
     /// 铁律（见 AGENTS.md §5）：
     ///   · 只在 <see cref="CompTick"/> 里做一次整数比较，不叠加 IsHashIntervalTick；
@@ -186,7 +186,7 @@ namespace Botania
                 }
                 if (buffer > 0f)
                 {
-                    float accepted = PushToPool(buffer);
+                    float accepted = PushToNetwork(buffer);
                     if (accepted > 0f)
                     {
                         buffer = Math.Max(0f, buffer - accepted);
@@ -207,7 +207,7 @@ namespace Botania
             float amount = ProducePerSettle(ProducerProps.settleIntervalTicks);
             if (amount > 0f)
             {
-                float accepted = PushToPool(amount);
+                float accepted = PushToNetwork(amount);
                 if (accepted > 0f)
                 {
                     OnManaAccepted(accepted);
@@ -219,18 +219,18 @@ namespace Botania
             }
         }
 
-        /// <summary>产物被池子实际接收后回调（例如火红莲按接收量扣燃料）。</summary>
+        /// <summary>网络实际接收后回调（例如火红莲按接收量扣燃料）。</summary>
         protected virtual void OnManaAccepted(float acceptedMana)
         {
         }
 
-        /// <summary>有产物、但附近没有可接收的池子时回调（例如允许空烧燃料的花）。</summary>
+        /// <summary>有产物，但未联网或网络无法接收时回调。</summary>
         protected virtual void OnNoTarget()
         {
         }
 
-        /// <summary>把魔力推给最近的池子，返回实际被接收的量。</summary>
-        private float PushToPool(float amount)
+        /// <summary>把魔力送入所在网络，返回实际接收量。</summary>
+        private float PushToNetwork(float amount)
         {
             if (amount <= 0f)
             {
@@ -258,11 +258,23 @@ namespace Botania
             return source;
         }
 
-        /// <summary>所在网络里有没有**能接收魔力**的目标（供提示文案使用）。</summary>
-        public bool HasTarget()
+        // 与 AddMana 共用逐池判定。禁收的池和各池零碎的不可用余量不能合计成可用容量。
+        private static bool CanDeliver(IManaSource target)
+        {
+            return target is ManaNetworkSource source
+                ? source.Group.CanReceiveMana
+                : target != null && target.FreeSpace > 0.01f;
+        }
+
+        public bool HasTarget() => CanDeliver(FindTarget());
+
+        /// <summary>区分没有覆盖和已接入但没有余量。可接收时返回 null。</summary>
+        protected string DeliveryIssueKey()
         {
             IManaSource target = FindTarget();
-            return target != null && target.FreeSpace > 0.01f;
+            if (target == null)
+                return ProducerProps.NoPoolKey;
+            return CanDeliver(target) ? null : "Botania.ProducerNetworkFull";
         }
 
         public override string CompInspectStringExtra()
@@ -271,9 +283,7 @@ namespace Botania
             {
                 return null;
             }
-            string state = HasTarget()
-                ? ProducerProps.WorkingKey.Translate()
-                : ProducerProps.NoPoolKey.Translate();
+            string state = (DeliveryIssueKey() ?? ProducerProps.WorkingKey).Translate();
             string extra = ExtraInspectString();
             if (!extra.NullOrEmpty())
             {

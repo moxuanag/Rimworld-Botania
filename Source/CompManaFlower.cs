@@ -6,12 +6,10 @@ using Verse;
 namespace Botania
 {
     /// <summary>
-    /// 功能花（火红莲）：把燃料缓慢转化为魔力，并推送到附近的魔力池。
+    /// 产能花（火红莲）：把燃料缓慢转化为魔力，送入所在网络。
     /// 燃料本身由原版 CompRefuelable 管理（容量、加料清单、加料小部件都复用它）。
     ///
-    /// 框架迁移（0.8.4 S1.5）：找池子 / 结算节流 / 提示文案交给 <see cref="CompManaProducer"/>；
-    /// 本文件只保留「烧燃料 → 产魔力」的换算，并且**按池子实际接收量扣燃料**
-    /// （旧行为：池子只吃得下多少就只扣多少燃料）。
+    /// <see cref="CompManaProducer"/> 负责查询网络和定期结算，按网络实际接收量扣燃料。
     /// </summary>
     public class CompProperties_ManaFlower : CompProperties_ManaProducer
     {
@@ -21,14 +19,14 @@ namespace Botania
         /// <summary>工作时每秒消耗的燃料量。</summary>
         public float fuelPerSecond = 0.02f;
 
-        /// <summary>附近没有魔力池时是否仍然烧燃料。默认 false（空转不烧料）。</summary>
+        /// <summary>网络无法接收时是否仍然烧燃料。默认 false（空转不烧料）。</summary>
         public bool burnFuelWithoutPool = false;
 
         public CompProperties_ManaFlower()
         {
             compClass = typeof(CompManaFlower);
 
-            // 基类配置：每秒结算、无缓冲、只喂魔力池
+            inspectNoPoolKey = "Botania.FlowerNoPool";
             radius = 6f;
             settleIntervalTicks = 60;
             bufferCapacity = 0f;
@@ -92,7 +90,7 @@ namespace Botania
             return availableFuel * Props.manaPerFuel;
         }
 
-        /// <summary>池子只接收了一部分时，只扣对应的燃料（旧行为）。</summary>
+        /// <summary>网络只接收了一部分时，只扣对应的燃料。</summary>
         protected override void OnManaAccepted(float acceptedMana)
         {
             CompRefuelable refuelable = Refuelable;
@@ -103,7 +101,7 @@ namespace Botania
             refuelable.ConsumeFuel(acceptedMana / Props.manaPerFuel);
         }
 
-        /// <summary>没有池子时：允许空烧就照烧燃料，否则一点不烧。</summary>
+        /// <summary>网络无法接收时，只有允许空烧才扣燃料。</summary>
         protected override void OnNoTarget()
         {
             if (!Props.burnFuelWithoutPool)
@@ -119,7 +117,7 @@ namespace Botania
             refuelable.ConsumeFuel(Math.Min(Props.fuelPerSecond * seconds, refuelable.Fuel));
         }
 
-        /// <summary>提示文案沿用旧版：无燃料 / 无池子（分空烧与否）/ 工作中。</summary>
+        /// <summary>先检查燃料，再区分未联网、满网和正常工作。</summary>
         public override string CompInspectStringExtra()
         {
             if (parent.Map == null)
@@ -131,11 +129,12 @@ namespace Botania
             {
                 return "Botania.FlowerNoFuel".Translate();
             }
-            if (!HasTarget())
+            string issue = DeliveryIssueKey();
+            if (issue != null)
             {
                 return Props.burnFuelWithoutPool
                     ? "Botania.FlowerWorkingNoPool".Translate()
-                    : "Botania.FlowerNoPool".Translate();
+                    : issue.Translate();
             }
             return "Botania.FlowerWorking".Translate();
         }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <Botania.TrainingDummy.Remove>移除沙袋人偶</Botania.TrainingDummy.Remove>
+  <Botania.TrainingDummy.RemoveDesc>立即移除此沙袋人偶，不留下材料。</Botania.TrainingDummy.RemoveDesc>
+  <Botania.TrainingDummy.InvalidCell>请在可见且无人、无建筑的空地上放置沙袋人偶。</Botania.TrainingDummy.InvalidCell>
+</LanguageData>
