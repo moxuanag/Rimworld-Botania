@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <ThingDef Name="Botania_AdvancedProducerBase" ParentName="BuildingBase" Abstract="True">
+    <designatorDropdown>Botania_ManaFlowers</designatorDropdown>
+    <thingClass>Building</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <graphicData>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1,1)</drawSize>
+      <shadowData>
+        <volume>(0.6,0.3,0.6)</volume>
+      </shadowData>
+    </graphicData>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.15</fillPercent>
+    <rotatable>false</rotatable>
+    <blockWind>false</blockWind>
+    <castEdgeShadows>false</castEdgeShadows>
+    <tickerType>Normal</tickerType>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <size>(1,1)</size>
+    <statBases>
+      <MaxHitPoints>70</MaxHitPoints>
+      <WorkToBuild>500</WorkToBuild>
+      <Mass>2</Mass>
+      <Flammability>1.0</Flammability>
+      <Beauty>4</Beauty>
+      <MarketValue>1000</MarketValue>
+    </statBases>
+    <building>
+      <destroySound>BuildingDestroyed_Soft_Small</destroySound>
+    </building>
+    <placeWorkers>
+      <li>Botania.PlaceWorker_RadiusFromComp</li>
+    </placeWorkers>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <designationCategory>Botania</designationCategory>
+    <thingCategories>
+      <li>BotaniaBuildings</li>
+    </thingCategories>
+  </ThingDef>
+
+  <ThingDef ParentName="Botania_AdvancedProducerBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>Botania_TidalFungus</defName>
+    <label>潮汐蕈</label>
+    <description>菌褶一张一合，魔力像涨潮一样涌入池中。潮水退去后，土壤里留下了一圈暗斑。
+
+每秒产出 12 魔力。每送入魔力池 6000 魔力，就从近到远污染半径 26.9 格内的一格土地。若范围内已无可污染的土地，或魔力网络无法接收，便停止工作。</description>
+    <graphicData>
+      <texPath>Things/Building/Botania/TidalFungus</texPath>
+    </graphicData>
+    <costList>
+      <Botania_Petal_Green>15</Botania_Petal_Green>
+      <Botania_ManaPowder>10</Botania_ManaPowder>
+    </costList>
+    <comps>
+      <li Class="Botania.CompProperties_ManaTidalFungus">
+        <manaPerSecond>12</manaPerSecond>
+        <manaPerPollutedCell>6000</manaPerPollutedCell>
+      </li>
+      <li Class="Botania.CompProperties_RadiusRing">
+        <radius>26.9</radius>
+      </li>
+    </comps>
+    <researchPrerequisites>
+      <li>Botania_TidalFungusStudy</li>
+    </researchPrerequisites>
+    <uiOrder>3211</uiOrder>
+  </ThingDef>
+
+  <ThingDef ParentName="Botania_AdvancedProducerBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>Botania_DeathrestOrchid</defName>
+    <label>死眠兰</label>
+    <description>床边的兰花随着沉睡者的呼吸缓缓起伏。等到那人睁眼，花瓣上的露珠会一齐落下。
+
+半径 8 格内每名正在死眠的殖民者每秒提供 12 魔力。在范围内正常结束死眠时额外提供 600 魔力。强行中断死眠不会触发这次脉冲。</description>
+    <graphicData>
+      <texPath>Things/Building/Botania/DeathrestOrchid</texPath>
+    </graphicData>
+    <costList>
+      <Botania_Petal_Black>15</Botania_Petal_Black>
+      <Botania_ManaPowder>10</Botania_ManaPowder>
+    </costList>
+    <comps>
+      <li Class="Botania.CompProperties_ManaDeathrestOrchid">
+        <manaPerSecond>12</manaPerSecond>
+        <wakePulse>600</wakePulse>
+      </li>
+      <li Class="Botania.CompProperties_RadiusRing">
+        <radius>8</radius>
+      </li>
+    </comps>
+    <researchPrerequisites>
+      <li>Botania_DeathrestOrchidStudy</li>
+    </researchPrerequisites>
+    <uiOrder>3212</uiOrder>
+  </ThingDef>
+
+  <ThingDef ParentName="Botania_AdvancedProducerBase" MayRequire="Ludeon.RimWorld.Royalty">
+    <defName>Botania_PsyfocusBloom</defName>
+    <label>灵能蕊</label>
+    <description>冥想者闭上眼时，灵能蕊便亮了起来。离花太近，刚聚起的专注就会一点点流进魔力池。
+
+从半径 8 格内正在冥想的殖民者身上汲取精神力。每人每秒最多消耗 0.06 个百分点，转化为 12 魔力。只按魔力池实际接收的量扣除精神力。</description>
+    <graphicData>
+      <texPath>Things/Building/Botania/PsyfocusBloom</texPath>
+    </graphicData>
+    <costList>
+      <Botania_Petal_Purple>15</Botania_Petal_Purple>
+      <Botania_ManaPowder>10</Botania_ManaPowder>
+    </costList>
+    <comps>
+      <li Class="Botania.CompProperties_ManaPsyfocusBloom">
+        <manaPerSecond>12</manaPerSecond>
+        <psyfocusPerSecond>0.0006</psyfocusPerSecond>
+      </li>
+      <li Class="Botania.CompProperties_RadiusRing">
+        <radius>8</radius>
+      </li>
+    </comps>
+    <researchPrerequisites>
+      <li>Botania_PsyfocusBloomStudy</li>
+    </researchPrerequisites>
+    <uiOrder>3213</uiOrder>
+  </ThingDef>
+</Defs>

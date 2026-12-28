@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <Botania_TidalFungus.label>tidal fungus</Botania_TidalFungus.label>
+  <Botania_TidalFungus.description>Each time its gills open, mana flows into the pool like a rising tide. When the tide ebbs, a dark stain remains in the soil.\n\nProduces 12 mana per second. For every 6,000 mana delivered to the pool, it pollutes one tile within a radius of 26.9 cells, starting with the nearest. It stops when no more land can be polluted or the network cannot accept mana.</Botania_TidalFungus.description>
+  <Botania_DeathrestOrchid.label>deathrest orchid</Botania_DeathrestOrchid.label>
+  <Botania_DeathrestOrchid.description>The petals rise and fall with a sleeper's breath. When the sleeper opens their eyes, every drop of dew falls at once.\n\nEach deathresting colonist within 8 cells provides 12 mana per second. Completing deathrest in range releases another 600 mana. Interrupting deathrest prevents this pulse.</Botania_DeathrestOrchid.description>
+  <Botania_PsyfocusBloom.label>psyfocus bloom</Botania_PsyfocusBloom.label>
+  <Botania_PsyfocusBloom.description>As the meditator closes their eyes, the flower begins to glow. Sit too close and a little of that hard-won focus trickles into the mana pool.\n\nDraws psyfocus from meditating colonists within 8 cells. Each contributes up to 0.06 percentage points of psyfocus per second for 12 mana. The flower spends psyfocus only in proportion to the mana delivered.</Botania_PsyfocusBloom.description>
+</LanguageData>

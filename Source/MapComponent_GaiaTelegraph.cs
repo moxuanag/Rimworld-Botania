@@ -44,6 +44,7 @@ namespace Botania
                     {
                         continue;
                     }
+                    boss.DrawCastTargets();
                     // 世界之魂：红区（闪烁）+ 绿区（墙后安全）
                     if (boss.TryGetWorldSoulZones(out List<IntVec3> red, out List<IntVec3> safe,
                             out List<IntVec3> blockers, out Color redColor))

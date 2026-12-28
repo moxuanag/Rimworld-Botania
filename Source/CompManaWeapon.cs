@@ -74,7 +74,7 @@ namespace Botania
     /// （<see cref="ManaItemCore"/> 内部已处理，本类不再自己绕 ParentHolder）。
     ///
     /// 框架迁移：找源 / 凑够才扣 / 充能节流 / 存档交给 <see cref="ManaItemCore"/>；
-    /// 本类只保留「杖内余额」这个物品独有的账：先扣杖内，不够的部分再问核心要。
+    /// 单次射击只用一个来源，优先网络，不够时用杖内储量。
     /// </summary>
     public class CompManaWeapon : ThingComp
     {
@@ -163,6 +163,14 @@ namespace Botania
         /// </summary>
         public float RechargePerTick => Props.rechargePerSecond * (CompProperties_ManaWeapon.RechargeIntervalTicks / 60f);
 
+        private const float MinRechargeMana = 1f;
+
+        internal bool CanRechargeFrom(IManaSource source)
+        {
+            return source != null && !Core.IsOwnStorageSource(source)
+                && source.ManaAmount + Props.manaTolerance >= MinRechargeMana;
+        }
+
         public override void CompTick()
         {
             EnsureInitialized();
@@ -194,7 +202,7 @@ namespace Botania
             {
                 return 0f;
             }
-            float room = MaxMana - mana;
+            float room = MaxMana - Mana;
             if (room <= ManaEpsilon)
             {
                 return 0f;
@@ -203,8 +211,8 @@ namespace Botania
             // 门槛 1f 保持旧行为：不足 1 点的源视为空源不去吸。
             // 注意：核心的 FindSource 是「网络优先 → 杖内储量兜底」，而这里的目的就是把魔力
             // **补进杖里**，所以命中杖自身储量时必须跳过，否则等于自抽自充（白抽、还多跑一遍循环）。
-            IManaSource source = Core.FindSource(1f);
-            if (source == null || Core.IsOwnStorageSource(source))
+            IManaSource source = Core.FindSource();
+            if (!CanRechargeFrom(source))
             {
                 // 没有网络（或网络里不足 1 点）时不充能：杖内储量不能给自己充电。
                 return 0f;
@@ -221,26 +229,12 @@ namespace Botania
         /// </summary>
         public bool TrySpend(float amount)
         {
-            if (amount <= 0f)
-            {
-                return true;
-            }
+            return TrySpend(amount, out _, out _);
+        }
 
-            // 1) 先问魔力网络要全款。TryPay 本身就是「凑够才扣、不够一点不抽」，失败时
-            //    不会动任何源（网络付不起就一点不抽，杖内也还没动）。
-            if (Core.TryPay(amount))
-            {
-                return true;
-            }
-
-            // 2) 网络不够 / 没连上网络 → **杖内储量兜底**，仍然「凑够才扣」：
-            //    杖内不够这一发时一点不扣，返回 false。
-            if (mana + ManaEpsilon < amount)
-            {
-                return false;
-            }
-            DrainMana(amount);
-            return true;
+        internal bool TrySpend(float amount, out IManaSource payer, out float drained)
+        {
+            return Core.TryPay(amount, out payer, out drained);
         }
 
         public void AddMana(float amount)
@@ -249,7 +243,7 @@ namespace Botania
             {
                 return;
             }
-            mana = Mathf.Min(MaxMana, mana + amount);
+            mana = Mathf.Min(MaxMana, Mana + amount);
         }
 
         /// <summary>
@@ -275,11 +269,9 @@ namespace Botania
 
         public override string CompInspectStringExtra()
         {
-            string line = "Botania.WandMana".Translate(mana.ToString("F0"), MaxMana.ToString("F0"));
-            // [T11] 魔力不足一次射击时在检视面板追加一行说明。
-            // 为什么放这里而不是弹窗：Verb_ManaBolt.Available() 已经把这种状态判为「武器不可用」，
-            // 小人不会尝试开火，弹窗只会在狩猎时刷屏。状态说明放在检视面板，玩家选中法杖就能看到。
-            if (mana < Props.manaPerShot)
+            string line = "Botania.WandMana".Translate(Mana.ToString("F0"), MaxMana.ToString("F0"));
+            // 网络也付不起这一发时才提示无法射击。
+            if (mana + ManaEpsilon < Props.manaPerShot && Core.FindSource(Props.manaPerShot) == null)
             {
                 line += "\n" + "Botania.WandLowMana".Translate(Props.manaPerShot.ToString("F0"));
             }
@@ -305,7 +297,7 @@ namespace Botania
             return new Command_Action
             {
                 defaultLabel = "Botania.WandChargeLabel".Translate()
-                    + " (" + mana.ToString("F0") + "/" + MaxMana.ToString("F0") + ")",
+                    + " (" + Mana.ToString("F0") + "/" + MaxMana.ToString("F0") + ")",
                 defaultDesc = "Botania.WandChargeDesc".Translate(MaxMana.ToString("F0")),
                 icon = parent.def.uiIcon,
                 action = Charge
@@ -315,7 +307,7 @@ namespace Botania
         /// <summary>从**所在格的魔力网络**抽满，返回实际抽到的量（没连上网络就是 0）。</summary>
         public void Charge()
         {
-            if (mana >= MaxMana - ManaEpsilon)
+            if (Mana >= MaxMana - ManaEpsilon)
             {
                 Messages.Message("Botania.WandAlreadyFull".Translate(),
                     MessageTypeDefOf.RejectInput, false);

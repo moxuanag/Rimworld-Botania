@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <Botania.FlowerLastDelivery>Last delivery to the pool was {0} mana</Botania.FlowerLastDelivery>
+  <Botania.TidalProgress>Progress toward the next polluted tile is {0} / {1} mana</Botania.TidalProgress>
+  <Botania.TidalExhausted>Production stopped. No land in range can be polluted.</Botania.TidalExhausted>
+  <Botania.DeathrestOrchidSleepers>Colonists in deathrest within range — {0}</Botania.DeathrestOrchidSleepers>
+  <Botania.PsyfocusBloomDonors>Meditators with psyfocus within range — {0}</Botania.PsyfocusBloomDonors>
+</LanguageData>

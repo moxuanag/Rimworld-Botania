@@ -205,6 +205,7 @@ namespace Botania
         // 其中 manaReady 供检视栏判断「转满但没魔力」；inputReady / frameReady 目前只写不读。
         private bool inputReady;
         private bool manaReady;
+        private bool outputBlocked;
         private bool frameReady = true;
 
         public CompProperties_ManaGate Props => (CompProperties_ManaGate)props;
@@ -229,12 +230,13 @@ namespace Botania
         /// </summary>
         protected override bool SettleOnce()
         {
+            outputBlocked = false;
             bool completed = TickGate();
             // TickGate 在「关着 / 没材料 / 没配方」时会提前 return，不会碰 TryPay，
             // 主动刷一次魔力状态，避免面板显示陈旧的「没有魔力」。
             Core.RefreshManaState();
-            // 成功/失败间隔都是 1 tick（构造里设死），与旧版「每 tick 走一次」逐 tick 等价。
-            Core.ScheduleNext(completed);
+            // 周围没有落点时每秒重试一次，避免每 tick 生成物品并搜索空地。
+            Core.ScheduleNext(completed, outputBlocked ? GenTicks.TicksPerRealSecond : 1);
             return completed;
         }
 
@@ -308,18 +310,26 @@ namespace Botania
                 return false;
             }
 
-            // 转满了：付魔力 → 吃材料 → 出成品
-            if (!ConsumeMana(rule))
+            // 转满后先确认付得起，再尝试放置。门洞周围没有空间时保留材料和进度。
+            progress = rule.workTicks;
+            manaReady = rule.manaCost <= 0f || HasMana(rule);
+            if (!manaReady)
             {
-                manaReady = false;
-                Core.SetHasMana(false);
-                progress = rule.workTicks;   // 停在 100%，等魔力，不丢进度
                 return false;
             }
-            manaReady = true;
-            Core.SetHasMana(true);
+            if (!ManaTransmutation.TryPlaceProduct(rule.toDef, Math.Max(1, rule.outputCount),
+                OutputCell(map), map, out var placed))
+            {
+                outputBlocked = true;
+                return false;
+            }
+            if (!Core.TryPay(rule.manaCost))
+            {
+                ManaTransmutation.UndoPlacement(placed);
+                manaReady = false;
+                return false;
+            }
             ConsumeInputs(map, rule);
-            Produce(map, rule);
             ruleIndex = -1;
             progress = 0;
             return true;
@@ -514,20 +524,16 @@ namespace Botania
             }
         }
 
-        private void Produce(Map map, ManaGateRule rule)
+        private IntVec3 OutputCell(Map map)
         {
-            Thing output = ThingMaker.MakeThing(rule.toDef, null);
-            output.stackCount = Math.Max(1, rule.outputCount);
-            IntVec3 cell = parent.Position;
             foreach (IntVec3 c in OpeningCells())
             {
                 if (c.InBounds(map))
                 {
-                    cell = c;
-                    break;
+                    return c;
                 }
             }
-            GenPlace.TryPlaceThing(output, cell, map, ThingPlaceMode.Near);
+            return parent.Position;
         }
 
         // ── 魔力 ────────────────────────────────────────────────────
@@ -535,34 +541,6 @@ namespace Botania
         private bool HasMana(ManaGateRule rule)
         {
             return Core.FindSource(rule.manaCost) != null;
-        }
-
-        /// <summary>
-        /// 整笔付款：抽不到足额就退回，不留下「付了一半」的糊涂账。
-        ///
-        /// 这里没有用 <see cref="ManaDeviceCore.TryPay"/>：它的语义是「抽到多少扣多少」，
-        /// 部分抽取时不退款；精灵门旧行为是「整笔硬性、抽不满就还回去」，所以沿用
-        /// 修复器/明心莲那套显式账（FindSource → DrainMana → 不足退回），只把找源换成框架口。
-        /// </summary>
-        private bool ConsumeMana(ManaGateRule rule)
-        {
-            if (rule.manaCost <= 0f)
-            {
-                return true;
-            }
-            IManaSource source = Core.FindSource(rule.manaCost);
-            if (source == null)
-            {
-                return false;
-            }
-            float drained = source.DrainMana(rule.manaCost);
-            if (drained < rule.manaCost - Props.manaTolerance)
-            {
-                // 抽不满就还回去，别让玩家白亏一半
-                source.AddMana(drained);
-                return false;
-            }
-            return true;
         }
 
         /// <summary>状态栏 / 提示里用的规则名：优先 label，其次产物 label。</summary>
@@ -613,6 +591,10 @@ namespace Botania
             if (pct >= 1f && !manaReady)
             {
                 return "Botania.GateNoMana".Translate(name, (int)Math.Round(rule.manaCost));
+            }
+            if (outputBlocked)
+            {
+                return "Botania.Matter.NoSpace".Translate();
             }
             StringBuilder sb = new StringBuilder();
             sb.Append("Botania.GateWorking".Translate(name, (int)Math.Round(pct * 100f)));
@@ -795,9 +777,7 @@ namespace Botania
         /// 安全性说明：这里**不**跳过付款/吃材料/产出，也不直接写 progress——
         /// 而是循环调用真实状态机入口 <see cref="SettleOnce"/>（= 正常每 tick 的那一次
         /// TickGate），由状态机自己一 tick 一 tick 把进度走满：门框复核、材料复核、
-        /// 付款 <see cref="ConsumeMana"/>、扣料 <see cref="ConsumeInputs"/>、产出
-        /// <see cref="Produce"/> 全部还是原状态机那条路径，所以不会出现「没付魔力白拿产物」
-        /// 或「材料没扣却出成品」的脏状态。
+        /// 产出、付款和扣料全部走正常路径。
         /// 魔力不足时状态机会自己停在 100% 等魔力，材料保留。
         /// </summary>
         private void DebugCompleteTransmission()
@@ -853,6 +833,11 @@ namespace Botania
             if (completed)
             {
                 Messages.Message("Botania.Dev.GateCompleteDone".Translate(RuleName(rule)),
+                    new LookTargets(parent), MessageTypeDefOf.NeutralEvent, false);
+            }
+            else if (outputBlocked)
+            {
+                Messages.Message("Botania.Matter.NoSpace".Translate(),
                     new LookTargets(parent), MessageTypeDefOf.NeutralEvent, false);
             }
             else

@@ -17,7 +17,6 @@
     </mote>
     <graphicData>
       <texPath>Things/Mote/Botania/TurretFlash</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(0.7,0.7)</drawSize>
     </graphicData>
   </ThingDef>
@@ -33,7 +32,6 @@
     </mote>
     <graphicData>
       <texPath>Things/Mote/Botania/TurretBlastFlash</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(1.9,1.9)</drawSize>
     </graphicData>
   </ThingDef>
@@ -50,7 +48,6 @@
     </mote>
     <graphicData>
       <texPath>Things/Mote/Botania/TurretBlastSmoke</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(1.4,1.4)</drawSize>
     </graphicData>
   </ThingDef>
@@ -67,7 +64,6 @@
     </mote>
     <graphicData>
       <texPath>Things/Mote/Botania/TurretManaSpark</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(0.9,0.9)</drawSize>
     </graphicData>
   </ThingDef>

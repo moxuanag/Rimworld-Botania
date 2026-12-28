@@ -12,8 +12,10 @@
 退出码 0 = 全部通过；非 0 = 有失败项（此时不许部署/提交）。
 """
 import argparse
+import os
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -69,15 +71,23 @@ def main(argv):
     results = []
 
     if not args.fast:
-        results.append(("编译", run("1/7 编译", ["dotnet", "build", "-c", "Release", "--nologo"], cwd=REPO / "Source")))
+        results.append(("编译", run("编译", ["dotnet", "build", "-c", "Release", "--nologo"], cwd=REPO / "Source")))
 
+    # 仓库外的开发脚本并非每台机器都有。即便全部缺失也要执行仓库自带的检查。
+    scripts = REPO / "scripts"
+    results.append(("XML", run("XML", [PY, scripts / "validate_xml.py"])))
+    if results[-1][1]:
+        version = ET.parse(REPO / "About/About.xml").findtext("modVersion", "").strip()
+        results.append(("版本与程序集", run("版本与程序集", [PY, scripts / "check_version.py", version])))
+    game = Path(os.environ.get("RIMWORLD_DIR", REPO.parent.parent))
+    if all((game / "Data" / d / "Defs").is_dir() for d in ("Core", "Biotech", "Royalty")):
+        results.append(("DLC 产能花", run("DLC 产能花", [PY, scripts / "check_flowers.py", "--game", game])))
+    else:
+        print("[!] 找不到完整的 Core、Biotech、Royalty 数据，跳过花研究检查。可设置 RIMWORLD_DIR。")
     checks = [
-        ("2/7 validate_mod", [py, DEV / "validate_mod.py"]),
-        ("3/7 check_comp_fields", [py, DEV / "check_comp_fields.py"]),
-        ("4/7 check_xml_fields", [py, DEV / "check_xml_fields.py"]),
-        ("5/7 check_def_refs", [py, DEV / "check_def_refs.py"]),
-        ("6/7 check_component_rules", [py, DEV / "check_component_rules.py"]),
-        ("7/7 balance_audit", [py, DEV / "balance_audit.py"]),
+        (name, [py, DEV / (name + ".py")])
+        for name in ("validate_mod", "check_comp_fields", "check_xml_fields",
+                     "check_def_refs", "check_component_rules", "balance_audit")
     ]
     for label, cmd in checks:
         if not Path(cmd[1]).exists():
@@ -91,7 +101,7 @@ def main(argv):
         print(f"[FAIL] {len(failed)} 项未通过：{', '.join(failed)}")
         print("不许部署 / 不许提交。先修到全绿。")
         return 1
-    print(f"[PASS] 全部 {len(results)} 项通过。可以部署：powershell -File deploy.ps1")
+    print(f"[PASS] 已执行的 {len(results)} 项通过。")
     return 0
 
 

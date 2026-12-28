@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Verse;
 
 namespace Botania
@@ -12,8 +13,18 @@ namespace Botania
     /// </summary>
     public class MapComponent_GroundTelegraph : MapComponent
     {
+        internal List<GroundTelegraph.Entry> Entries = new List<GroundTelegraph.Entry>();
+
         public MapComponent_GroundTelegraph(Map map) : base(map)
         {
+        }
+
+        public override void MapComponentTick()
+        {
+            if (Entries.Count > 0)
+            {
+                GroundTelegraph.TickFor(map, Entries);
+            }
         }
 
         public override void MapComponentDraw()
@@ -23,10 +34,8 @@ namespace Botania
 
         public override void ExposeData()
         {
-            if (Scribe.mode == LoadSaveMode.LoadingVars)
-            {
-                GroundTelegraph.Clear();
-            }
+            Scribe_Collections.Look(ref Entries, "groundTelegraphs", LookMode.Deep);
+            Entries ??= new List<GroundTelegraph.Entry>();
         }
     }
 }

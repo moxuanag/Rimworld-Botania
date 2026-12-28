@@ -95,9 +95,7 @@ namespace Botania
     /// 真正的按钮由装备上的两个技能（AbilityDef）提供，
     /// 本 Comp 只保留逻辑，另外在法杖躺在**地上**被选中时也提供一组带图标的按钮。
     ///
-    /// 魔力一律从附近魔力网扣（魔力池 / 中继塔，半径 = props.searchRadius），
-    /// 由 <see cref="ManaItemCore"/> 负责「找源 + 凑够才扣 + 节流 + 存档」；
-    /// 法杖自带的 500 储能（CompManaWeapon）只服务开火，不再被法术消耗。
+    /// 魔力由 <see cref="ManaItemCore"/> 统一结算，优先取自所在格的网络，杖内储量兜底。
     /// </summary>
     public class CompWand : ThingComp
     {
@@ -193,7 +191,7 @@ namespace Botania
                 return false;
             }
 
-            if (!TryPayMana(targets.Count * Props.manaPerPlant))
+            if (!TryPayMana(targets.Count * Props.manaPerPlant, out _, out _))
             {
                 return false;
             }
@@ -304,7 +302,7 @@ namespace Botania
             }
 
             // 魔力按产量结算：一个活木/活石 = manaPerConvert 点魔力
-            if (!TryPayMana(totalOut * Props.manaPerConvert))
+            if (!TryPayMana(totalOut * Props.manaPerConvert, out IManaSource payer, out float drained))
             {
                 return false;
             }
@@ -323,29 +321,24 @@ namespace Botania
                     produced += amounts[i];
                 }
             }
-            bool succeeded = produced > 0;
-            if (succeeded)
+            if (produced < totalOut)
             {
-                // 只有真正生效才算一次使用（失败不占冷却，和技能那边的语义一致）。
-                Core.NotifyUsed();
+                payer?.AddMana(Mathf.Max(0f, drained - produced * Props.manaPerConvert));
             }
+            if (produced == 0)
+            {
+                Messages.Message("Botania.Matter.NoSpace".Translate(), MessageTypeDefOf.RejectInput, false);
+                return false;
+            }
+            Core.NotifyUsed();
             Messages.Message("Botania.WandConverted".Translate(produced.ToString()), MessageTypeDefOf.PositiveEvent, false);
-            return succeeded;
+            return true;
         }
 
-        /// <summary>
-        /// 付款交给物品框架：就近找魔力池/中继塔（半径 = props.searchRadius），
-        /// **凑够才扣**，抽不满会退回，不做半吊子。
-        /// 法术付的是「附近魔力网」的魔力，杖内储能（CompManaWeapon）只用于开火；
-        /// 所以提示里的「可用」也取附近实际可用的余量（没有源就是 0）。
-        /// </summary>
-        private bool TryPayMana(float cost)
+        /// <summary>先整笔付款；部分产物放不下时，按未完成数量退回付款源。</summary>
+        private bool TryPayMana(float cost, out IManaSource payer, out float drained)
         {
-            if (cost <= 0f)
-            {
-                return true;
-            }
-            if (Core.TryPay(cost))
+            if (Core.TryPay(cost, out payer, out drained))
             {
                 return true;
             }

@@ -44,6 +44,13 @@ namespace Botania
                             continue;
                         }
                     }
+                    else if (p is Pawn_ElfStag stag)
+                    {
+                        if (!stag.TryGetTelegraph(out cells, out color))
+                        {
+                            continue;
+                        }
+                    }
                     else
                     {
                         continue;

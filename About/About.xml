@@ -3,20 +3,20 @@
   <name>[GZ]RimBotania</name>
   <author>鸽子</author>
   <packageId>gz.botania</packageId>
-  <modVersion>0.11.0</modVersion>
+  <modVersion>0.12.0</modVersion>
   <url>https://github.com/moxuanag/Rimworld-Botania</url>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
   <description>把《我的世界》的植物魔法（Botania）移植进环世界。一套独立于电网的魔力能量体系：采集神秘花、研磨魔力尘、锻造魔力钢，建起魔力池与产魔花，用中继塔把网络延伸出去，再用魔力驱动灯、修复器、通量场与功能花。
 
-内容包括 36 项研究与 84 种物品与建筑：8 色神秘花、产能 / 功能 / 防御三大花系、精灵之门、元素装备、泰拉钢与盖亚终局线。
+基础内容含 36 项研究。启用生物科技可研究潮汐蕈与死眠兰，启用皇权可研究灵能蕊。三条花系通向精灵之门、泰拉钢与盖亚终局战。
 
 依赖：需要 Harmony。
 
 A RimWorld port of Botania from Minecraft. An independent mana energy system, separate from the power grid: gather mystic flowers, grind petals into mana powder, forge manasteel, build mana pools and producing flowers, extend the network with relay towers, and drive lamps, menders, fluxfields and functional flowers with mana.
 
-Includes 36 research projects and 84 items and buildings: 8 colors of mystic flowers, three flower lines (producing, functional, defensive), the Alfheim Gate, elemental gear, terrasteel, and the Gaia endgame.
+Includes 36 base research projects. Biotech adds the tidal fungus and deathrest orchid. Royalty adds the psyfocus bloom. Advance through three flower branches to the Alfheim Gate, terrasteel and the final confrontation with Gaia.
 
 Requires Harmony.</description>
   <loadAfter>

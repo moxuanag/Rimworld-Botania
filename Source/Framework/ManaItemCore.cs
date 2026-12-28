@@ -188,6 +188,14 @@ namespace Botania
         /// </summary>
         public bool TryPay(float amount)
         {
+            return TryPay(amount, out _, out _);
+        }
+
+        /// <summary>保留实际付款源和实扣金额，供射击或转化失败时原路退还。</summary>
+        internal bool TryPay(float amount, out IManaSource source, out float drained)
+        {
+            source = null;
+            drained = 0f;
             if (amount <= 0f)
             {
                 HasMana = true;
@@ -199,17 +207,18 @@ namespace Botania
                 HasMana = false;
                 return false;
             }
-            IManaSource source = FindSource(amount);
+            source = FindSource(amount);
             if (source == null || source.ManaAmount + props.manaTolerance < amount)
             {
                 HasMana = false;
                 return false;
             }
-            float drained = source.DrainMana(amount);
+            drained = source.DrainMana(amount);
             if (drained + props.manaTolerance < amount)
             {
                 // 抽到的比预期少：退回，不做半支付
                 source.AddMana(drained);
+                drained = 0f;
                 HasMana = false;
                 return false;
             }
@@ -348,13 +357,12 @@ namespace Botania
         }
 
         /// <summary>
-        /// 可支付的魔力余量（提示文案里的「可用」用）：网络优先，其次物品自身储量。
-        /// 两处都没有魔力时返回 0。
+        /// 单笔付款只取一个源。网络余额不足时，杖内余额也可独立支付。
         /// </summary>
         public float NearbyMana()
         {
-            IManaSource source = FindSource(0f);
-            return source?.ManaAmount ?? 0f;
+            return Math.Max(FindNetworkSource(0f)?.ManaAmount ?? 0f,
+                Parent?.TryGetComp<CompManaWeapon>()?.Mana ?? 0f);
         }
 
         /// <summary>

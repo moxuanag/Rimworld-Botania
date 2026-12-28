@@ -253,36 +253,27 @@ namespace Botania
                     continue;
                 }
 
-                if (xp < Props.trivialXpThreshold)
+                bool trivial = xp < Props.trivialXpThreshold;
+                if (trivial && lastTrivialTick.TryGetValue(pawn, out int last)
+                    && now - last < Props.trivialCooldownTicks)
                 {
-                    int last;
-                    if (lastTrivialTick.TryGetValue(pawn, out last) && now - last < Props.trivialCooldownTicks)
-                    {
-                        // 零碎小活还在冷却：这轮经验作废，也不挂劳累
-                        continue;
-                    }
-                    lastTrivialTick[pawn] = now;
+                    continue;
                 }
 
                 float amount = Math.Min(Props.maxManaPerWork, xp * Props.manaPerXp);
-                Pay(amount);
+                // 断网、满池时没有产魔，不应让小人白白劳累或占用零碎工作的冷却。
+                float accepted = FindTarget()?.AddMana(amount) ?? 0f;
+                if (accepted <= 0f)
+                {
+                    continue;
+                }
+                FedCount++;
+                LastPayout = accepted;
+                if (trivial)
+                {
+                    lastTrivialTick[pawn] = now;
+                }
                 ApplyFatigue(pawn);
-            }
-        }
-
-        private void Pay(float amount)
-        {
-            if (amount <= 0f)
-            {
-                return;
-            }
-            FedCount++;
-            LastPayout = amount;
-            // 基类统一找池子：半径 = 旧版的 poolRadius，条件 = AcceptsMana 且未满（feedRelays = false）
-            IManaSource pool = FindTarget();
-            if (pool != null)
-            {
-                pool.AddMana(amount);
             }
         }
 
@@ -434,11 +425,32 @@ namespace Botania
             // 基类负责：botaniaBitterBloomBuffer / botaniaBitterBloomNextSettleTick
             base.PostExposeData();
 
+            Scribe_Values.Look(ref FedCount, Props.FedCountSaveKey, 0);
+            Scribe_Values.Look(ref LastPayout, Props.LastPayoutSaveKey, 0f);
+            if (Scribe.mode == LoadSaveMode.Saving)
+            {
+                // 暂停读档后可能尚未 tick，先接回上次保存的冷却。
+                LoadCooldownsIfNeeded();
+                var pawns = new List<Pawn>();
+                var ticks = new List<int>();
+                int now = Find.TickManager.TicksGame;
+                foreach (var pair in lastTrivialTick)
+                {
+                    if (pair.Key.Destroyed || pair.Key.Dead || now - pair.Value >= Props.trivialCooldownTicks)
+                    {
+                        continue;
+                    }
+                    pawns.Add(pair.Key);
+                    ticks.Add(pair.Value);
+                }
+                Scribe_Collections.Look(ref pawns, Props.TrivialPawnsSaveKey, LookMode.Reference);
+                Scribe_Collections.Look(ref ticks, Props.TrivialTicksSaveKey, LookMode.Value);
+                return;
+            }
+
             if (Scribe.mode == LoadSaveMode.LoadingVars)
             {
                 // 新键（带前缀）
-                Scribe_Values.Look(ref FedCount, Props.FedCountSaveKey, 0);
-                Scribe_Values.Look(ref LastPayout, Props.LastPayoutSaveKey, 0f);
                 Scribe_Collections.Look(ref savedPawns, Props.TrivialPawnsSaveKey, LookMode.Reference);
                 Scribe_Collections.Look(ref savedTicks, Props.TrivialTicksSaveKey, LookMode.Value);
 
@@ -466,12 +478,7 @@ namespace Botania
                 legacySavedTicks = null;
                 // 冷却表的重建推迟到第一次 tick（此时 Pawn 引用才有效）。
                 cooldownsNeedRebuild = savedPawns != null && savedTicks != null;
-                return;
             }
-
-            // 保存阶段：只写新键
-            Scribe_Collections.Look(ref savedPawns, Props.TrivialPawnsSaveKey, LookMode.Reference);
-            Scribe_Collections.Look(ref savedTicks, Props.TrivialTicksSaveKey, LookMode.Value);
         }
     }
 }

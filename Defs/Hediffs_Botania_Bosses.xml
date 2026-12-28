@@ -7,6 +7,46 @@
     ============================================================
   -->
 
+  <HediffDef>
+    <defName>Botania_StagChill</defName>
+    <label>冰浪寒意</label>
+    <description>冰浪冻僵了双腿，移动速度暂时下降。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>true</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>180</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>0.65</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>Botania_StagRoots</defName>
+    <label>林根缠绕</label>
+    <description>树根缠住了双脚。暂时无法移动，仍可攻击。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>true</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="Botania.HediffCompProperties_Rooted">
+        <durationTicks>120</durationTicks>
+        <stopPather>true</stopPather>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- 保留旧版技能的定义，兼容战斗中保存的存档。 -->
   <!--
     惊鹿回望：鹿鸣命中后挂上的减益。
 

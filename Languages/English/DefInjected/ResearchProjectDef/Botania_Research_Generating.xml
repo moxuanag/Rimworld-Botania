@@ -4,7 +4,7 @@
   <Botania_BitterBloomStudy.label>bitter bloom</Botania_BitterBloomStudy.label>
   <Botania_EndoflameStudy.description>A generating flower that eats fuel instead of light. Unlocks the endoflame; wood, livingwood and chemfuel all feed it, and it stops rather than burn fuel if it is not in the network.</Botania_EndoflameStudy.description>
   <Botania_EndoflameStudy.label>endoflame</Botania_EndoflameStudy.label>
-  <Botania_GenAdvanced.description>The higher tier of generating flowers. It grants no item of its own; it opens the arcanae rose and ultimate generating flower cards.</Botania_GenAdvanced.description>
+  <Botania_GenAdvanced.description>Learn to draw mana from colonists and their surroundings. Opens research into the arcanae rose and ultimate generating flowers. Biotech adds the tidal fungus and deathrest orchid. Royalty adds the psyfocus bloom.</Botania_GenAdvanced.description>
   <Botania_GenAdvanced.label>advanced generating flowers</Botania_GenAdvanced.label>
   <Botania_GenBasic.description>Generating flowers are the colony's source of mana. This node grants no item of its own; it opens the endoflame, bitter bloom, daybloom and nightshade cards.</Botania_GenBasic.description>
   <Botania_GenBasic.label>basic generating flowers</Botania_GenBasic.label>

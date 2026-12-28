@@ -14,9 +14,6 @@ namespace Botania
     /// </summary>
     public class CompProperties_ManaStormBloom : CompProperties_ManaProducer
     {
-        /// <summary>花自己的缓存上限（魔力）。</summary>
-        public float bufferCapacity = 2400f;
-
         /// <summary>1 瓦日电池能量换多少魔力。</summary>
         public float manaPerWattDay = 200f;
 
@@ -27,6 +24,8 @@ namespace Botania
             // 基类配置：只喂魔力池、每秒结算一次、旧存档里叫 manaBuffer
             radius = 6f;
             settleIntervalTicks = 60;
+            // 用产能框架实际读写的同一字段，避免面板显示 2400、实际容量却为 0。
+            bufferCapacity = 2400f;
             feedRelays = false;
             saveKeyPrefix = "botaniaStormBloom";
             legacyBufferKey = "manaBuffer";
@@ -88,11 +87,10 @@ namespace Botania
         ///
         /// 走的是与 <c>IncidentWorker_ShortCircuit</c> 完全相同的引擎入口
         /// <c>ShortCircuitUtility.DoShortCircuit(culprit)</c>：由引擎自己抽干电池、按真实储能
-        /// 计算并引爆爆炸，<see cref="BotaniaHarmony"/> 的两个 Harmony 补丁再从 <c>PowerNet</c>
-        /// 的真实储能换算出瓦日分给电暴花。
+        /// 计算爆炸，<see cref="BotaniaHarmony"/> 按实际放电量分给电暴花。
         ///
         /// 因此本按钮<b>不</b>直接调用 <see cref="AbsorbEnergy"/>：瓦日数完全来自附近电池的
-        /// 真实电量（<c>PowerNet.CurrentStoredEnergy()</c>），吸收也只在补丁的 Postfix 里发生。
+        /// 真实放电量，吸收只在补丁的 Postfix 里发生。
         /// 注意：这是真实短路——会抽干电池并造成火焰/爆炸伤害，请用小电网测试。
         /// </summary>
         private void DebugTriggerRealShortCircuit()
@@ -113,7 +111,7 @@ namespace Botania
                     false);
                 return;
             }
-            // 放电前的真实储能（= Harmony 前缀从 PowerNet 抓到的同一个值，也就是瓦日数）
+            // 放电前的真实储能，单位瓦日。
             float wattDays = net.CurrentStoredEnergy();
             float bufferBefore = Buffer;
             // ← 真实事件入口：抽干电池 + 爆炸；吸收由 BotaniaHarmony 的前缀/后缀完成

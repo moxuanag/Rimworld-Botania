@@ -18,7 +18,7 @@
   <ThingDef ParentName="AnimalThingBase">
     <defName>Botania_GaiaWorldSoul</defName>
     <label>盖亚·世界之魂</label>
-    <description>盖亚·世界之魂是一团根、石与绿光，学会了穿上一副形状。外壳先替它吃下打击，壳碎了它才躺下不动，那时才打得疼它。
+    <description>白桦般的甲片沿着金色枝脉合拢，盖亚胸口的绿光从缝隙间透了出来。外壳先替它吃下打击，壳碎了它才躺下不动，那时才打得疼它。
 
 它移动的方式像天气：先是很慢，然后突然全部涌上来。</description>
     <thingClass>Botania.Pawn_GaiaBoss</thingClass>
@@ -87,24 +87,7 @@
           <texPath>Things/Pawn/Botania/GaiaWorldSoul</texPath>
           <graphicClass>Graphic_Multi</graphicClass>
           <drawSize>4</drawSize>
-          <!-- [T51] 贴图整体上移，让「脚下」落在格子中心，符合盖亚悬浮在格子上方的设定。
-               推导（贴图 256x256，drawSize=4 格）：
-                 主体（不含飘散粒子）底边在 y=197，整图高 256
-                 主体底边距贴图顶边 = 197/256 * 4 = 3.078 格
-                 默认 pivot (0.5,0.5) 让整图中心对齐格子中心，
-                 于是主体底边落在格子中心【下方】2 - 3.078 = -1.078 格，
-                 即「陷进地里」1.08 格。
-               要让它落在格子中心，就整体上移 1.078 格 -> drawOffset.z = 1.08。
-               方向确认：+z = 屏幕上方。依据是原版同类实例
-                 TwistedArchotechSupport_Small drawOffset=(0,0,0.8)  向上抬
-                 Turret_AutoMiniTurret        drawOffset=(0,0,-0.11) 向下沉
-               生效路径（已核对源码，不是猜的）：
-                 PawnRenderNodeWorker_AnimalBody.OffsetFor
-                   return base.OffsetFor(...) + node.PrimaryGraphic.DrawOffset(parms.facing);
-                 Graphic.DrawOffset -> data.DrawOffsetForRot(rot) -> GraphicData.drawOffset
-               所以对动物类 pawn，bodyGraphicData 里写 drawOffset 是生效的。
-               下方粒子（y=198~247）会一起上移，正好落在格子中心下方 0.1~0.8 格，
-               呈现「脚下飘散」的效果。 -->
+          <!-- 三向根尖统一在 y=229。上移 (229-128) × 4 / 256 格，根尖对齐落点。 -->
           <drawOffset>(0, 0, 1.58)</drawOffset>
           <shadowData>
             <volume>(1.1, 1.5, 1.1)</volume>

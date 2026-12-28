@@ -26,11 +26,11 @@
   <Botania.WandConverted>就地转化：得到 {0} 个活性材料</Botania.WandConverted>
   <Botania.WandMana>杖内魔力：{0} / {1}</Botania.WandMana>
   <Botania.WandChargeLabel>从魔力池充能</Botania.WandChargeLabel>
-  <Botania.WandChargeDesc>把 6 格内最近一座魔力池或中继塔里的魔力装进杖内，最多 {0} 点。拿着一把空杖站在池边点这个就能装满。</Botania.WandChargeDesc>
+  <Botania.WandChargeDesc>从所在格的魔力网络为法杖充能，最多储存 {0} 点魔力。中继塔必须与魔力池连通。</Botania.WandChargeDesc>
   <Botania.WandCharged>充能完成：{0} / {1}</Botania.WandCharged>
-  <Botania.WandNoSource>附近没有可用的魔力池或中继塔</Botania.WandNoSource>
+  <Botania.WandNoSource>当前位置未连入魔力网络，或网络魔力不足。</Botania.WandNoSource>
   <Botania.WandOutOfMana>魔力不足，打不出这一发：需要 {0}，杖内只有 {1}</Botania.WandOutOfMana>
-  <Botania.WandLowMana>杖内魔力不足一次射击（每发 {0}），已无法开火；可用近战，或带在身边靠近魔力池充能。</Botania.WandLowMana>
+  <Botania.WandLowMana>网络和法杖都不够支付一次射击（每发 {0} 点魔力）。可近战或进入有魔力的网络充能。</Botania.WandLowMana>
   <Botania.FurnaceStatus>室温 {0}°C · 每朵 {1} 格 · {2} 魔力/秒</Botania.FurnaceStatus>
   <Botania.FurnaceOpenAir>需要封闭且有屋顶的房间</Botania.FurnaceOpenAir>
   <Botania.FurnaceTooClose>和另一朵炉心蕙贴太近——中间要留一格</Botania.FurnaceTooClose>
@@ -43,7 +43,7 @@
 
 
   <Botania.ManaReadoutLabel>魔力储备</Botania.ManaReadoutLabel>
-  <Botania.ManaReadoutTip>杖内魔力，约还能打 {0} 发魔力弹。法术按株数/堆数另算。</Botania.ManaReadoutTip>
+  <Botania.ManaReadoutTip>每发消耗 {0} 点魔力，优先从魔力网络抽取。仅靠杖内储备还可发射 {1} 发。</Botania.ManaReadoutTip>
   <Botania.SpellOutOfRange>目标超出施法范围（{0} 格）</Botania.SpellOutOfRange>
 
   <Botania.RepairerWorking>正在修复半径 {0} 格内的目标：每周期最多 {1} 个，每个 +{2} 耐久，{3} 魔力/点耐久</Botania.RepairerWorking>
@@ -121,7 +121,7 @@
   <Botania.TerraAltarWorking>正在凝聚泰拉钢（{0}）</Botania.TerraAltarWorking>
   <Botania.TerraAltarNoPedestals>四角基座还缺 {0} 根，凝聚台不工作</Botania.TerraAltarNoPedestals>
   <Botania.TerraAltarNeedInputs>台面上需要 {0}×{1} + {2}×{3}</Botania.TerraAltarNeedInputs>
-  <Botania.TerraAltarNoMana>需要 {0} 魔力，{1} 格内没有够深的魔力源</Botania.TerraAltarNoMana>
+  <Botania.TerraAltarNoMana>祭坛需接入至少有 {0} 点魔力的网络。</Botania.TerraAltarNoMana>
   <Botania.TerraAltarReady>材料齐全，等魔力源就位即可开工</Botania.TerraAltarReady>
   <Botania.TerraWaveNoTarget>剑气需要一个方向——朝远处的格子施放</Botania.TerraWaveNoTarget>
   <Botania.TerraWaveOutOfRange>剑气最远只有 {0} 格</Botania.TerraWaveOutOfRange>
@@ -345,7 +345,7 @@
     <Botania.Dev.RelayReportResult>中继塔状态：{0}（扩展半径 {1} 格）</Botania.Dev.RelayReportResult>
   <Botania.FurnaceNoFuel>罢工：没有燃料</Botania.FurnaceNoFuel>
   <Botania.FurnaceFuel>燃料：{0}（还可产出 {1} 秒）</Botania.FurnaceFuel>
-    <Botania.ManaReadoutShots>还可发射 {0} 发</Botania.ManaReadoutShots>
+    <Botania.ManaReadoutShots>杖内可发 {0} 发</Botania.ManaReadoutShots>
     <Botania.DaisyToggle.Label>转化开关</Botania.DaisyToggle.Label>
     <Botania.DaisyToggle.Desc>关闭后白雏菊会停下，不再消耗魔力与材料。</Botania.DaisyToggle.Desc>
     <Botania.GiftLetter.Label>大自然的回礼</Botania.GiftLetter.Label>

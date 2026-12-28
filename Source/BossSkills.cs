@@ -2,99 +2,119 @@ using System.Collections.Generic;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using Verse.AI;
 
 namespace Botania
 {
-    /// <summary>
-    /// 两个新 Boss（精灵魔鹿 / 泰拉守望者）共用的技能枚举与数值表。
-    ///
-    /// ============ 设计原则（2026-12 重做） ============
-    /// 每个 Boss 三个技能，**必须覆盖四类中的三类**，且每类都有明确作用：
-    ///   控制 Control  —— 让玩家失去行动能力（定身 / 眩晕 / 击退 / 倒地）
-    ///   伤害 Damage   —— 直接掉血
-    ///   增益 Buff     —— 强化 Boss 自己
-    ///   减益 Debuff   —— 削弱玩家（必须是战斗属性：命中 / 闪避 / 护甲 / 伤害 / 行动）
-    ///
-    /// ============ 为什么去掉「降工作速度」 ============
-    /// 上一版鹿鸣挂 WorkSpeedGlobal ×0.7。这在战斗里毫无意义：
-    /// 战斗中的敌人根本不干活，工作速度对交火没有任何影响。
-    /// 减益必须落在**战斗属性**上，否则玩家看不出效果。
-    ///
-    /// ============ 减益属性的数值量级（读 Data/ 实测） ============
-    /// 这些 stat 的 base 值是 0，所以用 statOffsets 时给的是**百分点**，不是百分比：
-    ///   ShootingAccuracyPawn  base 0，原版 MarksmanCommandBuff 给 +4，Inspiration 给 +8
-    ///   MeleeHitChance        base 0，原版 Brawler 给 +4，BerserkTrance 给 +8
-    ///   MeleeDodgeChance      base 0，原版 Nimble 给 +15，BerserkTrance 给 +8
-    /// 给 -0.35 只会掉 0.35 个百分点，等于没给。必须按上面这个量级写。
-    /// </summary>
-    public enum WardenSkill
-    {
-        None = 0,
-        /// <summary>大地之握：范围定身 + 伤害（控制 + 伤害）。</summary>
-        EarthGrip = 1,
-        /// <summary>钢之壁：护盾 + 反伤 + 减伤（增益）。</summary>
-        SteelWall = 2,
-        /// <summary>崩地：大范围伤害 + 击倒（伤害 + 控制）。</summary>
-        GroundShatter = 3,
-    }
+    public enum WardenSkill { None, Shoot, Slash, Leap }
 
-    /// <summary>守望者数值表。</summary>
     public static class WardenSkills
     {
-        // ---- 大地之握（控制 + 伤害）----
-        /// <summary>作用半径（格）。</summary>
-        public const float GripRadius = 6f;
-        /// <summary>预警时长（tick，2 秒）。</summary>
-        public const int GripWarn = 120;
-        /// <summary>冷却（tick，15 秒）。</summary>
-        public const int GripCd = 900;
-        /// <summary>伤害。</summary>
-        public const float GripDamage = 30f;
-        /// <summary>护甲穿透。</summary>
-        public const float GripArmorPen = 0.4f;
-        /// <summary>定身持续（tick，4 秒）。</summary>
-        public const int GripRootTicks = 240;
-        /// <summary>定身 Hediff 的 defName。</summary>
-        public const string GripHediffDef = "Botania_WardenGrip";
-
-        // ---- 钢之壁（增益）----
-        /// <summary>护盾量。</summary>
-        public const float WallShield = 400f;
-        /// <summary>持续（tick，10 秒）。</summary>
-        public const int WallDuration = 600;
-        /// <summary>冷却（tick，20 秒）。</summary>
-        public const int WallCd = 1200;
-        /// <summary>护盾期间反伤比例。</summary>
-        public const float WallReflectFactor = 0.25f;
-        /// <summary>护盾期间减伤 Hediff 的 defName（IncomingDamageFactor 0.5）。</summary>
-        public const string WallHediffDef = "Botania_WardenBulwark";
-
-        // ---- 崩地（伤害 + 控制）----
-        /// <summary>作用半径（格）。</summary>
-        public const float ShatterRadius = 8f;
-        /// <summary>预警时长（tick，3 秒）。</summary>
-        public const int ShatterWarn = 180;
-        /// <summary>冷却（tick，30 秒）。</summary>
-        public const int ShatterCd = 1800;
-        /// <summary>伤害。</summary>
-        public const float ShatterDamage = 80f;
-        /// <summary>护甲穿透。</summary>
-        public const float ShatterArmorPen = 0.6f;
-        /// <summary>击倒（麻醉）持续（tick，2 秒）。</summary>
-        public const int ShatterDownTicks = 120;
-
-        /// <summary>站立交战距离：比盖亚近，因为走得慢，够到就打。</summary>
-        public const float EngageRange = 3.5f;
-        /// <summary>索敌半径。</summary>
-        public const float MaxAggroRange = 60f;
+        // 伤害和弹速由 Botania_TerrasteelBolt 的弹丸定义控制。
+        public const float GunRange = 25f;
+        public const int ShotInterval = 120;
+        public const int AimTicks = 36;
+        public const float MeleeRange = 2f;
+        public const int ComboLength = 4;
+        public const int SlashWindup = 21;
+        public const int SlashInterval = 90;
+        public const float SwordDamage = 28f;
+        public const float SwordArmorPen = 0.45f;
+        public const int LeapRange = 10;
+        public const int LeapCooldown = 480;
+        public const int LeapWindup = 30;
+        public const int LeapFlight = 30;
     }
 
-    /// <summary>
-    /// 技能几何工具。复用 GaiaSkills 的静态方法，这里只补两个新 Boss 需要、
-    /// 而 GaiaSkills 里没有的形状。
-    /// </summary>
+    internal enum StagSkill { None, Charge, IceWave, Roots }
+
+    internal static class StagSkills
+    {
+        public const int ChargeRange = 12;
+        public const int ChargeWarn = 90;
+        public const int ChargeCooldown = 900;
+        public const int ChargeStep = 3;
+        public const float ChargeDamage = 22f;
+        public const float IceRange = 9f;
+        public const int IceWarn = 90;
+        public const int IceCooldown = 720;
+        public const float IceDamage = 12f;
+        public const float RootsRange = 18f;
+        public const float RootsRadius = 2.5f;
+        public const int RootsWarn = 105;
+        public const int RootsCooldown = 1080;
+        public const int RootsDuration = 120;
+        public const int Recovery = 120;
+    }
+
     public static class BossSkillGeometry
     {
+        public static bool IsEnemy(Pawn boss, Thing target) =>
+            target != null && target != boss && target.Spawned && target.Map == boss.Map
+            && target is not Pawn { Downed: true } && target is not Pawn { Dead: true }
+            && target.Faction != null && boss.Faction != null && target.HostileTo(boss);
+
+        // 优先选择视野内的目标，避免隔墙的近敌挡住面前可以攻击的敌人。
+        public static Thing FindNearestEnemy(Pawn boss)
+        {
+            Map map = boss.Map;
+            Thing best = null;
+            float bestScore = float.MaxValue;
+            foreach (Thing target in map.listerThings.ThingsInGroup(ThingRequestGroup.AttackTarget))
+            {
+                if (!IsEnemy(boss, target))
+                {
+                    continue;
+                }
+                float distance = boss.Position.DistanceTo(target.Position);
+                if (distance > 60f || distance >= bestScore)
+                {
+                    continue;
+                }
+                if (!GenSight.LineOfSightToThing(boss.Position, target, map, true))
+                {
+                    if (bestScore < 60f || !boss.CanReach(target, PathEndMode.Touch, Danger.Deadly))
+                    {
+                        continue;
+                    }
+                    distance += 60f;
+                }
+                if (distance < bestScore)
+                {
+                    best = target;
+                    bestScore = distance;
+                }
+            }
+            return best;
+        }
+
+        // 施法中止已经下发的追击任务。只改 JobGiver 不会打断正在执行的任务。
+        public static void StopPursuit(Pawn boss)
+        {
+            if (boss.CurJobDef == JobDefOf.Goto || boss.CurJobDef == JobDefOf.AttackMelee)
+            {
+                boss.jobs.EndCurrentJob(JobCondition.InterruptForced);
+            }
+            boss.pather?.StopDead();
+        }
+
+        /// <summary>路径包含终点，不包含施法者所在格。</summary>
+        public static List<IntVec3> Line(IntVec3 from, IntVec3 to)
+        {
+            List<IntVec3> cells = new List<IntVec3>();
+            foreach (IntVec3 cell in GenSight.PointsOnLineOfSight(from, to))
+            {
+                if (cell != from)
+                {
+                    cells.Add(cell);
+                }
+            }
+            if (from != to && (cells.Count == 0 || cells[cells.Count - 1] != to))
+            {
+                cells.Add(to);
+            }
+            return cells;
+        }
         /// <summary>把任意方向归一到 8 方向之一。</summary>
         public static IntVec3 NormalizeDir(IntVec3 dir)
         {

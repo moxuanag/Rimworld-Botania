@@ -53,7 +53,7 @@
   <Botania_GaiaSpawnling.label>gaia creation</Botania_GaiaSpawnling.label>
   <Botania_GaiaSpirit.description>The gaia soul blueprint is a drawing no living hand could make: an unfinished ritual. Study it at a research bench to learn what the guardians of the old woods were made of.\n\nThe pattern on the paper is not drawn by a living hand: a four-pointed ring, and half of it unfinished.</Botania_GaiaSpirit.description>
   <Botania_GaiaSpirit.label>gaia soul blueprint</Botania_GaiaSpirit.label>
-  <Botania_GaiaWorldSoul.description>The gaia world-soul is a mass of roots, stone and green light that has learned to wear a shape. Its shell takes the blows first; only when the shell breaks does it lie still, and only then can it be hurt.\n\nIt moves like weather: slow at first, then all at once.</Botania_GaiaWorldSoul.description>
+  <Botania_GaiaWorldSoul.description>Ivory plates trace the golden veins of the gaia world-soul. Green light shines through the seams. Its shell takes the blows first; only when the shell breaks does it lie still, and only then can it be hurt.\n\nIt moves like weather: slow at first, then all at once.</Botania_GaiaWorldSoul.description>
   <Botania_GaiaWorldSoul.label>gaia world-soul</Botania_GaiaWorldSoul.label>
   <Botania_Gun_AncientStarfall.description>The ancient starfall maw is a component of this heavy cannon and cannot be held. It hurls summoned meteors over walls at the target, with no small error in the landing point.\n\nIt does not fire shells; it merely calls down what is in the sky.</Botania_Gun_AncientStarfall.description>
   <Botania_Gun_AncientStarfall.label>ancient starfall maw</Botania_Gun_AncientStarfall.label>
@@ -158,7 +158,7 @@
   <Botania_TerrasteelIngot.label>terrasteel ingot</Botania_TerrasteelIngot.label>
   <Botania_TerrasteelPedestal.description>The condenser pedestal is a short livingrock column topped with elven quartz. One stands at each side of the platform, gathering mana onto the surface while terrasteel forms and keeping it from leaking away; if even one is missing, the altar stops.\n\nThe pillar is low, but the quartz at its tip always points upward, as if waiting for something to fall.</Botania_TerrasteelPedestal.description>
   <Botania_TerrasteelPedestal.label>condenser pedestal</Botania_TerrasteelPedestal.label>
-  <Botania_ThornFlower.description>She lies low, waiting for someone to step on her. Left alone she only snags clothing; feed her mana and sharp things rise under the feet of anyone who enters her range, faster the more there are.\n\nA whole patch of thorny vines, with the dark purple flower at its center hardly stirring while the thorns keep growing.</Botania_ThornFlower.description>
+  <Botania_ThornFlower.description>She lies low, waiting for someone to step on her. Left alone she only snags clothing; feed her mana and sharp things rise under the feet of anyone who enters her range, faster the more there are.\n\nA whole patch of thorny vines, with the deep red flower at its center hardly stirring while the thorns keep growing.</Botania_ThornFlower.description>
   <Botania_ThornFlower.label>thorn flower</Botania_ThornFlower.label>
   <Botania_Thornbell.description>She was not born to bloom but to fire. When something hostile comes near, she spits a short burst of poisonous thorns; no guard and no ammunition needed. When the mana runs dry she falls silent — asleep, not broken.\n\nShe grows her petals into barrels, and the whole flower recoils gently when she fires.</Botania_Thornbell.description>
   <Botania_Thornbell.label>thornbell</Botania_Thornbell.label>
@@ -176,11 +176,12 @@
   <Botania_ElfStag.label>alfheim stag</Botania_ElfStag.label>
   <Botania_ElfStag.description>The alfheim stag walks out of the far side of the elven gate still carrying its light. It does not rush to kill. It only lowers its horns, and looks to see whether you are standing firmly.
 
-Its horns were not grown. They were gathered - one more for every gate it has walked through.</Botania_ElfStag.description>
+When it lowers its antlers, step out of the orange charge lane. A blue fan warns of an icy wave, and roots will snare anyone in the green circle. When the white sigil turns red, a column of water erupts.</Botania_ElfStag.description>
   <Botania_TerrasteelWarden.label>terrasteel warden</Botania_TerrasteelWarden.label>
   <Botania_TerrasteelWarden.description>The terrasteel warden is terrasteel standing up on its own. Every ingot you ever drew on the altar is another layer on its body.
 
-It walks slowly, because each step has to press the ground flat first. It says nothing. It only raises a hand and waits for you to move.</Botania_TerrasteelWarden.description>
+It takes aim with a terrasteel rifle. Close in and it draws a greatsword for four strikes, then leaps to the turquoise marker to resume firing. Corner it to cut off its retreat.</Botania_TerrasteelWarden.description>
+  <Botania_TerrasteelBolt.label>terrasteel mana bolt</Botania_TerrasteelBolt.label>
   <!-- ===== Summon Altars ===== -->
   <Botania_ElfAltar.label>elven altar</Botania_ElfAltar.label>
   <Botania_ElfAltar.description>The elven altar is a ring of white stones set in the grass with an empty space in the middle, waiting to be filled. Whatever goes in is sent to the far side of the gate, and something that guards it comes back.

@@ -20,16 +20,14 @@
       用 Animal 会被当野生动物，出现驯服/狩猎按钮。
       （盖亚也是这么处理的，见 Races_Botania_Gaia.xml 注释）
 
-    thinkTreeMain 用 Botania_Gaia（追击/站定，不游荡）：
-      和盖亚共用同一套「接近目标后站定」逻辑，
-      走位细节由 Pawn_ElfStag.TickCombat 自己管。
+    thinkTreeMain 用 Botania_Boss，追击时近战，技能预警期间站定。
   -->
   <ThingDef ParentName="AnimalThingBase">
     <defName>Botania_ElfStag</defName>
     <label>阿尔夫海姆之鹿</label>
     <description>阿尔夫海姆之鹿从精灵门那一侧走过来，身上还带着另一边的光。它不急着杀人，只是把角低下来，先看你站得稳不稳。
 
-它的角不是长出来的，是攒出来的——每走过一扇门，就多一分。</description>
+它低头时会沿橙色直线冲锋。避开蓝色扇面里的冰浪，也要留意脚下的绿圈，树根会暂时缠住双腿。白色法阵转红时，水柱即将爆发。</description>
     <thingClass>Botania.Pawn_ElfStag</thingClass>
 
     <!-- 近战：角撞。威胁主要来自技能，平A只是不让你贴脸白嫖 -->
@@ -139,20 +137,8 @@
     <label>泰拉守望者</label>
     <description>泰拉守望者是泰拉钢自己站起来的样子。你在凝聚台上炼过多少块，它身上就有多少层。
 
-它走得很慢，因为每一步都要先把地踩实。它不说话，只是把手抬起来，等你先动。</description>
+它用泰拉铳瞄准远处的敌人。有人逼近时，它会拔出大剑连斩四次，再跳到青绿色标记处重新举铳。逼它退进狭窄的角落，就能封住它的退路。</description>
     <thingClass>Botania.Pawn_TerrasteelWarden</thingClass>
-
-    <!-- 近战：重拳。慢但疼 -->
-    <tools>
-      <li>
-        <label>重拳</label>
-        <capacities>
-          <li>Blunt</li>
-        </capacities>
-        <power>28</power>
-        <cooldownTime>2.8</cooldownTime>
-      </li>
-    </tools>
 
     <race>
       <body>Human</body>
@@ -194,6 +180,8 @@
     <label>泰拉守望者</label>
     <race>Botania_TerrasteelWarden</race>
     <combatPower>700</combatPower>
+    <!-- 大剑由 Pawn_TerrasteelWarden 结算，阻止 Wait 任务额外穿插自动近战。 -->
+    <canMeleeAttack>false</canMeleeAttack>
     <ignoresPainShock>true</ignoresPainShock>
     <lifeStages Inherit="False">
       <li>
@@ -201,10 +189,7 @@
           <texPath>Things/Pawn/Botania/TerrasteelWarden</texPath>
           <graphicClass>Graphic_Multi</graphicClass>
           <drawSize>1.8</drawSize>
-          <!-- [T52] 同魔鹿：占位贴图 256x256，主体底边 y=200，底部留白 56px
-                 主体底边距顶边 = 200/256 * 1.8 = 1.406 格
-                 默认 pivot 下主体底边在中心下方 1.8/2 - 1.406 = -0.506 格
-                 上移 0.506 -> drawOffset.z = 0.51 -->
+          <!-- 三向图底边 y=200/256，按 1.8 格尺寸上移约 0.51 格。 -->
           <drawOffset>(0, 0, 0.51)</drawOffset>
           <shadowData>
             <volume>(0.6, 0.8, 0.6)</volume>
@@ -214,4 +199,19 @@
     </lifeStages>
   </PawnKindDef>
 
+  <ThingDef ParentName="BaseBullet">
+    <defName>Botania_TerrasteelBolt</defName>
+    <label>泰拉铳魔力弹</label>
+    <graphicData>
+      <texPath>Things/Projectile/Botania/ManaBolt</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <projectile>
+      <damageDef>Botania_ManaDamage</damageDef>
+      <damageAmountBase>18</damageAmountBase>
+      <armorPenetrationBase>0.30</armorPenetrationBase>
+      <stoppingPower>1.5</stoppingPower>
+      <speed>75</speed>
+    </projectile>
+  </ThingDef>
 </Defs>

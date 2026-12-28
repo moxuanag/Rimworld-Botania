@@ -324,7 +324,7 @@ namespace Botania
                     continue;
                 }
                 // [T3] 付款：每堆单独尝试，凑够才扣（ManaDeviceCore.TryPay 不改）
-                bool paid = Core.TryPay(ManaPerWork);
+                bool paid = Core.TryPay(ManaPerWork, out IManaSource payer, out float drained);
                 if (!paid)
                 {
                     // [T3] 付款失败 → 跳过这一堆，继续尝试下一堆（不是整轮中断）
@@ -337,6 +337,10 @@ namespace Botania
                 if (ManaTransmutation.TryConvert(entry.input, entry.rule, entry.count))
                 {
                     anyConverted = true;
+                }
+                else
+                {
+                    payer?.AddMana(drained);
                 }
             }
 
@@ -400,7 +404,7 @@ namespace Botania
 
         /// <summary>
         /// 执行转化：复用 <see cref="ManaTransmutation.TryConvert(Thing, ManaConversionRule, int)"/>，
-        /// 与旧版完全同一条代码路径（split → destroy → 在输入格生成产出）。
+        /// 全部产物落地后才消耗原料。
         /// </summary>
         protected override void DoConvert(Thing input, int count)
         {
@@ -517,7 +521,7 @@ namespace Botania
         ///   2. <see cref="CompManaRecipeBuilding.SettleOnce"/> —— 框架的真实周期：
         ///      有魔力就凑够才扣（<see cref="ManaDeviceCore.TryPay"/>），断魔则按白雏菊的
         ///      真实语义「慢速免费转化」；最终产出仍由 <see cref="DoConvert"/> 调用
-        ///      <see cref="ManaTransmutation.TryConvert"/> 完成（split → destroy → 生成产出）。
+        ///      <see cref="ManaTransmutation.TryConvert"/> 完成（产出放好后扣料）。
         /// </summary>
         private void DebugConvertAdjacent()
         {

@@ -1,6 +1,21 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Defs>
 
+  <!-- 世界之跃的落地环。继承原版 Graphic_Mote，按 Mote 的寿命缩放、淡出。 -->
+  <ThingDef ParentName="MoteBase">
+    <defName>Botania_Mote_GaiaShockwave</defName>
+    <altitudeLayer>MoteLow</altitudeLayer>
+    <mote>
+      <solidTime>0.08</solidTime>
+      <fadeOutTime>0.3</fadeOutTime>
+      <growthRate>1.4</growthRate>
+    </mote>
+    <graphicData>
+      <texPath>Things/Mote/Botania/GaiaShockwave</texPath>
+      <drawSize>(2,2)</drawSize>
+    </graphicData>
+  </ThingDef>
+
   <!-- 根须缠绕命中：附着在目标身上的根须，覆盖下半身，随定身结束消失 -->
   <ThingDef ParentName="MoteBase">
     <defName>Botania_Mote_GaiaRoots</defName>
@@ -13,7 +28,6 @@
     </mote>
     <graphicData>
       <texPath>Things/Mote/Botania/GaiaRoots</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(1.5,1.5)</drawSize>
     </graphicData>
   </ThingDef>
@@ -31,7 +45,6 @@
     </mote>
     <graphicData>
       <texPath>Things/Mote/Botania/GaiaCrack</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(1.8,1.8)</drawSize>
     </graphicData>
   </ThingDef>
@@ -48,7 +61,6 @@
     </mote>
     <graphicData>
       <texPath>Things/Mote/Botania/GaiaSpark</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(1.2,1.2)</drawSize>
     </graphicData>
   </ThingDef>
@@ -65,7 +77,6 @@
     </mote>
     <graphicData>
       <texPath>Things/Mote/Botania/GaiaSwing</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(2.6,2.6)</drawSize>
     </graphicData>
   </ThingDef>

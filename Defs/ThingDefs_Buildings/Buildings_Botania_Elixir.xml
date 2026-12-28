@@ -15,7 +15,7 @@
          本台贴图 768x256 / 256x768 精确转置，内容长边占比 ~0.90，
          要内容宽 = 3.000 需 drawSize.x = 3/0.8997 = 3.333333；
          严格 3:1 则 y = x/3 = 1.111111（比值误差 3e-7），
-         四方向内容长边 2.956~3.021，短边 1.076
+         四方向图案均为 691×230 或其转置，实际覆盖约 3×1 格
        · 贴图：横向 768x256、竖向 256x768（3:1 比例）
        · interactionCellIconReverse=true：GenDraw.DrawInteractionCell 用
          placingRot.Opposite 画椅子图标，使椅子朝向工作台
@@ -35,9 +35,7 @@
   <ThingDef ParentName="BenchBase">
     <defName>Botania_ElixirBench</defName>
     <label>秘药工作台</label>
-    <description>秘药工作台是一张魔力钢打造的横向长台：台面上从左到右嵌着三只小瓶、一个浸着花瓣的浅凹槽、一口黄铜蒸馏釜。把魔力花瓣和中性胺放上去，花瓣的颜色会决定酿出来的是哪一种秘药。
-
-药液在瓶里不晃，像被谁按住了。</description>
+    <description>魔力钢长台一头放着花瓣盘，另一头嵌着铜锅。用木板上的研钵将花瓣磨碎，再与中性胺和魔力尘一起熬煮。花瓣的颜色决定了药效。</description>
     <thingClass>Building_WorkTable</thingClass>
     <graphicData>
       <texPath>Things/Building/Botania/ElixirBench</texPath>

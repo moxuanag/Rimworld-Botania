@@ -26,11 +26,11 @@
   <Botania.WandConverted>Transmuted into {0} living material</Botania.WandConverted>
   <Botania.WandMana>Wand mana: {0} / {1}</Botania.WandMana>
   <Botania.WandChargeLabel>Charge from mana pool</Botania.WandChargeLabel>
-  <Botania.WandChargeDesc>Draws mana from the nearest mana pool or relay within 6 tiles into the wand, up to {0}. Stand by a pool with an empty wand and press this to fill it.</Botania.WandChargeDesc>
+  <Botania.WandChargeDesc>Recharge the wand from the mana network at its current position, up to {0} mana. A relay must be linked to a mana pool.</Botania.WandChargeDesc>
   <Botania.WandCharged>Charged: {0} / {1}</Botania.WandCharged>
-  <Botania.WandNoSource>No mana pool or relay in range</Botania.WandNoSource>
+  <Botania.WandNoSource>No mana network here or too little mana to recharge.</Botania.WandNoSource>
   <Botania.WandOutOfMana>Not enough mana to fire: need {0}, wand holds {1}</Botania.WandOutOfMana>
-  <Botania.WandLowMana>Too little mana to fire a shot ({0} each). It still works as a club; keep it near a mana pool to recharge.</Botania.WandLowMana>
+  <Botania.WandLowMana>Neither the network nor the wand can supply {0} mana for a shot. Use melee or move into a charged network to recharge.</Botania.WandLowMana>
   <Botania.FurnaceStatus>Room {0}°C · {1} cells per flower · {2} mana/s</Botania.FurnaceStatus>
   <Botania.FurnaceOpenAir>Needs an enclosed, roofed room</Botania.FurnaceOpenAir>
   <Botania.FurnaceTooClose>Too close to another furnace orchid — leave one cell between them</Botania.FurnaceTooClose>
@@ -43,7 +43,7 @@
 
 
   <Botania.ManaReadoutLabel>Wand mana</Botania.ManaReadoutLabel>
-  <Botania.ManaReadoutTip>Mana left in the wand: about {0} more mana bolts. Spells are charged per plant or per stack.</Botania.ManaReadoutTip>
+  <Botania.ManaReadoutTip>Each shot costs {0} mana. The wand draws from the network first. Its own reserve can fire {1} more shots.</Botania.ManaReadoutTip>
   <Botania.SpellOutOfRange>Target is beyond casting range ({0} tiles)</Botania.SpellOutOfRange>
 
   <Botania.RepairerWorking>Mending within {0} tiles: up to {1} targets per cycle, +{2} HP each, {3} mana per HP</Botania.RepairerWorking>
@@ -121,7 +121,7 @@
   <Botania.TerraAltarWorking>Growing terrasteel ({0})</Botania.TerraAltarWorking>
   <Botania.TerraAltarNoPedestals>Missing {0} corner pedestal(s) — the platform will not work</Botania.TerraAltarNoPedestals>
   <Botania.TerraAltarNeedInputs>The slab needs {0}×{1} + {2}×{3}</Botania.TerraAltarNeedInputs>
-  <Botania.TerraAltarNoMana>Needs {0} mana; no pool deep enough within {1} cells</Botania.TerraAltarNoMana>
+  <Botania.TerraAltarNoMana>The altar needs a network with at least {0} mana.</Botania.TerraAltarNoMana>
   <Botania.TerraAltarReady>Inputs are in place; waiting on a mana pool</Botania.TerraAltarReady>
   <Botania.TerraWaveNoTarget>A wave needs a direction — cast at a distant cell</Botania.TerraWaveNoTarget>
   <Botania.TerraWaveOutOfRange>The wave reaches only {0} cells</Botania.TerraWaveOutOfRange>
@@ -345,7 +345,7 @@
     <Botania.Dev.RelayReportResult>Relay status: {0} (extends {1} cells)</Botania.Dev.RelayReportResult>
   <Botania.FurnaceNoFuel>Offline — no fuel</Botania.FurnaceNoFuel>
   <Botania.FurnaceFuel>Fuel: {0} ({1} s of output left)</Botania.FurnaceFuel>
-    <Botania.ManaReadoutShots>{0} shots left</Botania.ManaReadoutShots>
+    <Botania.ManaReadoutShots>{0} shots stored</Botania.ManaReadoutShots>
     <Botania.DaisyToggle.Label>Conversion toggle</Botania.DaisyToggle.Label>
     <Botania.DaisyToggle.Desc>When off, the pure daisy stops and consumes neither mana nor materials.</Botania.DaisyToggle.Desc>
     <Botania.GiftLetter.Label>A gift from the wild</Botania.GiftLetter.Label>

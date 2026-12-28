@@ -62,8 +62,8 @@ namespace Botania
             }
         }
 
-        /// <summary>脚下这一格现在还在网络覆盖内吗（网络被拆/池子被毁时要重新判断）。</summary>
-        private bool StillInsideNetwork()
+        /// <summary>脚下的网络是否仍能实际给法杖充能。</summary>
+        private bool CanStillRecharge()
         {
             Map map = pawn?.Map;
             if (map == null)
@@ -75,7 +75,7 @@ namespace Botania
             {
                 return false;
             }
-            return network.SourceAt(pawn.Position) != null;
+            return Weapon?.CanRechargeFrom(network.SourceAt(pawn.Position)) == true;
         }
 
         public override bool TryMakePreToilReservations(bool errorOnFailed)
@@ -105,7 +105,7 @@ namespace Botania
                     return;
                 }
                 // 走到位后网络若被拆掉（或池子空了），别干等
-                if (!StillInsideNetwork())
+                if (!CanStillRecharge())
                 {
                     ReadyForNextToil();
                     return;
@@ -175,7 +175,7 @@ namespace Botania
                 if (!groupHasMana.TryGetValue(node.component, out bool hasMana))
                 {
                     IManaSource src = network.SourceAt(node.cell);
-                    hasMana = src != null && src.ManaAmount > 0.01f;
+                    hasMana = weapon.CanRechargeFrom(src);
                     groupHasMana[node.component] = hasMana;
                 }
                 if (!hasMana)
@@ -185,7 +185,7 @@ namespace Botania
                 // 在这个节点的覆盖圆里找离小人最近的可站立、可达格
                 foreach (IntVec3 c in GenRadial.RadialCellsAround(node.cell, node.radius, true))
                 {
-                    if (!c.InBounds(map) || !c.Standable(map))
+                    if (!c.InBounds(map) || !c.Standable(map) || c.IsForbidden(pawn))
                     {
                         continue;
                     }
@@ -212,6 +212,12 @@ namespace Botania
         /// </summary>
         public static bool ShouldRechargeInsteadOfGivingUp(Pawn caster, CompManaWeapon weapon)
         {
+            return ShouldRechargeInsteadOfGivingUp(caster, weapon, out _);
+        }
+
+        internal static bool ShouldRechargeInsteadOfGivingUp(Pawn caster, CompManaWeapon weapon, out IntVec3 cell)
+        {
+            cell = IntVec3.Invalid;
             if (caster == null || weapon == null)
             {
                 return false;
@@ -228,7 +234,8 @@ namespace Botania
                 return false;
             }
             // 得真有网络覆盖格能去，否则白派工作
-            return FindClosestRechargeCell(caster, weapon).IsValid;
+            cell = FindClosestRechargeCell(caster, weapon);
+            return cell.IsValid;
         }
     }
 }

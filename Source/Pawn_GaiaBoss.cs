@@ -22,7 +22,7 @@ namespace Botania
     ///   I  大地之怒 / 根须缠绕；II + 魔力射线 + 召唤盖亚之种；III + 世界之魂（一次性）
     /// </summary>
     [StaticConstructorOnStartup]
-    public class Pawn_GaiaBoss : Pawn
+    public partial class Pawn_GaiaBoss : Pawn
     {
         private const string ShieldHediffDefName = "Botania_GaiaShield";
 
@@ -94,18 +94,27 @@ namespace Botania
         /// <summary>本次世界之跃是不是「卡住兜底」形态。</summary>
         private bool leapIsFallback;
 
-        private class EntanglePending
+        private class EntanglePending : IExposable
         {
             public Pawn pawn;
             public IntVec3 cell;
             public int growAt;
             public int rootTicks;
             public int damage;
+
+            public void ExposeData()
+            {
+                Scribe_References.Look(ref pawn, "target");
+                Scribe_Values.Look(ref cell, "cell", IntVec3.Invalid);
+                Scribe_Values.Look(ref growAt, "growAt");
+                Scribe_Values.Look(ref rootTicks, "rootTicks");
+                Scribe_Values.Look(ref damage, "damage");
+            }
         }
         private Color skillColor = WarnColor;
         private List<Pawn> entangleTargets = new List<Pawn>();
-        private List<int> skillCooldownUntil = new List<int> { 0, 0, 0, 0, 0, 0, 0 };
-        private List<int> skillLastCast = new List<int> { 0, 0, 0, 0, 0, 0, 0 };
+        private const int SkillSlots = (int)GaiaSkill.Leap + 1;
+        private List<int> skillCooldownUntil = new List<int>(new int[SkillSlots]);
         private GaiaSkill lastCastSkill;
         private int castsSinceRoot;
 
@@ -333,8 +342,11 @@ namespace Botania
             }
 
             TickCombat();
-            TickStuckBreach();
-            TickStuckTeleport();
+            if (CanAct)
+            {
+                TickStuckBreach();
+                TickStuckTeleport();
+            }
             TickSkills();
             TickSwingMote();
 
@@ -437,6 +449,7 @@ namespace Botania
 
         private void StartParalysis()
         {
+            InterruptCast();
             paralyzedUntil = Now + 1200;
             if (stances != null && stances.stunner != null)
             {
@@ -467,6 +480,7 @@ namespace Botania
                 return;
             }
 
+            InterruptCast();
             phaseIndex++;
             invulnerableUntil = Now + 300;
             phaseIntroUntil = Now + 90;
@@ -976,9 +990,9 @@ namespace Botania
         // ---- 表现层（只影响绘制，不参与战斗判定）----
         /// <summary>上一次大地之怒命中的 tick（用于挥击跟随动作）。</summary>
         private int lastEarthWrathImpactTick = -9999;
-        /// <summary>大地之怒的朝向（单位向量，绘制手臂用）。</summary>
-        private float earthWrathDirX;
-        private float earthWrathDirZ = 1f;
+        /// <summary>本轮施法锁定的方向，独立于移动目标。</summary>
+        private float castDirX;
+        private float castDirZ = 1f;
         /// <summary>阶段切换演出的结束 tick。</summary>
         private int phaseIntroUntil = -1;
         /// <summary>世界之跃的落点（无效表示没有待执行的跃迁）。</summary>
@@ -1369,7 +1383,7 @@ namespace Botania
         /// <summary>能否放缠绕（等级对应冷却与半径）。</summary>
         private bool CanCastEntangle(int level, float distToTarget)
         {
-            if (Now < skillCooldownUntil[(int)GaiaSkill.Entangle])
+            if (entanglePending.Count > 0 || Now < skillCooldownUntil[(int)GaiaSkill.Entangle])
             {
                 return false;
             }
@@ -1468,15 +1482,7 @@ namespace Botania
         {
             currentSkill = GaiaSkill.EarthWrath;
             BotaniaDebug.Log("[Botania] 施法：大地之怒");
-            // 记录朝向：手臂与冲击波都按这个方向画
-            Vector3 aim = (dir.ToVector3() - Position.ToVector3()).Yto0();
-            if (aim.sqrMagnitude < 0.01f)
-            {
-                aim = Vector3.forward;
-            }
-            aim.Normalize();
-            earthWrathDirX = aim.x;
-            earthWrathDirZ = aim.z;
+            AimCast(dir);
             skillStageStart = Now;
             skillWarnUntil = Now + GaiaSkills.EarthWrathWarn;
             skillCells = GaiaSkills.ConeCells(this, dir, GaiaSkills.EarthWrathRadius, GaiaSkills.EarthWrathHalfAngle);
@@ -1504,7 +1510,6 @@ namespace Botania
             FreezePosition();
         }
 
-        /// <summary>世界之跃：蓄力 45 tick（落点显示残影与圆圈），随后瞬移。</summary>
         /// <summary>
         /// 世界之跃：前摇 5 秒（武器旋转一周 + 落点残影），然后瞬移。
         /// fallback=true 表示「卡住兜底」形态：落地后 5 秒沉默不动。
@@ -1528,6 +1533,7 @@ namespace Botania
                 return;
             }
 
+            AimCast(landing);
             leapLanding = landing;
             leapIsFallback = fallback;
             currentSkill = GaiaSkill.Leap;
@@ -1536,7 +1542,7 @@ namespace Botania
             skillStageStart = Now;
             skillWarnUntil = Now + GaiaSkills.LeapWindup;
             skillCells = new List<IntVec3>();
-            foreach (IntVec3 c in GenRadial.RadialCellsAround(landing, 1.6f, true))
+            foreach (IntVec3 c in GenRadial.RadialCellsAround(landing, GaiaSkills.LeapExplosionRadius, true))
             {
                 if (c.InBounds(map))
                 {
@@ -1552,7 +1558,8 @@ namespace Botania
         private void DoLeap()
         {
             Map map = Map;
-            if (map == null || !leapLanding.IsValid)
+            if (map == null || !leapLanding.IsValid || !leapLanding.InBounds(map)
+                || !leapLanding.WalkableBy(map, this) || leapLanding.GetDoor(map)?.Open == false)
             {
                 leapLanding = IntVec3.Invalid;
                 return;
@@ -1561,7 +1568,7 @@ namespace Botania
             Vector3 from = Position.ToVector3Shifted();
             SpawnMoteAt("Botania_Mote_GaiaCrack", from, 1.5f);
             Position = leapLanding;
-            pather?.StopDead();
+            Notify_Teleported();
             Vector3 to = leapLanding.ToVector3Shifted();
             SpawnMoteAt("Botania_Mote_GaiaShockwave", to, 1.2f);
 
@@ -1573,7 +1580,7 @@ namespace Botania
             else
             {
                 // 3x3 魔力爆炸
-                List<Thing> victims = map.listerThings.ThingsInGroup(ThingRequestGroup.AttackTarget);
+                List<Thing> victims = new List<Thing>(map.listerThings.ThingsInGroup(ThingRequestGroup.AttackTarget));
                 DamageDef manaDmg = DefDatabase<DamageDef>.GetNamedSilentFail("Botania_ManaBurst")
                                     ?? DamageDefOf.Bomb;
                 for (int i = 0; i < victims.Count; i++)
@@ -1583,7 +1590,7 @@ namespace Botania
                     {
                         continue;
                     }
-                    if (th.Position.DistanceTo(leapLanding) > GaiaSkills.LeapExplosionRadius + 0.6f)
+                    if (!skillCells.Contains(th.Position))
                     {
                         continue;
                     }
@@ -1609,6 +1616,7 @@ namespace Botania
 
         private void StartManaBeam(IntVec3 target)
         {
+            AimCast(target);
             currentSkill = GaiaSkill.ManaBeam;
             BotaniaDebug.Log("[Botania] 施法：魔力射线");
             skillStageStart = Now;
@@ -1657,13 +1665,19 @@ namespace Botania
             }
         }
 
+        private void InterruptCast()
+        {
+            if (currentSkill == GaiaSkill.None) return;
+            leapLanding = IntVec3.Invalid;
+            EndSkill(GaiaSkill.None, 0);
+        }
+
         private void EndSkill(GaiaSkill skill, int cooldownTicks)
         {
             if (skill != GaiaSkill.None)
             {
                 // 取消冷却：这里不再设置冷却时间（保留参数以便以后回调）
                 skillCooldownUntil[(int)skill] = Now;
-                skillLastCast[(int)skill] = Now;
                 lastCastSkill = skill;
                 if (skill == GaiaSkill.Entangle)
                 {
@@ -1701,7 +1715,8 @@ namespace Botania
 
             // 破拆专用：挡路的墙/门往往挡在自己的视线里，扇形选不中它，
             // 这里保证它吃到全额伤害
-            if (breachTarget != null && breachTarget.Spawned && !breachTarget.Destroyed)
+            if (breachTarget != null && breachTarget.Spawned && !breachTarget.Destroyed
+                && breachTarget.Map == map && !cells.Contains(breachTarget.Position))
             {
                 breachTarget.TakeDamage(new DamageInfo(DamageDefOf.Blunt,
                     GaiaSkills.EarthWrathDamage, 0.5f, -1f, this));
@@ -1716,7 +1731,7 @@ namespace Botania
             breachTarget = null;
 
             // 视觉：命中区域撒地面裂纹
-            for (int i = 0; i < cells.Count && i < 10; i += Math.Max(1, cells.Count / 10))
+            for (int i = 0; i < cells.Count; i += Math.Max(1, (cells.Count + 9) / 10))
             {
                 IntVec3 c = cells[i];
                 SpawnMoteAt("Botania_Mote_GaiaCrack", c.ToVector3Shifted(), 1f);
@@ -1740,18 +1755,16 @@ namespace Botania
             int rootTicks = GaiaSkills.EntangleRootSec[level] * 60;
             int damage = GaiaSkills.EntangleDamage[level];
 
-            entanglePending.Clear();
             int planted = 0;
             for (int i = 0; i < entangleTargets.Count; i++)
             {
                 Pawn t = entangleTargets[i];
-                if (t == null || t.Dead || !t.Spawned)
+                if (t == null || t.Dead || !t.Spawned || t.Map != Map)
                 {
                     continue;
                 }
                 IntVec3 cell = t.Position;
-                // 矮藤蔓（先只到膝盖高度）
-                SpawnMoteAt("Botania_Mote_GaiaRoots", cell.ToVector3Shifted(), 0.55f);
+                // 生长阶段的藤蔓由地图组件按 growAt 绘制，读档后也能看到完整预警。
                 entanglePending.Add(new EntanglePending
                 {
                     pawn = t,
@@ -1781,7 +1794,7 @@ namespace Botania
                     continue;
                 }
                 Map map = Map;
-                if (map == null)
+                if (map == null || !pend.cell.InBounds(map))
                 {
                     entanglePending.RemoveAt(i);
                     continue;
@@ -1792,7 +1805,7 @@ namespace Botania
                 SpawnMoteAt("Botania_Mote_GaiaCrack", pend.cell.ToVector3Shifted(), 1.0f);
 
                 Pawn victim = pend.pawn;
-                bool hit = victim != null && !victim.Dead && victim.Spawned
+                bool hit = victim != null && !victim.Dead && victim.Spawned && victim.Map == map
                            && victim.Position.DistanceTo(pend.cell) <= 0.8f;
                 if (hit)
                 {
@@ -1860,6 +1873,7 @@ namespace Botania
                 return;
             }
             List<IntVec3> cells = skillCells;
+            BeginBeamFlash(cells);
             GaiaSkills.DamageHostileThingsInCells(map, Faction, cells, DamageDefOf.Burn,
                 GaiaSkills.ManaBeamDamage, this, 0.3f, false, Position);
 
@@ -1914,6 +1928,7 @@ namespace Botania
 
         private void StartWorldSoul()
         {
+            InterruptCast();
             worldSoulActive = true;
             worldSoulLastMsgTier = 20;
             worldSoulHit = new HashSet<Pawn>();
@@ -1958,7 +1973,7 @@ namespace Botania
             }
 
             // 每 30 tick 重算一次危险区/安全区：玩家在蓄力期间补墙，新墙后的格子立刻变绿
-            if (Now >= nextZoneTick)
+            if (Now >= nextZoneTick || elapsed >= GaiaSkills.WorldSoulCharge)
             {
                 nextZoneTick = Now + 30;
                 RecomputeWorldSoulZones();
@@ -2140,10 +2155,11 @@ namespace Botania
             }
 
             HashSet<Thing> hit = new HashSet<Thing>();
+            List<Thing> victims = new List<Thing>();
             for (int i = 0; i < worldSoulRed.Count; i++)
             {
                 List<Thing> things = worldSoulRed[i].GetThingList(map);
-                for (int j = 0; j < things.Count; j++)
+                for (int j = things.Count - 1; j >= 0; j--)
                 {
                     Thing th = things[j];
                     if (th == null || th == this || th.Destroyed || !th.Spawned || !hit.Add(th))
@@ -2154,12 +2170,15 @@ namespace Botania
                     {
                         continue;
                     }
-                    th.TakeDamage(new DamageInfo(DamageDefOf.Blunt, GaiaSkills.WorldSoulDamage, 1f, -1f, this));
-                    if (th is Pawn p && p.stances != null && p.stances.stunner != null)
-                    {
-                        p.stances.stunner.StunFor(GaiaSkills.WorldSoulStunTicks, this, false, true, true);
-                    }
+                    victims.Add(th);
                 }
+            }
+            foreach (Thing th in victims)
+            {
+                if (!th.Spawned || th.Map != map) continue;
+                th.TakeDamage(new DamageInfo(DamageDefOf.Blunt, GaiaSkills.WorldSoulDamage, 1f, -1f, this));
+                if (th is Pawn p && p.Spawned && !p.Dead)
+                    p.stances?.stunner?.StunFor(GaiaSkills.WorldSoulStunTicks, this, false, true, true);
             }
 
             // 视觉：中心爆开 + 红区撒裂纹
@@ -2270,117 +2289,6 @@ namespace Botania
             return cells != null && cells.Count > 0;
         }
 
-        protected override void DrawAt(Vector3 drawLoc, bool flip = false)
-        {
-            Vector3 dir = new Vector3(earthWrathDirX, 0f, earthWrathDirZ);
-            if (dir.sqrMagnitude < 0.01f)
-            {
-                dir = Vector3.forward;
-            }
-            dir.Normalize();
-
-            // ---- 姿态：大地之怒「蓄力后仰 -> 挥出」----
-            Vector3 bodyOffset = Vector3.zero;
-            float armSwing;
-            if (currentSkill == GaiaSkill.EarthWrath)
-            {
-                float prog = Mathf.Clamp01((Now - skillStageStart) / (float)GaiaSkills.EarthWrathWarn);
-                if (prog < 0.8f)
-                {
-                    float k = prog / 0.8f;
-                    bodyOffset = dir * (-0.22f * k);       // 后仰
-                    armSwing = -0.85f * k;                 // 手臂向后拉
-                }
-                else
-                {
-                    float k = (prog - 0.8f) / 0.2f;
-                    bodyOffset = dir * Mathf.Lerp(-0.22f, 0.45f, k);   // 前冲
-                    armSwing = Mathf.Lerp(-0.85f, 1.4f, k);            // 挥出
-                }
-            }
-            else if (Now - lastEarthWrathImpactTick <= 18)
-            {
-                float t = Mathf.Clamp01((Now - lastEarthWrathImpactTick) / 18f);
-                bodyOffset = dir * (0.45f * (1f - t));
-                armSwing = 1.4f * (1f - t);
-            }
-            else if (currentSkill == GaiaSkill.Leap)
-            {
-                // 前摇：武器（手臂）旋转一周
-                float prog = Mathf.Clamp01((Now - skillStageStart) / (float)GaiaSkills.LeapWindup);
-                armSwing = prog * Mathf.PI * 2f;
-                bodyOffset = dir * 0.08f;
-            }
-            else if (currentSkill == GaiaSkill.ManaBeam)
-            {
-                // 射线蓄力：双臂前推，微微抖动
-                float prog = Mathf.Clamp01((Now - skillStageStart) / (float)GaiaSkills.ManaBeamCharge);
-                bodyOffset = dir * (0.12f + 0.05f * Mathf.Sin(Now * 0.4f));
-                armSwing = Mathf.Lerp(0.5f, 1.25f, prog) + 0.06f * Mathf.Sin(Now * 0.9f);
-            }
-            else if (worldSoulActive)
-            {
-                // 世界之魂蓄力：双臂高举般缓慢摆动
-                armSwing = 1.05f + 0.28f * Mathf.Sin(Now * 0.055f);
-            }
-            else
-            {
-                // 闲时呼吸：手臂轻微起伏
-                armSwing = Mathf.Sin(Now * 0.035f) * 0.10f;
-            }
-
-            // 没有腿：移动时用上下浮动 + 轻微前后倾表示"漂浮前进"
-            if (pather != null && pather.Moving)
-            {
-                bodyOffset.y += Mathf.Sin(Now * 0.22f) * 0.06f;
-                bodyOffset.x += dir.x * Mathf.Sin(Now * 0.22f + 1.2f) * 0.03f;
-                bodyOffset.z += dir.z * Mathf.Sin(Now * 0.22f + 1.2f) * 0.03f;
-            }
-
-            base.DrawAt(drawLoc + bodyOffset, flip);
-
-            try
-            {
-                // [T53] 表现层统一加 GraphicOffsetZ：
-                //   贴图（base.DrawAt）靠 GraphicData.drawOffset 上移，
-                //   手臂/冲击环/护盾这些 DrawMesh 绘制不会自动跟随，
-                //   必须手动加同一个量，否则会和身体错开。
-                Vector3 visualOffset = new Vector3(0f, 0f, GraphicOffsetZ);
-                DrawArms(drawLoc + bodyOffset + visualOffset, dir, armSwing);
-                DrawEarthWrathShockwave(drawLoc + visualOffset, dir);
-                DrawPhaseIntro(drawLoc + visualOffset);
-                DrawLeapGhost(drawLoc + visualOffset);
-                DrawSilenceOverlay(drawLoc + visualOffset);
-                DrawShieldBubble(drawLoc + visualOffset);
-            }
-            catch (Exception e)
-            {
-                Log.ErrorOnce("[Botania] Boss 表现层绘制失败：" + e, 9172631);
-            }
-        }
-
-        /// <summary>两条手臂：常驻轻微摆动，大地之怒时随施法进度挥出。</summary>
-        private void DrawArms(Vector3 drawLoc, Vector3 dir, float swing)
-        {
-            if (Dead)
-            {
-                return;
-            }
-            Vector3 side = new Vector3(dir.z, 0f, -dir.x);
-            float baseAng = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
-            Vector3 pos = drawLoc;
-            pos.y = AltitudeLayer.MoteOverhead.AltitudeFor();
-            for (int sign = -1; sign <= 1; sign += 2)
-            {
-                Vector3 shoulder = pos + side * (0.95f * sign) + dir * 0.15f;
-                float ang = baseAng - sign * swing * Mathf.Rad2Deg;
-                Vector3 center = shoulder + dir * 0.85f;
-                Matrix4x4 m = default(Matrix4x4);
-                m.SetTRS(center, Quaternion.AngleAxis(ang, Vector3.up), new Vector3(0.85f, 1f, 2.1f));
-                Graphics.DrawMesh(MeshPool.plane10, m, ArmMat, 0);
-            }
-        }
-
         /// <summary>大地之怒命中后 18 tick 的扩散冲击环（朝施法方向偏前）。</summary>
         private void DrawEarthWrathShockwave(Vector3 drawLoc, Vector3 dir)
         {
@@ -2399,20 +2307,21 @@ namespace Botania
         }
 
         /// <summary>世界之跃：在落点画出 Boss 残影（让玩家看到「要跳到这里」）。</summary>
-        private void DrawLeapGhost(Vector3 drawLoc)
+        private void DrawLeapGhost()
         {
             if (currentSkill != GaiaSkill.Leap || !leapLanding.IsValid)
             {
                 return;
             }
-            float prog = Mathf.Clamp01((Now - skillStageStart) / (float)GaiaSkills.LeapWarn);
+            float prog = Mathf.Clamp01((Now - skillStageStart) / (float)GaiaSkills.LeapWindup);
             Vector3 pos = leapLanding.ToVector3Shifted();
             pos.y = AltitudeLayer.Pawn.AltitudeFor() + 0.01f;
             float scale = Mathf.Lerp(3.2f, 4.0f, prog);
+            pos.z += GraphicOffsetZ * scale / 4f;
             int idx = Rotation == Rot4.South ? 0 : (Rotation == Rot4.East ? 1 : (Rotation == Rot4.West ? 1 : 2));
             Matrix4x4 m = default(Matrix4x4);
             m.SetTRS(pos, Quaternion.AngleAxis(0f, Vector3.up), new Vector3(scale, 1f, scale));
-            Graphics.DrawMesh(MeshPool.plane10, m, LeapGhostMats[idx], 0);
+            Graphics.DrawMesh(Rotation == Rot4.West ? MeshPool.plane10Flip : MeshPool.plane10, m, LeapGhostMats[idx], 0);
         }
 
         /// <summary>阶段切换：脚下扩散的大环。</summary>
@@ -2457,7 +2366,7 @@ namespace Botania
             Vector3 pos = drawLoc;
             pos.y = AltitudeLayer.MoteOverhead.AltitudeFor();
             Matrix4x4 m = default(Matrix4x4);
-            m.SetTRS(pos, Quaternion.AngleAxis(Rand.Range(0f, 360f), Vector3.up),
+            m.SetTRS(pos, Quaternion.AngleAxis(Now * 0.35f, Vector3.up),
                 new Vector3(size, 1f, size));
             Graphics.DrawMesh(MeshPool.plane10, m, BubbleMat, 0);
         }
@@ -3009,6 +2918,18 @@ namespace Botania
             Scribe_Values.Look(ref initialized, "gaiaInitialized", false);
             Scribe_Values.Look(ref currentSkill, "gaiaCurrentSkill", GaiaSkill.None);
             Scribe_Values.Look(ref skillWarnUntil, "gaiaSkillWarnUntil", 0);
+            Scribe_Values.Look(ref skillStageStart, "gaiaStageStart", -1);
+            Scribe_Values.Look(ref nextGlobalCastTick, "gaiaNextCast", -1);
+            Scribe_Values.Look(ref silencedUntil, "gaiaSilencedUntil", -1);
+            Scribe_Values.Look(ref leapLanding, "gaiaLeapLanding", IntVec3.Invalid);
+            Scribe_Values.Look(ref leapIsFallback, "gaiaLeapFallback");
+            Scribe_Values.Look(ref castDirX, "gaiaAimX");
+            Scribe_Values.Look(ref castDirZ, "gaiaAimZ", 1f);
+            Scribe_Values.Look(ref worldSoulLastMsgTier, "gaiaMessageTier", 20);
+            Scribe_References.Look(ref breachTarget, "gaiaBreachTarget");
+            Scribe_Collections.Look(ref skillCells, "gaiaSkillCells", LookMode.Value);
+            Scribe_Collections.Look(ref entangleTargets, "gaiaRootTargets", LookMode.Reference);
+            Scribe_Collections.Look(ref entanglePending, "gaiaGrowingRoots", LookMode.Deep);
             Scribe_Values.Look(ref worldSoulActive, "gaiaWorldSoulActive", false);
             Scribe_Values.Look(ref worldSoulRadius, "gaiaWorldSoulRadius", 1f);
             Scribe_Values.Look(ref worldSoulDone, "gaiaWorldSoulDone", false);
@@ -3020,14 +2941,23 @@ namespace Botania
             Scribe_Values.Look(ref castsSinceRoot, "gaiaCastsSinceRoot", 0);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
-                if (skillCooldownUntil == null || skillCooldownUntil.Count != 6)
+                // 早期存档只有 6 项。保留现有冷却，补齐世界之跃所在的下标 6。
+                skillCooldownUntil ??= new List<int>();
+                while (skillCooldownUntil.Count < SkillSlots) skillCooldownUntil.Add(0);
+                skillCells ??= new List<IntVec3>();
+                entangleTargets ??= new List<Pawn>();
+                entanglePending ??= new List<EntanglePending>();
+                entanglePending.RemoveAll(p => p == null || !p.cell.IsValid);
+                // 旧版只保存技能名。缺失预警区域的普通施法取消，终极技重新给满预警。
+                if (skillStageStart < 0 || worldSoulActive) InterruptCast();
+                if (worldSoulActive && skillStageStart < 0) skillStageStart = Now;
+                skillColor = currentSkill switch
                 {
-                    skillCooldownUntil = new List<int> { 0, 0, 0, 0, 0, 0 };
-                }
-                if (skillLastCast == null || skillLastCast.Count != 6)
-                {
-                    skillLastCast = new List<int> { 0, 0, 0, 0, 0, 0 };
-                }
+                    GaiaSkill.ManaBeam => BeamColor,
+                    GaiaSkill.Entangle => RootColor,
+                    GaiaSkill.Leap => new Color(0.62f, 0.95f, 0.7f, 0.45f),
+                    _ => WarnColor
+                };
                 if (worldSoulHit == null)
                 {
                     worldSoulHit = new HashSet<Pawn>();

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <ResearchProjectDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>Botania_TidalFungusStudy</defName>
+    <label>潮汐蕈</label>
+    <description>研究菌丝如何以污染土地为代价产生魔力。解锁潮汐蕈，适合安置在远离农田的空地上。</description>
+    <baseCost>1100</baseCost>
+    <techLevel>Industrial</techLevel>
+    <tab>Botania</tab>
+    <prerequisites>
+      <li>Botania_GenAdvanced</li>
+    </prerequisites>
+    <hiddenPrerequisites>
+      <li>ToxifierGenerator</li>
+    </hiddenPrerequisites>
+    <researchViewX>1.80</researchViewX>
+    <researchViewY>4.20</researchViewY>
+  </ResearchProjectDef>
+
+  <ResearchProjectDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>Botania_DeathrestOrchidStudy</defName>
+    <label>死眠兰</label>
+    <description>解锁死眠兰。它在殖民者死眠期间持续供魔，正常苏醒时还会释放一次魔力脉冲。</description>
+    <baseCost>1100</baseCost>
+    <techLevel>Industrial</techLevel>
+    <tab>Botania</tab>
+    <prerequisites>
+      <li>Botania_GenAdvanced</li>
+    </prerequisites>
+    <hiddenPrerequisites>
+      <li>Deathrest</li>
+    </hiddenPrerequisites>
+    <researchViewX>0.90</researchViewX>
+    <researchViewY>4.80</researchViewY>
+  </ResearchProjectDef>
+
+  <ResearchProjectDef MayRequire="Ludeon.RimWorld.Royalty">
+    <defName>Botania_PsyfocusBloomStudy</defName>
+    <label>灵能蕊</label>
+    <description>解锁灵能蕊。将它种在冥想处附近，就能把部分精神力转化为魔力。</description>
+    <baseCost>1100</baseCost>
+    <techLevel>Industrial</techLevel>
+    <tab>Botania</tab>
+    <prerequisites>
+      <li>Botania_GenAdvanced</li>
+    </prerequisites>
+    <hiddenPrerequisites>
+      <li>BrainWiring</li>
+    </hiddenPrerequisites>
+    <researchViewX>1.80</researchViewX>
+    <researchViewY>4.80</researchViewY>
+  </ResearchProjectDef>
+</Defs>

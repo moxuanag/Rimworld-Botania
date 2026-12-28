@@ -24,7 +24,7 @@ namespace Botania
         public float manaPerChange = 40f;
         public float maxManaPerGeneration = 900f;
         public int cellLifespan = 30;
-        public float poolRadius = 6f;
+        public float poolRadius = 6f; // 保留旧 XML 字段，产魔统一走花所在格的魔力网络。
         public string seedDefName = "Botania_FleshSeed";
         public string bedDefName = "Botania_FleshBed";
 
@@ -230,26 +230,17 @@ namespace Botania
                         }
                     }
 
-                    bool nextAlive = alive[index] ? (neighbours == 2 || neighbours == 3) : neighbours == 3;
-
-                    if (nextAlive)
-                    {
-                        age[index] = (byte)Math.Min(255, age[index] + 1);
-                        if (age[index] > Props.cellLifespan)
-                        {
-                            nextAlive = false; // 自然凋亡：算死亡，但不算「变化」付钱
-                            aged++;
-                        }
-                    }
-                    else
-                    {
-                        age[index] = 0;
-                    }
-
-                    if (!onBed[index])
+                    bool nextAlive = onBed[index] && (alive[index]
+                        ? neighbours == 2 || neighbours == 3
+                        : neighbours == 3);
+                    // 只有连续存活才继承年龄。空格、离开肉床和自然凋亡都应清零。
+                    int nextAge = alive[index] ? age[index] + 1 : 1;
+                    if (nextAlive && nextAge > Props.cellLifespan)
                     {
                         nextAlive = false;
+                        aged++;
                     }
+                    age[index] = nextAlive ? (byte)Math.Min(255, nextAge) : (byte)0;
                     next[index] = nextAlive;
                     if (!alive[index] && nextAlive)
                     {
@@ -295,11 +286,7 @@ namespace Botania
             if (paidChanges > 0)
             {
                 float amount = Math.Min(Props.maxManaPerGeneration, paidChanges * Props.manaPerChange);
-                CompManaStorage pool = FindPool();
-                if (pool != null)
-                {
-                    pool.AddMana(amount);
-                }
+                map.GetComponent<MapComponent_ManaNetwork>()?.SourceAt(origin)?.AddMana(amount);
             }
         }
 
@@ -327,24 +314,6 @@ namespace Botania
                     return;
                 }
             }
-        }
-
-        private CompManaStorage FindPool()
-        {
-            Map map = parent.Map;
-            if (map == null)
-            {
-                return null;
-            }
-            foreach (Thing thing in GenRadial.RadialDistinctThingsAround(parent.Position, map, Props.poolRadius, true))
-            {
-                CompManaStorage storage = thing.TryGetComp<CompManaStorage>();
-                if (storage != null && storage.AcceptsMana && !storage.IsFull)
-                {
-                    return storage;
-                }
-            }
-            return null;
         }
 
         // ---------- 界面 ----------

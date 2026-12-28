@@ -24,6 +24,10 @@
   <Botania_HealingAura.label>healing aura</Botania_HealingAura.label>
   <Botania_HealingAura.description>A gentle green light wraps the wounds; the body knits faster and gathers strength against disease. When the light fades, everything returns to normal.</Botania_HealingAura.description>
   <!-- ===== Boss Hediffs ===== -->
+  <Botania_StagChill.label>frost wave chill</Botania_StagChill.label>
+  <Botania_StagChill.description>The stag's icy wave has numbed the legs, briefly slowing movement.</Botania_StagChill.description>
+  <Botania_StagRoots.label>woodland snare</Botania_StagRoots.label>
+  <Botania_StagRoots.description>Roots pin the feet in place. Attacks are still possible.</Botania_StagRoots.description>
   <Botania_StagDread.label>stag's echo</Botania_StagDread.label>
   <Botania_StagDread.description>That call is still caught in the ears. The hands shake, the sights keep drifting, and even dodging has become clumsy.</Botania_StagDread.description>
   <Botania_StagFleet.label>woodland fleetness</Botania_StagFleet.label>

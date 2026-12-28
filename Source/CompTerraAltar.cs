@@ -262,7 +262,7 @@ namespace Botania
 
         /// <summary>
         /// 开工：pedestal 齐 → 料齐（WantsWork，与旧版检查顺序一致）→ 找源付款 → 扣料 → 计时。
-        /// 旧版付款细节：找源门槛是 cost − 0.5，找到后直接 DrainMana(cost)、抽到多少算多少（不校验实际抽到的量）。
+        /// 付款和检视共用框架的金额容差，避免重复减去容差。
         /// </summary>
         private bool TryStart()
         {
@@ -273,14 +273,10 @@ namespace Botania
                 Core.RefreshManaState();
                 return false;
             }
-            IManaSource source = Core.FindSource(DeviceProps.manaPerWork - DeviceProps.manaTolerance);
-            if (source == null)
+            if (!Core.TryPay(DeviceProps.manaPerWork))
             {
-                Core.SetHasMana(false);
                 return false;
             }
-            source.DrainMana(DeviceProps.manaPerWork);
-            Core.SetHasMana(true);
             DoWork(DeviceProps.workIntervalTicks);
             return true;
         }
@@ -462,8 +458,8 @@ namespace Botania
 
         private void FinishIngot()
         {
-            running = false;
-            progress = 0;
+            // 原料和魔力已在开工时扣除，放不下时留在完成状态，下次结算再试。
+            progress = Props.ticksPerIngot;
             Map map = Map;
             if (map == null || Props.product == null)
             {
@@ -474,8 +470,11 @@ namespace Botania
             {
                 center = parent.Position;
             }
-            Thing made = ThingMaker.MakeThing(Props.product);
-            GenPlace.TryPlaceThing(made, center, map, ThingPlaceMode.Near);
+            if (ManaTransmutation.TryPlaceProduct(Props.product, 1, center, map, out _))
+            {
+                running = false;
+                progress = 0;
+            }
         }
 
         public override string CompInspectStringExtra()
@@ -501,6 +500,10 @@ namespace Botania
             StringBuilder sb = new StringBuilder();
             if (running)
             {
+                if (progress >= Props.ticksPerIngot)
+                {
+                    return "Botania.Matter.NoSpace".Translate();
+                }
                 float pct = Props.ticksPerIngot <= 0 ? 1f
                     : progress / (float)Props.ticksPerIngot;
                 sb.Append("Botania.TerraAltarWorking".Translate(pct.ToStringPercent()));
@@ -522,11 +525,11 @@ namespace Botania
                 AppendHaulLine(sb);
                 return sb.ToString();
             }
-            IManaSource source = Core.FindSource(DeviceProps.manaPerWork - DeviceProps.manaTolerance);
+            IManaSource source = Core.FindSource(DeviceProps.manaPerWork);
             if (source == null)
             {
                 sb.Append("Botania.TerraAltarNoMana".Translate(
-                    DeviceProps.manaPerWork.ToString("F0"), DeviceProps.searchRadius.ToString("F0")));
+                    DeviceProps.manaPerWork.ToString("F0")));
                 AppendHaulLine(sb);
                 return sb.ToString();
             }

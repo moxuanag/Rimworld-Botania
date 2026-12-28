@@ -2,74 +2,56 @@ using System.Collections.Generic;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using Verse.AI;
 
 namespace Botania
 {
     /// <summary>
-    /// 泰拉 Boss：泰拉守望者（人形）。重装型。
-    ///
-    /// ============ 三个技能（覆盖控制 / 伤害 / 增益） ============
-    ///   大地之握 控制 + 伤害  范围定身 4 秒，同时掉血
-    ///   钢之壁   增益         护盾 400 + 减伤 50% + 反伤 25%
-    ///   崩地     伤害 + 控制  半径 8 格 80 伤害 + 击倒 2 秒
-    ///
-    /// ============ 设计意图 ============
-    /// 慢、厚、不追人。它的技能全是「你冲上来才吃到」：
-    ///   你贴脸打它 → 大地之握定住你 → 崩地砸下来 → 血量掉到一半它开钢之壁。
-    /// 破解方式：不要贴身，用远程在 6 格外磨；它移速只有 1.6，追不上你。
-    ///
-    /// ============ 这一版修掉的两个硬伤 ============
-    /// 一、大地之握原来用 statFactors MoveSpeed 0.02 定身。
-    ///     StatDef MoveSpeed 的 minValue = 0.15，会被 clamp 到 0.15，
-    ///     目标还能以 15% 速度挪 —— 等于没定住。
-    ///     改用 HediffComp_Rooted（每 tick pather.StopDead）。
-    ///
-    /// 二、钢之壁原来只有护盾，护盾打空就没了，等于一个血包。
-    ///     加 Botania_WardenBulwark（IncomingDamageFactor 0.5），
-    ///     护盾期间减伤一半，配合反伤形成「打得越狠自己越疼」的局面。
-    ///
-    /// 与 Pawn_GaiaBoss 的关系：独立实现，只复用 GaiaSkills 的静态工具。
-    /// 与 Pawn_ElfStag 的关系：状态机同构，但数值与技能完全不同（一慢一快、一厚一薄）。
+    /// 泰拉守望者使用自有的铳和大剑。武器跟随姿态切换，不占装备槽，也不会掉落给玩家。
+    /// 远程蓄力射击，敌人近身时挥剑四次再后跳。跳跃只位移，落点不造成伤害。
     /// </summary>
     public class Pawn_TerrasteelWarden : Pawn
     {
-        // ---------------- 存档字段 ----------------
-        private WardenSkill currentSkill = WardenSkill.None;
-        private int skillWarnUntil = -1;
-        private int skillActUntil = -1;
-        private bool skillApplied;
-        private List<IntVec3> skillCells = new List<IntVec3>();
-        private IntVec3 skillTarget = IntVec3.Invalid;
-        private List<int> skillCdUntil = new List<int> { 0, 0, 0, 0 };
-
-        /// <summary>护盾剩余量。</summary>
-        private float shield;
-        /// <summary>护盾消失时刻。</summary>
-        private int shieldUntil = -1;
-
         private Thing currentTarget;
         private int nextTargetScanTick = -1;
+        private WardenSkill currentSkill;
+        private IntVec3 aim = IntVec3.Invalid;
+        private IntVec3 leapOrigin = IntVec3.Invalid;
+        private List<IntVec3> skillCells = new List<IntVec3>();
+        private int resolveAt = -1;
+        private int nextShotTick = -1;
+        private int nextSlashTick = -1;
+        private int nextLeapTick = -1;
+        private int swings;
+        private bool bladeDrawn;
+        private int lastStrikeTick = -100;
+        private static Material gunMat;
+        private static Material bladeMat;
 
         private int Now => Find.TickManager.TicksGame;
-
-        private const int ActTicks = 30;
-
         public bool IsBusyCasting => currentSkill != WardenSkill.None;
         public Thing AITarget => currentTarget;
         public WardenSkill CurrentSkill => currentSkill;
-        public float Shield => shield;
-        public bool HasShield => shield > 0f && Now < shieldUntil;
-
-        // ================= 生命周期 =================
 
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
         {
             base.SpawnSetup(map, respawningAfterLoad);
-            if (skillCdUntil == null || skillCdUntil.Count < 4)
+            if (respawningAfterLoad)
             {
-                skillCdUntil = new List<int> { 0, 0, 0, 0 };
+                // 旧版破盾或读档时可能留下没有期限的钢之壁减伤。
+                HediffDef wall = DefDatabase<HediffDef>.GetNamedSilentFail("Botania_WardenBulwark");
+                Hediff stale = wall == null ? null : health?.hediffSet.GetFirstHediffOfDef(wall);
+                if (stale != null)
+                {
+                    health.RemoveHediff(stale);
+                }
             }
         }
+
+        public bool CanAttackFromHere(Thing target) =>
+            BossSkillGeometry.IsEnemy(this, target)
+            && Position.DistanceTo(target.Position) <= WardenSkills.GunRange
+            && GenSight.LineOfSightToThing(Position, target, Map, true);
 
         protected override void Tick()
         {
@@ -78,469 +60,314 @@ namespace Botania
             {
                 return;
             }
-            TickShield();
-            TickSkills();
-            TickCombat();
-        }
-
-        // ================= 护盾 =================
-
-        private void TickShield()
-        {
-            if (shield <= 0f)
+            if (Downed || stances?.stunner?.Stunned == true)
             {
-                return;
-            }
-            if (Now >= shieldUntil)
-            {
-                shield = 0f;
-                shieldUntil = -1;
-            }
-            // 护盾期间维持减伤 Hediff；护盾结束时摘掉
-            SyncBulwarkHediff();
-        }
-
-        /// <summary>
-        /// 护盾期间的减伤 Hediff 同步。
-        ///
-        /// 为什么用 Hediff 而不是在 PreApplyDamage 里手动乘 0.5：
-        ///   手动改 dinfo 只能覆盖「这个 Boss 自己受到的伤害」这一条路径，
-        ///   而 IncomingDamageFactor 是引擎统一读取的 stat，
-        ///   所有伤害来源（近战/远程/爆炸/燃烧）都会经过它，不会漏。
-        /// </summary>
-        private void SyncBulwarkHediff()
-        {
-            if (health == null)
-            {
-                return;
-            }
-            HediffDef def = DefDatabase<HediffDef>.GetNamedSilentFail(WardenSkills.WallHediffDef);
-            if (def == null)
-            {
-                return;
-            }
-            Hediff existing = health.hediffSet.GetFirstHediffOfDef(def);
-            bool want = HasShield;
-            if (want && existing == null)
-            {
-                Hediff h = HediffMaker.MakeHediff(def, this);
-                h.Severity = 1f;
-                health.AddHediff(h);
-            }
-            else if (!want && existing != null)
-            {
-                health.RemoveHediff(existing);
-            }
-        }
-
-        /// <summary>
-        /// 护盾吸收伤害 + 反伤。
-        /// 走 PreApplyDamage（和 Pawn_GaiaBoss 同一套），
-        /// 吸收掉的部分不落到血量上。
-        ///
-        /// 注意顺序：IncomingDamageFactor 的减伤由引擎在更早的阶段就乘好了，
-        /// 到这里 dinfo.Amount 已经是减半后的值，不需要再乘一次。
-        /// </summary>
-        public override void PreApplyDamage(ref DamageInfo dinfo, out bool absorbed)
-        {
-            base.PreApplyDamage(ref dinfo, out absorbed);
-            if (absorbed || shield <= 0f || Now >= shieldUntil)
-            {
-                return;
-            }
-            float incoming = dinfo.Amount;
-            if (incoming <= 0f)
-            {
-                return;
-            }
-            // 反伤：对攻击者造成一部分伤害
-            Thing instigator = dinfo.Instigator;
-            Pawn attacker = instigator as Pawn;
-            if (attacker != null && !attacker.Dead && attacker.Spawned)
-            {
-                float reflect = incoming * WardenSkills.WallReflectFactor;
-                if (reflect > 0.5f)
+                if (IsBusyCasting)
                 {
-                    attacker.TakeDamage(new DamageInfo(DamageDefOf.Blunt, reflect, 0.3f, -1f, this));
+                    EndSkill();
                 }
-            }
-            // 护盾扣减
-            float absorbedAmount = Mathf.Min(shield, incoming);
-            shield -= absorbedAmount;
-            if (shield <= 0f)
-            {
-                shield = 0f;
-                shieldUntil = -1;
-            }
-            // 全部吸收：本次伤害不落到血量
-            if (absorbedAmount >= incoming)
-            {
-                absorbed = true;
-                dinfo.SetAmount(0f);
-            }
-            else
-            {
-                dinfo.SetAmount(incoming - absorbedAmount);
-            }
-        }
-
-        // ================= 技能状态机 =================
-
-        private void TickSkills()
-        {
-            if (currentSkill != WardenSkill.None)
-            {
-                AdvanceSkill();
+                swings = 0;
                 return;
             }
-            TryPickSkill();
-        }
-
-        private void AdvanceSkill()
-        {
-            if (!skillApplied && Now >= skillWarnUntil)
+            if (currentSkill == WardenSkill.Leap)
             {
-                ApplySkillEffect(currentSkill, skillTarget);
-                skillApplied = true;
+                AdvanceLeap();
+                return;
             }
-            if (Now >= skillActUntil)
+
+            if (currentTarget != null && !BossSkillGeometry.IsEnemy(this, currentTarget))
             {
                 EndSkill();
+                nextTargetScanTick = Now;
             }
+            if (Now >= nextTargetScanTick && currentSkill != WardenSkill.Slash)
+            {
+                nextTargetScanTick = Now + 15;
+                currentTarget = BossSkillGeometry.FindNearestEnemy(this);
+            }
+
+            if (!CanAttackFromHere(currentTarget))
+            {
+                bladeDrawn = false;
+                swings = 0;
+                if (IsBusyCasting)
+                {
+                    EndSkill();
+                }
+                return;
+            }
+
+            bool close = Position.DistanceTo(currentTarget.Position) <= WardenSkills.MeleeRange;
+            if (close != bladeDrawn)
+            {
+                // 贴身打断瞄准；退出近战范围时不隔空补刀。
+                EndSkill();
+                bladeDrawn = close;
+                swings = 0;
+            }
+
+            if (IsBusyCasting)
+            {
+                rotationTracker?.FaceCell(aim);
+                if (Now >= resolveAt)
+                {
+                    ResolveAttack();
+                }
+                return;
+            }
+            rotationTracker?.FaceTarget(currentTarget);
+            if (close && swings >= WardenSkills.ComboLength)
+            {
+                TryBeginLeap(currentTarget.Position);
+                return;
+            }
+            if (Now < (close ? nextSlashTick : nextShotTick))
+            {
+                return;
+            }
+            BeginSkill(close ? WardenSkill.Slash : WardenSkill.Shoot, currentTarget.Position,
+                close ? WardenSkills.SlashWindup : WardenSkills.AimTicks);
+        }
+
+        private void BeginSkill(WardenSkill skill, IntVec3 target, int duration)
+        {
+            currentSkill = skill;
+            aim = target;
+            resolveAt = Now + duration;
+            skillCells = skill == WardenSkill.Leap
+                ? BossSkillGeometry.DiscCells(Map, target, 1.5f)
+                : BossSkillGeometry.Line(Position, target);
+            BossSkillGeometry.StopPursuit(this);
         }
 
         private void EndSkill()
         {
             currentSkill = WardenSkill.None;
-            skillApplied = false;
             skillCells.Clear();
-            skillTarget = IntVec3.Invalid;
-            skillWarnUntil = -1;
-            skillActUntil = -1;
+            resolveAt = -1;
+            leapOrigin = IntVec3.Invalid;
         }
 
-        private void BeginSkill(WardenSkill skill, IntVec3 target, int warnTicks)
-        {
-            currentSkill = skill;
-            skillTarget = target;
-            skillApplied = false;
-            skillWarnUntil = Now + warnTicks;
-            skillActUntil = skillWarnUntil + ActTicks;
-            skillCells = PreviewCellsFor(skill, target);
-        }
-
-        private List<IntVec3> PreviewCellsFor(WardenSkill skill, IntVec3 target)
-        {
-            switch (skill)
-            {
-                case WardenSkill.EarthGrip:
-                    return BossSkillGeometry.DiscCells(Map, Position, WardenSkills.GripRadius);
-                case WardenSkill.GroundShatter:
-                    return BossSkillGeometry.DiscCells(Map, Position, WardenSkills.ShatterRadius);
-                case WardenSkill.SteelWall:
-                    // 自身增益，不画范围
-                    return new List<IntVec3>();
-                default:
-                    return new List<IntVec3>();
-            }
-        }
-
-        /// <summary>
-        /// 技能选择。优先级：
-        ///   崩地（附近人多）→ 大地之握（有人贴脸）→ 钢之壁（血量低于一半）
-        ///
-        /// 为什么钢之壁排最后：
-        ///   它是防御性技能，只有血量真的低了才该开。
-        ///   如果排前面，满血时也会被触发，等于白送一个冷却。
-        ///
-        /// 为什么大地之握在崩地之后：
-        ///   崩地半径 8 格，覆盖大地之握的 6 格，且伤害高得多。
-        ///   人多时先崩地收益更大；人少（单挑）时才用定身拖住。
-        /// </summary>
-        private void TryPickSkill()
+        private void ResolveAttack()
         {
             Thing target = currentTarget;
-            if (target == null || target.Destroyed || !target.Spawned)
+            bool slash = currentSkill == WardenSkill.Slash;
+            EndSkill();
+            lastStrikeTick = Now;
+            if (!slash)
             {
+                // 朝预警位置发射真弹丸。允许侧移躲避，沿途掩体和护盾由原版处理。
+                nextShotTick = Now + WardenSkills.ShotInterval - WardenSkills.AimTicks;
+                if (!GenSight.LineOfSight(Position, aim, Map, true))
+                {
+                    return;
+                }
+                ThingDef bolt = DefDatabase<ThingDef>.GetNamed("Botania_TerrasteelBolt");
+                Projectile shot = (Projectile)GenSpawn.Spawn(bolt, Position, Map);
+                // 原版对仅指定格子的弹丸会再掷一次误伤概率。未躲开时按瞄准命中处理。
+                LocalTargetInfo destination = target.Position == aim
+                    ? new LocalTargetInfo(target) : new LocalTargetInfo(aim);
+                shot.Launch(this, destination, target, ProjectileHitFlags.All);
+                BossSkillFx.PlaySoundAt("Shot_ChargeRifle", this, 0.8f);
+                Vector3 muzzle = DrawPos + (aim.ToVector3Shifted() - Position.ToVector3Shifted()).normalized * 0.95f;
+                muzzle.z += 0.46f;
+                BossSkillFx.SpawnMote("Botania_Mote_TurretFlash", Map, muzzle, 0.85f);
                 return;
             }
-            float dist = target.Position.DistanceTo(Position);
-            int nearby = CountNearbyEnemies(WardenSkills.ShatterRadius);
 
-            // 1) 崩地：范围内有 2 个以上敌人
-            if (CdReady(WardenSkill.GroundShatter) && nearby >= 2)
+            nextSlashTick = Now + WardenSkills.SlashInterval - WardenSkills.SlashWindup;
+            swings++;
+            if (target.Position == aim)
             {
-                BeginSkill(WardenSkill.GroundShatter, Position, WardenSkills.ShatterWarn);
-                SetCd(WardenSkill.GroundShatter, WardenSkills.ShatterCd);
-                return;
+                BossSkillFx.PlaySoundAt("MeleeHit_Metal_Sharp", this);
+                target.TakeDamage(new DamageInfo(DamageDefOf.Cut, WardenSkills.SwordDamage,
+                    WardenSkills.SwordArmorPen, (aim - Position).AngleFlat, this,
+                    weapon: DefDatabase<ThingDef>.GetNamed("Botania_TerraBlade")));
             }
-
-            // 2) 大地之握：目标在握取半径内
-            if (CdReady(WardenSkill.EarthGrip) && dist <= WardenSkills.GripRadius)
+            if (Spawned && !Dead && !Downed && swings >= WardenSkills.ComboLength)
             {
-                BeginSkill(WardenSkill.EarthGrip, target.Position, WardenSkills.GripWarn);
-                SetCd(WardenSkill.EarthGrip, WardenSkills.GripCd);
-                return;
-            }
-
-            // 3) 钢之壁：血量低于 50% 且没护盾
-            if (CdReady(WardenSkill.SteelWall) && !HasShield && HealthBelowHalf())
-            {
-                BeginSkill(WardenSkill.SteelWall, Position, 0);
-                SetCd(WardenSkill.SteelWall, WardenSkills.WallCd);
-                return;
+                TryBeginLeap(aim);
             }
         }
 
-        private bool HealthBelowHalf()
+        private void TryBeginLeap(IntVec3 enemy)
         {
-            if (health == null)
+            // 冷却期间收剑，避免贴身时在同一个连段里继续砍出第五、第六刀。
+            if (Now < nextLeapTick)
+            {
+                return;
+            }
+            swings = 0;
+            IntVec3 landing = FindLanding(enemy);
+            if (!landing.IsValid)
+            {
+                // 密闭房间里没有合法落点，下一轮连斩后再试。
+                return;
+            }
+            leapOrigin = Position;
+            BeginSkill(WardenSkill.Leap, landing, WardenSkills.LeapWindup + WardenSkills.LeapFlight);
+        }
+
+        private IntVec3 FindLanding(IntVec3 enemy)
+        {
+            Vector3 away = (Position.ToVector3Shifted() - enemy.ToVector3Shifted()).normalized;
+            if (away.sqrMagnitude < 0.01f)
+            {
+                away = Vector3.forward;
+            }
+            // 先找正后方，再检查两侧；无十格空间时逐步缩短，绝不穿墙。
+            for (int distance = WardenSkills.LeapRange; distance >= 4; distance--)
+            {
+                for (int i = 0; i <= 8; i++)
+                {
+                    float degrees = ((i + 1) / 2) * (i % 2 == 0 ? 22.5f : -22.5f);
+                    Vector3 offset = away.RotatedBy(degrees) * distance;
+                    IntVec3 cell = Position + new IntVec3(Mathf.RoundToInt(offset.x), 0, Mathf.RoundToInt(offset.z));
+                    if (cell.DistanceTo(Position) <= WardenSkills.LeapRange && CanLand(cell))
+                    {
+                        return cell;
+                    }
+                }
+            }
+            return IntVec3.Invalid;
+        }
+
+        private bool CanLand(IntVec3 cell)
+        {
+            Map map = Map;
+            if (!cell.InBounds(map) || !cell.StandableBy(map, this) || cell.Fogged(map)
+                || cell.GetFirstPawn(map) != null || cell.GetDoor(map) != null
+                || !GenSight.LineOfSight(Position, cell, map, true)
+                || !this.CanReach(cell, PathEndMode.OnCell, Danger.Deadly))
             {
                 return false;
             }
-            float max = MaxHitPoints;
-            return max > 0f && health.summaryHealth.SummaryHealthPercent < 0.5f;
-        }
-
-        private void ApplySkillEffect(WardenSkill skill, IntVec3 target)
-        {
-            Map map = Map;
-            if (map == null)
+            foreach (Pawn pawn in map.mapPawns.AllPawnsSpawned)
             {
-                return;
-            }
-            switch (skill)
-            {
-                case WardenSkill.EarthGrip:
+                if (pawn.Position.DistanceTo(cell) <= 3f && BossSkillGeometry.IsEnemy(this, pawn))
                 {
-                    List<IntVec3> cells = BossSkillGeometry.DiscCells(map, Position, WardenSkills.GripRadius);
-                    GaiaSkills.DamagePawnsInCells(map, cells, DamageDefOf.Blunt,
-                        WardenSkills.GripDamage, this, WardenSkills.GripArmorPen);
-                    ApplyGripHediff(map, cells);
-                    break;
-                }
-                case WardenSkill.SteelWall:
-                {
-                    shield = WardenSkills.WallShield;
-                    shieldUntil = Now + WardenSkills.WallDuration;
-                    // 立刻挂减伤 Hediff，不等下一 tick
-                    SyncBulwarkHediff();
-                    break;
-                }
-                case WardenSkill.GroundShatter:
-                {
-                    List<IntVec3> cells = BossSkillGeometry.DiscCells(map, Position, WardenSkills.ShatterRadius);
-                    GaiaSkills.DamagePawnsInCells(map, cells, DamageDefOf.Blunt,
-                        WardenSkills.ShatterDamage, this, WardenSkills.ShatterArmorPen);
-                    // 击倒：给范围内敌对小人挂麻醉
-                    DownInCells(map, cells);
-                    break;
+                    return false;
                 }
             }
-        }
-
-        /// <summary>
-        /// 给范围内敌对小人挂定身 Hediff。
-        ///
-        /// 定身实现见 HediffComp_Rooted：每 tick pather.StopDead()，到点自己 RemoveHediff。
-        /// 不用 statFactors 压 MoveSpeed（minValue 0.15 会 clamp），
-        /// 也不用 capMods 压 Moving（会判定倒地）。
-        /// </summary>
-        private void ApplyGripHediff(Map map, List<IntVec3> cells)
-        {
-            HediffDef def = DefDatabase<HediffDef>.GetNamedSilentFail(WardenSkills.GripHediffDef);
-            if (def == null)
-            {
-                Log.ErrorOnce("[Botania] 找不到 HediffDef: " + WardenSkills.GripHediffDef, 7712002);
-                return;
-            }
-            BossSkillGeometry.ApplyHediffInCells(map, Faction, cells, def,
-                WardenSkills.GripRootTicks, WardenSkills.GripHediffDef);
-        }
-
-        /// <summary>
-        /// 崩地的击倒：让范围内敌对小人短暂倒地。
-        ///
-        /// 为什么用 HediffDefOf.Anesthetic：
-        ///   原版没有「强制倒地」的独立 HediffDef，麻醉（Anesthetic）就是原版
-        ///   让人倒地不起的机制（手术时用）。挂上 + 设短时长即可，
-        ///   倒地原因在健康面板里看得见，玩家能追溯。
-        ///
-        /// 与大地之握的区别：
-        ///   定身 = 不能动但能打（HediffComp_Rooted）
-        ///   击倒 = 不能动也不能打（Anesthetic）
-        ///   崩地用击倒，因为它伤害高；握用定身，因为它只是拖住。
-        /// </summary>
-        private void DownInCells(Map map, List<IntVec3> cells)
-        {
-            HediffDef def = HediffDefOf.Anesthetic;
-            if (def == null)
-            {
-                return;
-            }
-            HashSet<Pawn> seen = new HashSet<Pawn>();
-            for (int i = 0; i < cells.Count; i++)
-            {
-                List<Thing> things = cells[i].GetThingList(map);
-                for (int j = 0; j < things.Count; j++)
-                {
-                    Pawn p = things[j] as Pawn;
-                    if (p == null || p.Dead || p.Downed || !seen.Add(p))
-                    {
-                        continue;
-                    }
-                    if (p.Faction == null || !p.Faction.HostileTo(Faction))
-                    {
-                        continue;
-                    }
-                    if (p.health == null)
-                    {
-                        continue;
-                    }
-                    Hediff h = p.health.hediffSet.GetFirstHediffOfDef(def);
-                    if (h == null)
-                    {
-                        h = HediffMaker.MakeHediff(def, p);
-                        h.Severity = 1f;
-                        p.health.AddHediff(h);
-                    }
-                    else
-                    {
-                        h.Severity = 1f;
-                    }
-                    HediffComp_Disappears d = h.TryGetComp<HediffComp_Disappears>();
-                    if (d != null)
-                    {
-                        d.ticksToDisappear = WardenSkills.ShatterDownTicks;
-                    }
-                }
-            }
-        }
-
-        // ================= 索敌 =================
-
-        private void TickCombat()
-        {
-            if (Now >= nextTargetScanTick)
-            {
-                nextTargetScanTick = Now + 30;
-                currentTarget = FindNearestEnemy();
-            }
-        }
-
-        private Thing FindNearestEnemy()
-        {
-            Map map = Map;
-            if (map == null)
-            {
-                return null;
-            }
-            List<Thing> candidates = map.listerThings.ThingsInGroup(ThingRequestGroup.AttackTarget);
-            Thing best = null;
-            float bestDist = float.MaxValue;
-            for (int i = 0; i < candidates.Count; i++)
-            {
-                Thing th = candidates[i];
-                if (th == null || th == this || th.Destroyed || !th.Spawned)
-                {
-                    continue;
-                }
-                if (th.Faction == null || !th.Faction.HostileTo(Faction))
-                {
-                    continue;
-                }
-                if (th is Pawn p && p.Downed)
-                {
-                    continue;
-                }
-                float d = th.Position.DistanceTo(Position);
-                if (d > WardenSkills.MaxAggroRange)
-                {
-                    continue;
-                }
-                if (d < bestDist)
-                {
-                    bestDist = d;
-                    best = th;
-                }
-            }
-            return best;
-        }
-
-        private int CountNearbyEnemies(float radius)
-        {
-            Map map = Map;
-            if (map == null)
-            {
-                return 0;
-            }
-            IReadOnlyList<Pawn> pawns = map.mapPawns.AllPawnsSpawned;
-            int count = 0;
-            for (int i = 0; i < pawns.Count; i++)
-            {
-                Pawn p = pawns[i];
-                if (p == null || p.Dead || p.Downed)
-                {
-                    continue;
-                }
-                if (p.Faction == null || !p.Faction.HostileTo(Faction))
-                {
-                    continue;
-                }
-                if (p.Position.DistanceTo(Position) <= radius)
-                {
-                    count++;
-                }
-            }
-            return count;
-        }
-
-        // ================= 冷却 =================
-
-        private bool CdReady(WardenSkill skill)
-        {
-            int idx = (int)skill;
-            if (skillCdUntil == null || idx < 0 || idx >= skillCdUntil.Count)
-            {
-                return true;
-            }
-            return Now >= skillCdUntil[idx];
-        }
-
-        private void SetCd(WardenSkill skill, int ticks)
-        {
-            int idx = (int)skill;
-            if (skillCdUntil == null || idx < 0 || idx >= skillCdUntil.Count)
-            {
-                return;
-            }
-            skillCdUntil[idx] = Now + ticks;
-        }
-
-        // ================= 预警 =================
-
-        public bool TryGetTelegraph(out List<IntVec3> cells, out Color color)
-        {
-            cells = null;
-            color = Color.white;
-            if (currentSkill == WardenSkill.None || skillCells == null || skillCells.Count == 0)
-            {
-                return false;
-            }
-            color = Now < skillWarnUntil
-                ? new Color(1f, 0.55f, 0.15f, 0.55f)
-                : new Color(0.8f, 0.4f, 0.1f, 0.35f);
-            cells = skillCells;
             return true;
         }
 
-        // ================= 存档 =================
+        private void AdvanceLeap()
+        {
+            if (Position != leapOrigin || !aim.IsValid)
+            {
+                EndSkill();
+                return;
+            }
+            if (Now == resolveAt - WardenSkills.LeapFlight)
+            {
+                FleckMaker.ThrowDustPuff(Position, Map, 1.8f);
+            }
+            if (Now < resolveAt)
+            {
+                return;
+            }
+            IntVec3 landing = aim;
+            bool canLand = CanLand(landing);
+            EndSkill();
+            if (canLand)
+            {
+                Position = landing;
+                Notify_Teleported();
+                FleckMaker.ThrowDustPuff(Position, Map, 1.8f);
+                nextLeapTick = Now + WardenSkills.LeapCooldown;
+                bladeDrawn = false;
+                nextTargetScanTick = Now;
+            }
+            nextShotTick = Now + 15;
+        }
+
+        public bool TryGetTelegraph(out List<IntVec3> cells, out Color color)
+        {
+            cells = skillCells;
+            color = currentSkill == WardenSkill.Leap
+                ? new Color(0.4f, 1f, 0.85f, 0.85f)
+                : new Color(1f, 0.62f, 0.13f, 0.8f);
+            return IsBusyCasting && !Downed && cells.Count > 0;
+        }
+
+        public override void DynamicDrawPhaseAt(DrawPhase phase, Vector3 drawLoc, bool flip = false)
+        {
+            if (currentSkill == WardenSkill.Leap && leapOrigin.IsValid && aim.IsValid)
+            {
+                float t = Mathf.Clamp01(1f - (resolveAt - Now) / (float)WardenSkills.LeapFlight);
+                drawLoc += (aim - leapOrigin).ToVector3() * t;
+                drawLoc.z += 4f * 1.6f * t * (1f - t);
+            }
+            base.DynamicDrawPhaseAt(phase, drawLoc, flip);
+        }
+
+        protected override void DrawAt(Vector3 drawLoc, bool flip = false)
+        {
+            base.DrawAt(drawLoc, flip);
+            if (!Spawned || Dead || Downed || !BossSkillGeometry.IsEnemy(this, currentTarget))
+            {
+                return;
+            }
+            IntVec3 focus = currentSkill == WardenSkill.Shoot || currentSkill == WardenSkill.Slash
+                ? aim : currentTarget.Position;
+            Vector3 dir = (focus.ToVector3Shifted() - Position.ToVector3Shifted()).normalized;
+            if (dir.sqrMagnitude < 0.01f)
+            {
+                dir = Vector3.back;
+            }
+            float facing = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
+            bool left = dir.x < 0f;
+            float follow = Mathf.Clamp01(1f - (Now - lastStrikeTick) / 16f);
+            Vector3 hand = drawLoc;
+            hand.y = AltitudeLayer.MoteOverhead.AltitudeFor();
+            hand.z += 0.46f;
+            Mesh mesh = MeshPool.plane10;
+            Material mat;
+            float angle;
+            float size;
+            if (bladeDrawn)
+            {
+                bladeMat ??= MaterialPool.MatFrom("Things/Item/Equipment/WeaponMelee/Botania/TerrasteelSword", ShaderDatabase.Transparent);
+                mat = bladeMat;
+                size = 1.65f;
+                float windup = currentSkill == WardenSkill.Slash
+                    ? Mathf.Clamp01(1f - (resolveAt - Now) / (float)WardenSkills.SlashWindup) : 0f;
+                float swing = (left ? -1f : 1f) * (40f + 45f * windup - 110f * follow);
+                Vector3 axis = dir.RotatedBy(swing);
+                hand += axis * 0.54f;
+                angle = facing + swing - 36f;
+            }
+            else
+            {
+                gunMat ??= MaterialPool.MatFrom("Things/Item/Equipment/WeaponRanged/Botania/TerrasteelGun", ShaderDatabase.Transparent);
+                mat = gunMat;
+                size = 1.25f;
+                mesh = left ? MeshPool.plane10Flip : MeshPool.plane10;
+                hand += dir * (0.47f - 0.16f * follow);
+                angle = facing + (left ? 90f : -90f);
+            }
+            Matrix4x4 matrix = default;
+            matrix.SetTRS(hand, Quaternion.AngleAxis(angle, Vector3.up), new Vector3(size, 1f, size));
+            Graphics.DrawMesh(mesh, matrix, mat, 0);
+        }
 
         public override void ExposeData()
         {
             base.ExposeData();
             Scribe_References.Look(ref currentTarget, "wardenTarget");
             Scribe_Values.Look(ref nextTargetScanTick, "wardenNextScan", -1);
+            Scribe_Values.Look(ref currentSkill, "wardenAction", WardenSkill.None);
+            Scribe_Values.Look(ref aim, "wardenAim", IntVec3.Invalid);
+            Scribe_Values.Look(ref leapOrigin, "wardenLeapOrigin", IntVec3.Invalid);
+            Scribe_Collections.Look(ref skillCells, "wardenCells", LookMode.Value);
+            skillCells ??= new List<IntVec3>();
+            Scribe_Values.Look(ref resolveAt, "wardenResolveAt", -1);
+            Scribe_Values.Look(ref nextShotTick, "wardenNextShot", -1);
+            Scribe_Values.Look(ref nextSlashTick, "wardenNextSlash", -1);
+            Scribe_Values.Look(ref nextLeapTick, "wardenNextLeap", -1);
+            Scribe_Values.Look(ref swings, "wardenSwings");
+            Scribe_Values.Look(ref bladeDrawn, "wardenBlade");
             Scribe_Values.Look(ref wardenTalismanDropped, "wardenTalismanDropped", false);
         }
 

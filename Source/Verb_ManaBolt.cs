@@ -229,7 +229,7 @@ namespace Botania
             }
 
             float cost = weapon.Props.manaPerShot;
-            if (!weapon.TrySpend(cost))
+            if (!weapon.TrySpend(cost, out IManaSource payer, out float drained))
             {
                 // [T13] 魔力不够这一发：返回 false 让本次射击失败，并**结束当前工作**。
                 //
@@ -252,28 +252,24 @@ namespace Botania
                     // 充能工作会占住小人，避免「领任务→放弃→再领」的每 tick 抖动
                     // （工作分配器不看魔力，见 JobDriver_RechargeWand 的类注释）。
                     // 征召模式下这里返回 false，保持原行为：小人改用近战砸。
-                    if (JobDriver_RechargeWand.ShouldRechargeInsteadOfGivingUp(caster, weapon))
+                    if (JobDriver_RechargeWand.ShouldRechargeInsteadOfGivingUp(caster, weapon, out IntVec3 cell))
                     {
-                        IntVec3 cell = JobDriver_RechargeWand.FindClosestRechargeCell(caster, weapon);
-                        if (cell.IsValid)
-                        {
-                            Job recharge = JobMaker.MakeJob(BotaniaJobDefOf.Botania_RechargeWand, cell);
-                            caster.jobs.StartJob(
-                                recharge,
-                                JobCondition.InterruptForced,
-                                null,
-                                resumeCurJobAfterwards: false,
-                                cancelBusyStances: true,
-                                null,
-                                null,
-                                fromQueue: false,
-                                canReturnCurJobToPool: false,
-                                keepCarryingThingOverride: null,
-                                continueSleeping: false,
-                                addToJobsThisTick: false);
-                            BotaniaDebug.Log($"[Botania] {caster.LabelShort} 法杖没魔，转去 {cell} 充能");
-                            return false;
-                        }
+                        Job recharge = JobMaker.MakeJob(BotaniaJobDefOf.Botania_RechargeWand, cell);
+                        caster.jobs.StartJob(
+                            recharge,
+                            JobCondition.InterruptForced,
+                            null,
+                            resumeCurJobAfterwards: false,
+                            cancelBusyStances: true,
+                            null,
+                            null,
+                            fromQueue: false,
+                            canReturnCurJobToPool: false,
+                            keepCarryingThingOverride: null,
+                            continueSleeping: false,
+                            addToJobsThisTick: false);
+                        BotaniaDebug.Log($"[Botania] {caster.LabelShort} 法杖没魔，转去 {cell} 充能");
+                        return false;
                     }
                     caster.jobs.EndCurrentJob(JobCondition.Incompletable);
                 }
@@ -283,8 +279,8 @@ namespace Botania
             bool fired = base.TryCastShot();
             if (!fired)
             {
-                // 没真正打出去就把魔力退回去，避免白扣
-                weapon.AddMana(cost);
+                // 由网络支付时退回网络；杖已满也不丢魔力。
+                payer?.AddMana(drained);
             }
             return fired;
         }

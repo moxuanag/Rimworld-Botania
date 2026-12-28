@@ -60,7 +60,6 @@ namespace Botania
         public const float WorldSoulDamage = 90f;
         public const int WorldSoulStunTicks = 120;
 
-        // 世界之跃（突进）：先蓄力 45 tick，在落点显示轮廓，然后瞬移
         // ---- 世界之跃（技能形态）----
         public const int LeapSkillCooldown = 900;    // 15 秒
         public const float LeapSkillRange = 30f;     // 30 格
@@ -68,11 +67,6 @@ namespace Botania
         public const float LeapExplosionRadius = 1.5f;  // 3x3
         public const int LeapExplosionDamage = 7;
         public const int LeapSilenceTicks = 300;     // 兜底突进后沉默 5 秒
-
-        public const int LeapWarn = 45;
-        public const float LeapImpactRadius = 2.2f;
-        public const int LeapImpactDamage = 12;
-        public const int LeapKnockback = 2;
 
         // ---- 几何 ----
 
@@ -169,8 +163,8 @@ namespace Botania
             List<IntVec3> cells = new List<IntVec3>();
             Map map = boss.Map;
             IntVec3 origin = boss.Position;
-            Vector3 from = origin.ToVector3().Yto0();
-            Vector3 to = target.ToVector3().Yto0();
+            Vector3 from = origin.ToVector3Shifted().Yto0();
+            Vector3 to = target.ToVector3Shifted().Yto0();
             Vector3 dir = (to - from);
             if (dir.magnitude <= 0.01f)
             {
@@ -184,7 +178,7 @@ namespace Botania
                 {
                     Vector3 p = from + dir * d + perp * w;
                     IntVec3 c = p.ToIntVec3();
-                    if (!c.InBounds(map) || cells.Contains(c))
+                    if (c == origin || !c.InBounds(map) || cells.Contains(c))
                     {
                         continue;
                     }
@@ -251,7 +245,9 @@ namespace Botania
         public static void DamageHostileThingsInCells(Map map, Faction bossFaction, List<IntVec3> cells,
             DamageDef def, float amount, Thing instigator, float armorPen, bool knockback, IntVec3 from)
         {
+            // 伤害和击退都会修改格子里的列表，先收集再结算。
             HashSet<Thing> hit = new HashSet<Thing>();
+            List<Thing> targets = new List<Thing>();
             for (int i = 0; i < cells.Count; i++)
             {
                 List<Thing> things = cells[i].GetThingList(map);
@@ -271,12 +267,15 @@ namespace Botania
                     {
                         continue;
                     }
-                    th.TakeDamage(new DamageInfo(def, amount, armorPen, -1f, instigator));
-                    if (knockback && th is Pawn p2 && !p2.Dead)
-                    {
-                        Knockback(p2, from, EarthWrathKnockback);
-                    }
+                    targets.Add(th);
                 }
+            }
+            foreach (Thing th in targets)
+            {
+                if (!th.Spawned || th.Map != map) continue;
+                th.TakeDamage(new DamageInfo(def, amount, armorPen, -1f, instigator));
+                if (knockback && th is Pawn p2 && p2.Spawned && !p2.Dead)
+                    Knockback(p2, from, EarthWrathKnockback);
             }
         }
 
@@ -293,22 +292,32 @@ namespace Botania
             {
                 dir = IntVec3.North;
             }
+            Vector3 step = dir.ToVector3().Yto0().normalized;
             IntVec3 best = p.Position;
             for (int i = 1; i <= cells; i++)
             {
-                IntVec3 next = p.Position + dir * i;
-                if (!next.InBounds(map) || !next.Walkable(map))
+                // 原来将整段施法距离乘以格数，导致远处目标被击飞十几格甚至穿墙。
+                IntVec3 next = p.Position + new IntVec3(Mathf.RoundToInt(step.x * i), 0,
+                    Mathf.RoundToInt(step.z * i));
+                if (next == best) continue;
+                if (!CanPushInto(next, map, p) || next.GetFirstPawn(map) != null)
                 {
                     break;
                 }
+                if (next.x != best.x && next.z != best.z
+                    && (!CanPushInto(new IntVec3(next.x, 0, best.z), map, p)
+                        || !CanPushInto(new IntVec3(best.x, 0, next.z), map, p))) break;
                 best = next;
             }
             if (best != p.Position)
             {
                 p.Position = best;
-                p.pather?.StopDead();
+                p.Notify_Teleported();
             }
         }
+
+        private static bool CanPushInto(IntVec3 cell, Map map, Pawn pawn) =>
+            cell.InBounds(map) && cell.WalkableBy(map, pawn) && cell.GetDoor(map)?.Open != false;
 
         /// <summary>点燃目标（如果有火）。</summary>
         public static void TryIgnite(Pawn p, float chance)

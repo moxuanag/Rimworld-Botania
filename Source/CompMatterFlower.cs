@@ -395,59 +395,15 @@ namespace Botania
                 return;
             }
 
-            // M5.4 先尝试把 count 个材料全部放到中心格附近（squareRadius 2）；
-            // 有一个放不下就回收已生成的，提示 NoSpace，不扣魔力。
-            IntVec3 center = CenterCell;
-            List<Thing> placed = new List<Thing>(count);
-            bool allPlaced = true;
-            for (int i = 0; i < count; i++)
+            if (!ManaTransmutation.TryPlaceProduct(material, count, CenterCell, map, out var placed, squareRadius: 2))
             {
-                Thing thing = ThingMaker.MakeThing(material, null);
-                if (thing == null)
-                {
-                    allPlaced = false;
-                    break;
-                }
-                // 一件一件放：近邻模式会自动并进已有同类堆叠，避免一次生成 75 个单件。
-                thing.stackCount = 1;
-                if (GenPlace.TryPlaceThing(thing, center, map, ThingPlaceMode.Near, squareRadius: 2))
-                {
-                    placed.Add(thing);
-                }
-                else
-                {
-                    thing.Destroy();
-                    allPlaced = false;
-                    break;
-                }
-            }
-
-            if (!allPlaced)
-            {
-                for (int i = 0; i < placed.Count; i++)
-                {
-                    Thing t = placed[i];
-                    // 叠进老堆叠的会被自动销毁，这里只清还在场上的
-                    if (t != null && !t.Destroyed)
-                    {
-                        t.Destroy();
-                    }
-                }
                 Messages.Message("Botania.Matter.NoSpace".Translate(), MessageTypeDefOf.RejectInput, false);
                 return;
             }
 
-            // M5.3 产物已全部落地，现在才真正扣魔力（凑不够一分不扣）
             if (!Core.TryPay(cost))
             {
-                for (int i = 0; i < placed.Count; i++)
-                {
-                    Thing t = placed[i];
-                    if (t != null && !t.Destroyed)
-                    {
-                        t.Destroy();
-                    }
-                }
+                ManaTransmutation.UndoPlacement(placed);
                 Messages.Message("Botania.Matter.NoMana".Translate(cost.ToString("F0")), MessageTypeDefOf.RejectInput, false);
             }
         }

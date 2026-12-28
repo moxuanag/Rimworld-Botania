@@ -63,14 +63,53 @@ namespace Botania
                 return false;
             }
 
-            IntVec3 cell = input.PositionHeld;
-            Map map = input.Map;
+            if (!TryPlaceProduct(rule.toDef, count, input.PositionHeld, input.Map, out _))
+            {
+                return false;
+            }
             input.SplitOff(count).Destroy(DestroyMode.Vanish);
-
-            Thing output = ThingMaker.MakeThing(rule.toDef, null);
-            output.stackCount = count;
-            GenPlace.TryPlaceThing(output, cell, map, ThingPlaceMode.Near);
             return true;
+        }
+
+        /// <summary>
+        /// Near 可能把部分产物并入旧堆后才返回 false。按引擎回调记录实际接收的堆与增量，
+        /// 这样落地或付款失败时只撤回本次新增的部分，不丢原料，也不白送成品。
+        /// </summary>
+        internal static bool TryPlaceProduct(ThingDef def, int count, IntVec3 cell, Map map,
+            out List<(Thing stack, int added)> placed, int squareRadius = 1)
+        {
+            var changes = new List<(Thing stack, int added)>();
+            placed = changes;
+            while (count > 0)
+            {
+                Thing output = ThingMaker.MakeThing(def);
+                int batch = Math.Min(count, Math.Max(1, def.stackLimit));
+                output.stackCount = batch;
+                if (!GenPlace.TryPlaceThing(output, cell, map, ThingPlaceMode.Near,
+                    placedAction: (stack, added) => changes.Add((stack, added)), squareRadius: squareRadius))
+                {
+                    if (!output.Destroyed && !output.Spawned)
+                    {
+                        output.Destroy(DestroyMode.Vanish);
+                    }
+                    UndoPlacement(changes);
+                    return false;
+                }
+                count -= batch;
+            }
+            return true;
+        }
+
+        internal static void UndoPlacement(List<(Thing stack, int added)> placed)
+        {
+            for (int i = placed.Count - 1; i >= 0; i--)
+            {
+                var (stack, added) = placed[i];
+                if (!stack.Destroyed && added > 0)
+                {
+                    stack.SplitOff(Math.Min(added, stack.stackCount)).Destroy(DestroyMode.Vanish);
+                }
+            }
         }
     }
 }

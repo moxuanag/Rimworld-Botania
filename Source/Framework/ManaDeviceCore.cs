@@ -215,6 +215,14 @@ namespace Botania
         /// </summary>
         public bool TryPay(float amount)
         {
+            return TryPay(amount, out _, out _);
+        }
+
+        /// <summary>记录实际付款来源和金额，转化失败时退回原网络。</summary>
+        internal bool TryPay(float amount, out IManaSource source, out float drained)
+        {
+            source = null;
+            drained = 0f;
             Thing parent = Parent;
             if (parent == null || parent.Map == null)
             {
@@ -226,12 +234,17 @@ namespace Botania
                 HasMana = true;
                 return true;
             }
-            IManaSource source = FindSource(amount);
+            source = FindSource(amount);
             bool paid = false;
             if (source != null && source.ManaAmount + props.ManaTolerance >= amount)
             {
-                float drained = source.DrainMana(amount);
+                drained = source.DrainMana(amount);
                 paid = drained >= amount - props.ManaTolerance;
+                if (!paid)
+                {
+                    source.AddMana(drained);
+                    drained = 0f;
+                }
             }
             HasMana = paid;
             return paid;
@@ -307,8 +320,13 @@ namespace Botania
         /// </summary>
         public void ScheduleNext(bool worked)
         {
+            ScheduleNext(worked, 1);
+        }
+
+        internal void ScheduleNext(bool worked, int minimumInterval)
+        {
             nextWorkTick = Find.TickManager.TicksGame
-                + (worked ? props.WorkIntervalTicks : props.RetryIntervalTicks);
+                + Math.Max(minimumInterval, worked ? props.WorkIntervalTicks : props.RetryIntervalTicks);
         }
 
         /// <summary>通用提示文案。</summary>
