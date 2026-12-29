@@ -98,9 +98,8 @@
           <texPath>Things/Pawn/Botania/ElfStag</texPath>
           <graphicClass>Graphic_Multi</graphicClass>
           <drawSize>2.4</drawSize>
-          <!-- 三向沿用原版动物的无蹄弧形下沿，最低点统一在 y=200/256。
-               为使下沿落在格子中心，上移 (200-128) × 2.4/256 = 0.675 格。 -->
-          <drawOffset>(0, 0, 0.68)</drawOffset>
+          <!-- 三向弧形下沿 y=200/256，对齐占格南沿。偏移 (200-128) × 2.4/256 - 0.5 ≈ 0.18 格。 -->
+          <drawOffset>(0, 0, 0.18)</drawOffset>
           <shadowData>
             <volume>(0.7, 0.9, 0.7)</volume>
           </shadowData>
@@ -183,9 +182,8 @@
           <texPath>Things/Pawn/Botania/TerrasteelWarden</texPath>
           <graphicClass>Graphic_Multi</graphicClass>
           <drawSize>1.8</drawSize>
-          <!-- 三向护靴底沿统一在 y=200/256。偏移 (200-128) × 1.8/256 ≈ 0.51 格，
-               阴影横跨双靴，降低投影高度，转身与后跳落地沿用同一接地点。 -->
-          <drawOffset>(0, 0, 0.51)</drawOffset>
+          <!-- 三向靴底 y=200/256，对齐占格南沿。偏移 (200-128) × 1.8/256 - 0.5 ≈ 0.01 格。 -->
+          <drawOffset>(0, 0, 0.01)</drawOffset>
           <shadowData>
             <volume>(0.78, 0.38, 0.5)</volume>
           </shadowData>

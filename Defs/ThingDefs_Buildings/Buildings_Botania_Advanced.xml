@@ -76,20 +76,14 @@
         <maxManaPerSecond>60</maxManaPerSecond>
         <baseTemperature>40</baseTemperature>
         <manaPerFuel>2000</manaPerFuel>
-        <radius>6</radius>
         <overheatThreshold>150</overheatThreshold>
         <damagePerDegree>0.04</damagePerDegree>
         <ignitionThreshold>195</ignitionThreshold>
         <igniteChancePerSecond>0.01</igniteChancePerSecond>
       </li>
-      <!-- 产出的魔力要送到 6 格内的魔力池；选中/放置时画出这圈 -->
-      <li Class="Botania.CompProperties_RadiusRing">
-        <radius>6</radius>
-      </li>
     </comps>
     <placeWorkers>
       <li>Botania.PlaceWorker_FurnaceSpacing</li>
-      <li>Botania.PlaceWorker_RadiusFromComp</li>
     </placeWorkers>
     <terrainAffordanceNeeded>Medium</terrainAffordanceNeeded>
     <designationCategory>Botania</designationCategory>
@@ -148,7 +142,6 @@
       <li Class="Botania.CompProperties_ManaStormBloom">
         <bufferCapacity>2400</bufferCapacity>
         <manaPerWattDay>200</manaPerWattDay>
-        <radius>6</radius>
       </li>
       <!-- 短路吸收半径 15 格：和 CompManaStormBloom.AbsorbRadius 必须一致 -->
       <li Class="Botania.CompProperties_RadiusRing">
@@ -217,7 +210,6 @@
         <manaPerPawnSecond>6</manaPerPawnSecond>
         <hediffDef>Botania_MindSiphoned</hediffDef>
         <thoughtDef>Botania_ThoughtSiphoned</thoughtDef>
-        <radius>6</radius>
       </li>
       <!-- 选中时显示影响范围 -->
       <li Class="Botania.CompProperties_RadiusRing">

@@ -23,7 +23,7 @@ namespace Botania
             }
 
             // 连射时错开相邻数字。显示零甲入射伤害，不依赖开发者开关和游戏时钟。
-            Vector3 pos = DrawPos;
+            Vector3 pos = DrawPos + BossSkillFx.BodyOffset(this);
             pos.x += (textColumn - 1) * 0.32f;
             textColumn = (textColumn + 1) % 3;
             MoteMaker.ThrowText(pos, Map, dinfo.Amount.ToString("0.##"), Color.white, 1f);

@@ -52,18 +52,11 @@
     <comps>
       <li Class="Botania.CompProperties_ManaPassiveFlower">
         <manaPerSecond>8</manaPerSecond>
-        <radius>6</radius>
         <dayOnly>true</dayOnly>
         <nightOnly>false</nightOnly>
         <witherDays>15</witherDays>
       </li>
-      <li Class="Botania.CompProperties_RadiusRing">
-        <radius>6</radius>
-      </li>
     </comps>
-    <placeWorkers>
-      <li>Botania.PlaceWorker_RadiusFromComp</li>
-    </placeWorkers>
     <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
     <designationCategory>Botania</designationCategory>
     <thingCategories>
@@ -120,18 +113,11 @@
     <comps>
       <li Class="Botania.CompProperties_ManaPassiveFlower">
         <manaPerSecond>4</manaPerSecond>
-        <radius>6</radius>
         <dayOnly>false</dayOnly>
         <nightOnly>true</nightOnly>
         <witherDays>15</witherDays>
       </li>
-      <li Class="Botania.CompProperties_RadiusRing">
-        <radius>6</radius>
-      </li>
     </comps>
-    <placeWorkers>
-      <li>Botania.PlaceWorker_RadiusFromComp</li>
-    </placeWorkers>
     <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
     <designationCategory>Botania</designationCategory>
     <thingCategories>

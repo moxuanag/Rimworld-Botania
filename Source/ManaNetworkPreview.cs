@@ -25,8 +25,7 @@ namespace Botania
     /// 而不是 <c>from</c> 那个节点自己的半径 —— 魔力池半径 7、中继塔 11，
     /// 用 11 去搜池子的邻居会连出一堆实际连不上的节点。
     ///
-    /// 此处只预演能扩展网络的节点。产能花直接查询落点所在的现有分量，
-    /// 由 <see cref="PlaceWorker_ManaProducerNetwork"/> 单独预览。
+    /// 只预演能扩展网络的节点。产能花接入所在格的网络，放置时仅显示自身的工作范围。
     /// </summary>
     public static class ManaNetworkPreview
     {

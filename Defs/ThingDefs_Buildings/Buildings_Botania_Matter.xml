@@ -16,6 +16,7 @@
 
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_MatterFlower</defName>
+    <uiIconPath>Things/Building/Botania/MatterFlower_MenuIcon</uiIconPath>
     <designatorDropdown>Botania_ManaFlowers</designatorDropdown>
     <label>造物花</label>
     <description>一朵只凭魔力造物的花。她原是林间一朵普通的神秘花，看惯了仓库里的东西堆满又搬空，便好奇一件东西到底是由什么做成的。于是她学会了照着摆到面前的东西临摹出形状，再把它完整地交回来。随着对魔法的不断深入，她会一次交回更多。

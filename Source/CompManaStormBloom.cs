@@ -22,11 +22,9 @@ namespace Botania
             compClass = typeof(CompManaStormBloom);
 
             // 每秒向网络结算一次，旧存档里叫 manaBuffer。
-            radius = 6f;
             settleIntervalTicks = 60;
             // 用产能框架实际读写的同一字段，避免面板显示 2400、实际容量却为 0。
             bufferCapacity = 2400f;
-            feedRelays = false;
             saveKeyPrefix = "botaniaStormBloom";
             legacyBufferKey = "manaBuffer";
         }

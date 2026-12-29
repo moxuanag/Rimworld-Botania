@@ -87,8 +87,8 @@
           <texPath>Things/Pawn/Botania/GaiaWorldSoul</texPath>
           <graphicClass>Graphic_Multi</graphicClass>
           <drawSize>4</drawSize>
-          <!-- 三向根尖统一在 y=229。上移 (229-128) × 4 / 256 格，根尖对齐落点。 -->
-          <drawOffset>(0, 0, 1.58)</drawOffset>
+          <!-- 三向根尖 y=229/256，对齐占格南沿。偏移 (229-128) × 4/256 - 0.5 ≈ 1.08 格。 -->
+          <drawOffset>(0, 0, 1.08)</drawOffset>
           <shadowData>
             <volume>(1.1, 1.5, 1.1)</volume>
           </shadowData>

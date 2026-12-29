@@ -36,10 +36,8 @@ namespace Botania
             compClass = typeof(CompManaPassiveFlower);
 
             // 每秒直接向所在网络结算，无缓冲。
-            radius = 6f;
             settleIntervalTicks = 60;
             bufferCapacity = 0f;
-            feedRelays = false;
             saveKeyPrefix = "botaniaPassiveFlower";
             inspectWorkingKey = "Botania.PassiveFlowerWorking";
             inspectNoPoolKey = "Botania.PassiveFlowerNoPool";

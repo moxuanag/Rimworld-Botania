@@ -12,7 +12,7 @@
   <Botania.FluxfieldDemand>电网需求：{0} W</Botania.FluxfieldDemand>
   <Botania.FluxfieldManaCost>消耗：{0} 魔力/秒</Botania.FluxfieldManaCost>
   <Botania.TransmuterWorking>正在转化相邻的材料</Botania.TransmuterWorking>
-  <Botania.TransmuterSlow>附近没有可用魔力网络，转化速度降至 1/{0}</Botania.TransmuterSlow>
+  <Botania.TransmuterSlow>魔力网络供魔不足，转化速度降至 1/{0}</Botania.TransmuterSlow>
   <Botania.TransmuterNoInput>相邻没有可转化的木头或石砖</Botania.TransmuterNoInput>
   <Botania.TransmuterDisabled>转化已关闭</Botania.TransmuterDisabled>
   <Botania.WandBloomLabel>绽花</Botania.WandBloomLabel>
@@ -231,7 +231,7 @@
     <Botania.DeviceWorking>设备：正在消耗魔力运转</Botania.DeviceWorking>
     <Botania.DeviceNoMana>设备：附近没有可用魔力，已停工</Botania.DeviceNoMana>
     <Botania.ProducerWorking>已接入魔力网络，可接收魔力</Botania.ProducerWorking>
-    <Botania.ProducerNoPool>未接入魔力网络，请检查魔力池或中继塔的覆盖范围</Botania.ProducerNoPool>
+    <Botania.ProducerNoPool>未接入魔力网络</Botania.ProducerNoPool>
     <Botania.ProducerNetworkFull>已接入魔力网络，储存空间已满</Botania.ProducerNetworkFull>
     <Botania.ProducerStored>缓存：{0} / {1} 魔力</Botania.ProducerStored>
     <Botania.DevBld.Title>植物魔法建筑</Botania.DevBld.Title>

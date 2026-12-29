@@ -27,10 +27,8 @@ namespace Botania
             compClass = typeof(CompManaFlower);
 
             inspectNoPoolKey = "Botania.FlowerNoPool";
-            radius = 6f;
             settleIntervalTicks = 60;
             bufferCapacity = 0f;
-            feedRelays = false;
             saveKeyPrefix = "botaniaManaFlower";
         }
 

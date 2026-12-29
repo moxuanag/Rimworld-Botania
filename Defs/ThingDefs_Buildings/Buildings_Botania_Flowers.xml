@@ -59,7 +59,6 @@
         <fatigueSeverity>0.25</fatigueSeverity>
         <hediffDef>Botania_WorkFatigue</hediffDef>
         <thoughtDef>Botania_WorkFatigueThought</thoughtDef>
-        <radius>6</radius>
       </li>
       <li Class="Botania.CompProperties_RadiusRing">
         <radius>8</radius>

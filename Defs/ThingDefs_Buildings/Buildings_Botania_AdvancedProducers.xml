@@ -34,7 +34,6 @@
     </building>
     <placeWorkers>
       <li>Botania.PlaceWorker_RadiusFromComp</li>
-      <li>Botania.PlaceWorker_ManaProducerNetwork</li>
     </placeWorkers>
     <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
     <designationCategory>Botania</designationCategory>

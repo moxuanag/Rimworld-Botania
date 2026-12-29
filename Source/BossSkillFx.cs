@@ -25,6 +25,11 @@ namespace Botania
     /// </summary>
     public static class BossSkillFx
     {
+        // 这些单位共用 Animal 身体节点。手绘附件按同一朝向读取身体偏移，
+        // 地面预警、判定和原版阴影仍用原始格坐标。
+        internal static Vector3 BodyOffset(Pawn pawn) =>
+            pawn.ageTracker.CurKindLifeStage.bodyGraphicData.DrawOffsetForRot(pawn.Rotation);
+
         /// <summary>
         /// 在指定位置播一次音效（带距离衰减）。
         ///

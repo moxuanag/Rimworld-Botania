@@ -4,9 +4,10 @@
   <!-- ============================================================
        炮塔型功能花（0.8.5）
 
-       两朵都不需要人操作、不吃电、不吃弹药：
+       三朵都不需要人操作、不吃电、不吃弹药：
          荆棘钟花 —— 五连射速射炮，每轮连射消耗魔力
          爆萼花   —— 高抛高爆迫击炮，每发消耗魔力
+         远古陨击花 —— 召唤陨石，每发消耗魔力
 
        实现要点（见 Source/Framework/ManaTurretCore.cs）：
          · thingClass 用 Botania.Building_ManaTurretGun，在连射起手处付费
@@ -14,6 +15,8 @@
          · 不挂 CompPowerTrader → 永远"有电"
          · 不挂 CompRefuelable / CompChangeableProjectile → 魔力即弹药，无需装填
          · 顶部炮塔贴图由 building/turretTopDrawSize 控制，随目标旋转（这就是瞄准动画）
+         · 炮口沿正右方，特效距离 = 贴图中心到炮口的像素数 × turretTopDrawSize / 画布宽度
+         · 建造菜单的合成图仅用于图标，地图上底座和花头继续分层绘制
        ============================================================ -->
 
   <ThingDef ParentName="BuildingBase" Abstract="True" Name="Botania_BaseTurretFlower">
@@ -63,6 +66,7 @@
        ============================================================ -->
   <ThingDef ParentName="Botania_BaseTurretFlower">
     <defName>Botania_Thornbell</defName>
+    <uiIconPath>Things/Building/Botania/Thornbell_MenuIcon</uiIconPath>
     <designatorDropdown>Botania_DefenseFlowers</designatorDropdown>
     <designationCategory>Botania</designationCategory>
     <label>荆棘钟花</label>
@@ -92,7 +96,7 @@
         <noManaRetryTicks>120</noManaRetryTicks>
         <muzzleFlashMote>Botania_Mote_TurretFlash</muzzleFlashMote>
         <muzzleFlashSize>0.9</muzzleFlashSize>
-        <muzzleForwardOffset>0.55</muzzleForwardOffset>
+        <muzzleForwardOffset>0.43</muzzleForwardOffset>
         <launchSmokeMote>Botania_Mote_TurretManaSpark</launchSmokeMote>
         <launchSmokeSize>1.0</launchSmokeSize>
         <forcedTargetAllowed>true</forcedTargetAllowed>
@@ -122,6 +126,7 @@
        ============================================================ -->
   <ThingDef ParentName="Botania_BaseTurretFlower">
     <defName>Botania_Blastcalyx</defName>
+    <uiIconPath>Things/Building/Botania/Blastcalyx_MenuIcon</uiIconPath>
     <designatorDropdown>Botania_DefenseFlowers</designatorDropdown>
     <designationCategory>Botania</designationCategory>
     <label>爆萼花</label>
@@ -160,7 +165,7 @@
         <noManaRetryTicks>300</noManaRetryTicks>
         <muzzleFlashMote>Botania_Mote_TurretBlastFlash</muzzleFlashMote>
         <muzzleFlashSize>1.6</muzzleFlashSize>
-        <muzzleForwardOffset>1.0</muzzleForwardOffset>
+        <muzzleForwardOffset>0.844</muzzleForwardOffset>
         <launchSmokeMote>Botania_Mote_TurretBlastSmoke</launchSmokeMote>
         <launchSmokeSize>1.8</launchSmokeSize>
         <forcedTargetAllowed>true</forcedTargetAllowed>
@@ -184,6 +189,7 @@
        伤害 275 / 爆炸半径 9.5（反物质弹头的一半伤害，半径按 0.9.2 定案放大）。 -->
   <ThingDef ParentName="Botania_BaseTurretFlower">
     <defName>Botania_AncientStarfall</defName>
+    <uiIconPath>Things/Building/Botania/AncientStarfall_MenuIcon</uiIconPath>
     <designatorDropdown>Botania_DefenseFlowers</designatorDropdown>
     <designationCategory>Botania</designationCategory>
     <label>远古陨击花</label>
@@ -222,7 +228,7 @@
         <noManaRetryTicks>300</noManaRetryTicks>
         <muzzleFlashMote>Botania_Mote_TurretBlastFlash</muzzleFlashMote>
         <muzzleFlashSize>2.4</muzzleFlashSize>
-        <muzzleForwardOffset>4.0</muzzleForwardOffset>
+        <muzzleForwardOffset>1.841</muzzleForwardOffset>
         <launchSmokeMote>Botania_Mote_TurretBlastSmoke</launchSmokeMote>
         <launchSmokeSize>2.6</launchSmokeSize>
         <forcedTargetAllowed>true</forcedTargetAllowed>

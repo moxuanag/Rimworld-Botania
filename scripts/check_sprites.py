@@ -9,20 +9,20 @@ ART = ROOT / "Textures/Things"
 DEFS = ROOT / "Defs"
 
 
-def read_sprite(path, size):
+def read_sprite(path, size, min_colors=101):
     sprite = Image.open(path)
     assert sprite.mode == "RGBA" and sprite.size == size, path
     a = sprite.getchannel("A")
     hist = a.histogram()
     assert hist[0] and hist[-1] and sum(hist[1:-1]), path
-    assert sum(1 for _, rgba in sprite.getcolors(sprite.width * sprite.height) if rgba[3] == 255) > 100, path
+    assert sum(1 for _, rgba in sprite.getcolors(sprite.width * sprite.height) if rgba[3] == 255) >= min_colors, path
     return sprite, a.getbbox()
 
 
 def check_pawns():
     defs = {e.findtext("defName"): e for p in (DEFS / "ThingDefs_Races").glob("*.xml")
             for e in ET.parse(p).findall("PawnKindDef")}
-    for name in ("ElfStag", "TerrasteelWarden", "TrainingDummy", "GaiaSpawnling"):
+    for name in ("ElfStag", "TerrasteelWarden", "GaiaWorldSoul", "TrainingDummy", "GaiaSpawnling"):
         graphic = defs["Botania_" + name].find("lifeStages/li/bodyGraphicData")
         assert graphic.findtext("graphicClass") == "Graphic_Multi", name
         base = ROOT / "Textures" / graphic.findtext("texPath")
@@ -34,9 +34,16 @@ def check_pawns():
             bottoms.add(y2)
         assert len(bottoms) == 1, (name, bottoms)
         if name != "GaiaSpawnling":
-            offset = float(graphic.findtext("drawOffset").strip("()").split(",")[2])
-            ground = (min(bottoms) / dim - 0.5) * float(graphic.findtext("drawSize"))
-            assert abs(offset - ground) < 0.01, (name, offset, ground)
+            # The three bosses and dummy now touch the south edge of the occupied cell.
+            # Check all facings including the mirrored west view and any XML overrides.
+            size = float(graphic.findtext("drawSize"))
+            root = (min(bottoms) / dim - 0.5) * size
+            for facing in ("North", "East", "South", "West"):
+                offset = graphic.findtext("drawOffset" + facing, graphic.findtext("drawOffset"))
+                x, y, z = map(float, offset.strip("()").split(","))
+                assert x == y == 0 and abs(z - root + 0.5) < 0.01, (name, facing, z - root)
+            if name == "GaiaWorldSoul":
+                assert size == 4 and min(bottoms) == 229, "Check Gaia's arm pivots and leap anchor"
         print(f"PASS {name} south/east/north baseline {min(bottoms)}/{dim}")
 
 
@@ -67,9 +74,64 @@ def check_meteor():
     print("PASS centered meteor with upright flame")
 
 
+def check_flowers_and_elixirs():
+    flowers = ("Daybloom Nightshade Endoflame StormBloom FurnaceOrchid BitterBloom LifeOrchid "
+               "RosaArcana PureDaisy ClearMindLotus FertilityFlower HealingBloom BlightEater")
+    colors = "Black Cyan Green Orange Purple Red White Yellow"
+    for folder, names, baseline in (("Building/Botania", flowers.split(), 119),
+                                    ("Plant/Botania", ["MysticFlower_" + c for c in colors.split()], 126)):
+        for name in names:
+            _, (left, _, right, bottom) = read_sprite(ART / folder / (name + ".png"), (128, 128))
+            assert bottom == baseline and abs(left + right - 128) <= 1, name
+
+    drugs = ET.parse(DEFS / "ThingDefs_Items/Items_Botania_Elixir.xml").findall("ThingDef")
+    assert len(drugs) == 4
+    for drug in drugs:
+        folder = ROOT / "Textures" / drug.findtext("graphicData/texPath")
+        assert drug.findtext("graphicData/graphicClass") == "Graphic_StackCount", folder
+        assert drug.findtext("uiIconForStackCount") == "1", folder
+        assert {p.stem for p in folder.glob("*.png")} == {folder.name + s for s in ("", "_a", "_b")}, folder
+        for suffix, height in (("", 222), ("_a", 214), ("_b", 238)):
+            _, (l, t, r, b) = read_sprite(folder / (folder.name + suffix + ".png"), (256, 256))
+            assert abs(l + r - 256) <= 1 and t + b == 256 and b - t == height, (folder, suffix)
+    print("PASS flower baselines and four elixirs at three stack sizes")
+
+
+def check_layered_flowers():
+    buildings = DEFS / "ThingDefs_Buildings"
+    turrets = ET.parse(buildings / "Buildings_Botania_TurretFlowers.xml")
+    guns = {g.findtext("defName"): g for g in
+            ET.parse(DEFS / "ThingDefs_Items/Weapons_Botania_TurretFlowers.xml").findall("ThingDef")}
+    default_size = turrets.findtext("ThingDef[@Name='Botania_BaseTurretFlower']/building/turretTopDrawSize")
+    for name, dim in (("Thornbell", 128), ("Blastcalyx", 256), ("AncientStarfall", 512), ("MatterFlower", 448)):
+        defs = ET.parse(buildings / "Buildings_Botania_Matter.xml") if name == "MatterFlower" else turrets
+        flower = defs.find(f"ThingDef[defName='Botania_{name}']")
+        # The existing Thornbell leaves use a flat 31-color palette.
+        base_path = ROOT / "Textures" / (flower.findtext("graphicData/texPath") + ".png")
+        base, _ = read_sprite(base_path, (dim, dim), min_colors=31 if name == "Thornbell" else 101)
+        menu, _ = read_sprite(ROOT / "Textures" / (flower.findtext("uiIconPath") + ".png"), (dim, dim))
+        assert menu.tobytes() != base.tobytes(), name
+        if name == "MatterFlower":
+            continue
+        gun = guns[flower.findtext("building/turretGunDef")]
+        top, (_, _, right, _) = read_sprite(ROOT / "Textures" / (gun.findtext("graphicData/texPath") + ".png"), (dim, dim))
+        # Thornbell fires from the thorn tips. The other two have a mint-green muzzle.
+        tip = right
+        if name != "Thornbell":
+            mouth = [x for y in range(dim) for x in range(int(dim * .7), dim)
+                     for r, g, _, a in [top.getpixel((x, y))] if g - r > 18 and g > 199 and a > 200]
+            tip = (min(mouth) + max(mouth) + 1) / 2
+        size = float(flower.findtext("building/turretTopDrawSize", default_size))
+        distance = float(flower.findtext("comps/li[@Class='Botania.CompProperties_ManaTurret']/muzzleForwardOffset"))
+        assert abs((tip / dim - .5) * size - distance) < .01, (name, tip, distance)
+    print("PASS layered flower menu icons and rotating muzzle offsets")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run without -O to enable assertions.")
     check_pawns()
     check_bench()
     check_meteor()
+    check_flowers_and_elixirs()
+    check_layered_flowers()

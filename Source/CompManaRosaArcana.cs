@@ -36,10 +36,8 @@ namespace Botania
             compClass = typeof(CompManaRosaArcana);
 
             // 每秒直接向网络结算一次，无缓冲。
-            radius = 6f;
             settleIntervalTicks = 60;
             bufferCapacity = 0f;
-            feedRelays = false;
             saveKeyPrefix = "botaniaRosaArcana";
         }
 

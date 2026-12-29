@@ -34,6 +34,32 @@ def language(path):
     return result
 
 
+def check_work_ranges():
+    """Both ghost and selection overlays must describe real work, never pool lookup."""
+    defs = {e.findtext("defName"): e for p in (DEFS / "ThingDefs_Buildings").glob("*.xml")
+            for e in ET.parse(p).findall("ThingDef") if e.findtext("defName")}
+    ranges = {"Daybloom": None, "Nightshade": None, "Endoflame": None, "FurnaceOrchid": None,
+              "BitterBloom": 8, "RosaArcana": 8, "StormBloom": 15, "LifeOrchid": 5.5, "PureDaisy": 1.5}
+    ranges.update({name: data[-1] for name, data in FLOWERS.items()})
+    for name, radius in ranges.items():
+        flower = defs["Botania_" + name]
+        expected = ["Botania.PlaceWorker_RadiusFromComp"] if radius else []
+        if name == "FurnaceOrchid":
+            expected.append("Botania.PlaceWorker_FurnaceSpacing")
+        # The DLC flowers share their placement worker on the abstract parent.
+        workers = [w.text for w in flower.findall("placeWorkers/li")]
+        assert workers == ([] if name in FLOWERS else expected), (name, workers)
+        rings = []
+        for comp in flower.findall("comps/li"):
+            cls = comp.get("Class", "")
+            if cls in ("Botania.CompProperties_RadiusRing", "Botania.CompProperties_SecondaryRing"):
+                rings.append(float(comp.findtext("radius")))
+            elif cls.startswith("Botania.CompProperties_Mana"):
+                assert not any(comp.find(k) is not None for k in ("radius", "poolRadius", "feedRelays")), name
+        assert rings == ([radius] if radius else []), (name, rings)
+    print("PASS", len(ranges), "flowers with work ranges only")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--game", type=Path,
@@ -58,9 +84,8 @@ def main():
     assert not {r.findtext("defName") for r in other_research}.intersection(research), "Duplicate research defName"
     common = ET.parse(building_path).find("ThingDef[@Name='Botania_AdvancedProducerBase']")
     assert common is not None and common.findtext("tickerType") == "Normal"
-    workers = {el.text for el in common.findall("placeWorkers/li")}
-    assert {"Botania.PlaceWorker_RadiusFromComp", "Botania.PlaceWorker_ManaProducerNetwork"} <= workers
-    assert "Botania.PlaceWorker_ManaRelayNetwork" not in workers
+    assert [w.text for w in common.findall("placeWorkers/li")] == ["Botania.PlaceWorker_RadiusFromComp"]
+    check_work_ranges()
     for lang, term in (("English", "network"), ("ChineseSimplified (简体中文)", "网络")):
         keys = language(LANG / lang / "Keyed/Botania.xml")
         for status in ("ProducerWorking", "ProducerNoPool", "ProducerNetworkFull"):

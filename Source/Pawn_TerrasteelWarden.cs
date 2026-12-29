@@ -33,6 +33,10 @@ namespace Botania
         public Thing AITarget => currentTarget;
         public WardenSkill CurrentSkill => currentSkill;
 
+        // 握点比重甲图心低 0.05 格，武器和枪口共用这个锚点。
+        private Vector3 WeaponOrigin(Vector3 drawLoc) =>
+            drawLoc + BossSkillFx.BodyOffset(this) + Vector3.back * 0.05f;
+
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
         {
             base.SpawnSetup(map, respawningAfterLoad);
@@ -169,8 +173,7 @@ namespace Botania
                     ? new LocalTargetInfo(target) : new LocalTargetInfo(aim);
                 shot.Launch(this, destination, target, ProjectileHitFlags.All);
                 BossSkillFx.PlaySoundAt("Shot_ChargeRifle", this, 0.8f);
-                Vector3 muzzle = DrawPos + (aim.ToVector3Shifted() - Position.ToVector3Shifted()).normalized * 0.95f;
-                muzzle.z += 0.46f;
+                Vector3 muzzle = WeaponOrigin(DrawPos) + (aim.ToVector3Shifted() - Position.ToVector3Shifted()).normalized * 0.95f;
                 BossSkillFx.SpawnMote("Botania_Mote_TurretFlash", Map, muzzle, 0.85f);
                 return;
             }
@@ -319,9 +322,8 @@ namespace Botania
             float facing = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
             bool left = dir.x < 0f;
             float follow = Mathf.Clamp01(1f - (Now - lastStrikeTick) / 16f);
-            Vector3 hand = drawLoc;
+            Vector3 hand = WeaponOrigin(drawLoc);
             hand.y = AltitudeLayer.MoteOverhead.AltitudeFor();
-            hand.z += 0.46f;
             Mesh mesh = MeshPool.plane10;
             Material mat;
             float angle;

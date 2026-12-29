@@ -5,9 +5,8 @@ using Verse;
 namespace Botania
 {
     /// <summary>
-    /// 放置魔力池（蓝图/蓝图重定位）时，画出半径 6 的连接范围环。
-    /// 这个半径对应火红莲与魔力通量场的 searchRadius：
-    /// 范围内的花可以把魔力送进池子，范围内的通量场可以抽取池中魔力。
+    /// 保留旧版魔力池放置类以兼容外部 XML。本模组的池用自身的网络半径，
+    /// 产能花和耗魔设备均不再用此固定半径。
     /// </summary>
     public class PlaceWorker_ManaRadius : PlaceWorker
     {

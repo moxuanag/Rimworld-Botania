@@ -23,8 +23,6 @@ namespace Botania
     {
         /// <summary>
         /// 影响半径（格）：这个半径内的小人涨技能经验，花就能吃到。
-        /// 旧版 XML 里这项叫 <c>radius</c>；现在基类的 <c>radius</c> 表示「送魔力池的半径」
-        /// （旧版 <c>poolRadius</c>），所以这里改名为 <c>workRadius</c>。
         /// </summary>
         public float workRadius = 8f;
 
@@ -67,11 +65,9 @@ namespace Botania
         {
             compClass = typeof(CompManaBitterBloom);
 
-            // 每秒直接向所在网络结算一次，无缓冲。radius、feedRelays 仅兼容旧配置。
-            radius = 6f;
+            // 每秒直接向所在网络结算一次，无缓冲。
             settleIntervalTicks = 60;
             bufferCapacity = 0f;
-            feedRelays = false;
             saveKeyPrefix = "botaniaBitterBloom";
         }
 

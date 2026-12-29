@@ -7,7 +7,11 @@ namespace Botania
 {
     public partial class Pawn_GaiaBoss
     {
-        private const float Pixel = 4f / 256f;
+        private const float BodyDrawSize = 4f;
+        private const float Pixel = BodyDrawSize / 256f;
+        // 由根尖（y=229）定位缩放残影，缩放时根尖不随图心漂移。
+        private const float RootToCenter = (229f - 128f) * Pixel;
+        private Vector3 RootOffset => BossSkillFx.BodyOffset(this) - Vector3.forward * RootToCenter;
         private const int BeamFlashTicks = 16;
         private static readonly Material CoreLight = MaterialPool.MatFrom(
             "Things/Mote/Botania/GaiaSpark", ShaderDatabase.Transparent);
@@ -78,7 +82,7 @@ namespace Botania
             if (!Spawned || Dead) return;
             try
             {
-                Vector3 center = drawLoc + Vector3.forward * GraphicOffsetZ;
+                Vector3 center = drawLoc + BossSkillFx.BodyOffset(this);
                 DrawArm(center, -1);
                 DrawArm(center, 1);
                 DrawCore(center);

@@ -56,11 +56,9 @@ namespace Botania
         {
             compClass = typeof(CompManaFurnaceOrchid);
 
-            // 每秒直接向网络结算一次，旧 radius 字段不参与送魔。
-            radius = 6f;
+            // 每秒直接向网络结算一次。
             settleIntervalTicks = 60;
             bufferCapacity = 0f;
-            feedRelays = false;
             saveKeyPrefix = "botaniaManaFurnaceOrchid";
         }
 

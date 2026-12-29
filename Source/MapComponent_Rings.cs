@@ -8,8 +8,7 @@ namespace Botania
     /// <summary>
     /// 建筑的范围显示，统一在这里画。
     /// 1. 选中带 CompProperties_RadiusRing 的建筑 → 画它的作用半径（外圈，黄）；
-    /// 2. 选中带 CompProperties_SecondaryRing 的建筑 → 再画一圈贴身的小范围（内圈，绿）；
-    ///    白雏菊就是这种：外圈 6 格吸魔，内圈 1.5 格是它实际转化的那 8 格；
+    /// 2. 带 CompProperties_SecondaryRing 时独立画出贴身的绿色工作圈，如白雏菊转化的八格；
     /// 3. 选中魔力中继塔 → 画它所在的**整张网络**（和自己的蓝图预览一致）；
     /// 4. 不受选中影响的即时反馈也在这里画：播种成功的格子短暂高亮（<see cref="TransientCellHighlight"/>）。
     ///
@@ -60,7 +59,7 @@ namespace Botania
                 // 中继塔/魔力池的网络范围改由 MapComponent_ManaNetwork 画「边界」，
                 // 这里不再画每个节点各自的圆（避免线段交叉重叠）。
 
-                // 外圈：作用范围（吸魔、修复、攻击……）
+                // 作用范围（修复、攻击、吸收短路等）。产魔与取魔由所在网络决定。
                 // 半径读 ring.Radius 而不是 ring.Props.radius：前者会优先采用同一 Thing 上
                 // IDynamicRingRadius 给出的实时值（丰饶之花随研究档位 5/6/7 格）。
                 CompRadiusRing ring = thing.TryGetComp<CompRadiusRing>();

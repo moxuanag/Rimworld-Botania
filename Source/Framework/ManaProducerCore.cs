@@ -58,10 +58,6 @@ namespace Botania
             {
                 yield return error;
             }
-            if (radius < 0f)
-            {
-                yield return "radius must not be negative.";
-            }
             if (settleIntervalTicks <= 0)
             {
                 yield return "settleIntervalTicks must be greater than 0.";
@@ -241,11 +237,7 @@ namespace Botania
         }
 
         /// <summary>
-        /// 取「产魔花所在格所属的魔力网络」作为送魔目标。
-        ///
-        /// 网络重构（2026-11-24）后不再有 per-device 搜索半径：
-        /// 只要花在某个已连接节点的覆盖圆内，就把魔力送进那个网络（共享大池）。
-        /// 旧版"只喂魔力池、可选喂中继塔"的区别由网络模型自然取代。
+        /// 只向产能花脚下的魔力网络送魔。花的作用半径不参与网络判定。
         /// </summary>
         protected IManaSource FindTarget()
         {

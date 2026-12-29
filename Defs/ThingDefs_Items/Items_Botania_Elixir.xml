@@ -5,6 +5,7 @@
        4 种秘药（方式 A：纯 Def，靠 ingestible.outcomeDoers 挂 Hediff）
        · 全部继承原版 DrugBase（在 Data/Core/Defs/Drugs/DrugBases.xml）
        · graphicClass=Graphic_StackCount，三档子贴图同名 + _a / _b
+       · 目录固定显示单瓶，地图按单件、未满堆和满堆切换
        · 必须挂 CompProperties_Drug（仿原版 Penoxycyline，只写 listOrder）：
          DrugPolicy.InitializeIfNeeded 会对所有 IsDrug 的东西读
          GetCompProperties<CompProperties_Drug>().listOrder 排序，漏了就是空引用崩溃。
@@ -17,6 +18,7 @@
   <!-- 疾风：青色花瓣 → 移动速度 +50% --> 
   <ThingDef ParentName="DrugBase">
     <defName>Botania_ElixirHaste</defName>
+    <uiIconForStackCount>1</uiIconForStackCount>
     <label>疾风药剂</label>
     <description>青绿色的短颈瓶上绘着一道白色风纹。喝下去 24 小时内脚步会轻得多。
 
@@ -61,6 +63,7 @@
   <!-- 秘法：紫色花瓣 → 心灵熵上限 +80%、学习 +50%、心灵敏感度 +30% --> 
   <ThingDef ParentName="DrugBase">
     <defName>Botania_ElixirArcane</defName>
+    <uiIconForStackCount>1</uiIconForStackCount>
     <label>秘法药剂</label>
     <description>深紫色药液映亮了瓶身的四角星。喝下去 24 小时内容得下更多心灵热，学东西也快。
 
@@ -105,6 +108,7 @@
   <!-- 狂怒：红色花瓣 → 近战伤害 +50%、近战冷却 x0.7、命中 +4 --> 
   <ThingDef ParentName="DrugBase">
     <defName>Botania_ElixirFury</defName>
+    <uiIconForStackCount>1</uiIconForStackCount>
     <label>狂怒药剂</label>
     <description>红色药瓶上绘着一簇白焰。喝下去 24 小时内出手更重、收手更快。
 
@@ -149,6 +153,7 @@
   <!-- 暗影：黑色花瓣 → 12 小时隐身 + 半透明贴图 --> 
   <ThingDef ParentName="DrugBase">
     <defName>Botania_ElixirShadow</defName>
+    <uiIconForStackCount>1</uiIconForStackCount>
     <label>暗影药剂</label>
     <description>墨蓝色的药瓶上浮着一弯白月。喝下去 12 小时内别人的目光会从身上滑过去，玩家看得见一层淡蓝半透明的轮廓。
 

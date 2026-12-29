@@ -29,18 +29,6 @@ namespace Botania
         private static readonly float[] PhaseShields = { 300f, 400f, 500f };
         private static readonly float[] PhaseThresholds = { 0.66f, 0.33f };
 
-        /// <summary>
-        /// 贴图的整体上移量（格）。必须与 Defs/ThingDefs_Races/Races_Botania_Gaia.xml
-        /// 里 bodyGraphicData 的 drawOffset.z 保持一致。
-        ///
-        /// 为什么需要这个常量：
-        ///   drawOffset 只影响 base.DrawAt（贴图本体），
-        ///   而手臂/冲击环等表现层是用 Graphics.DrawMesh 按 drawLoc 单独画的，
-        ///   不会自动跟着贴图移动。所以这里要手动加同一个偏移。
-        /// 改贴图偏移时，这两个地方要一起改。
-        /// </summary>
-        public const float GraphicOffsetZ = 1.58f;
-
         // 原版护盾腰带用的那张气泡贴图
         private static readonly Material BubbleMat =
             MaterialPool.MatFrom("Other/ShieldBubble", ShaderDatabase.Transparent);
@@ -2272,7 +2260,7 @@ namespace Botania
                 dir = Vector3.forward;
             }
             dir.Normalize();
-            Vector3 pos = DrawPos + dir * 0.9f;
+            Vector3 pos = DrawPos + PoseOffset() + RootOffset + dir * 0.9f;
             SpawnMoteAt("Botania_Mote_GaiaSwing", pos, 1f);
         }
 
@@ -2315,10 +2303,10 @@ namespace Botania
                 return;
             }
             float prog = Mathf.Clamp01((Now - skillStageStart) / (float)GaiaSkills.LeapWindup);
-            Vector3 pos = leapLanding.ToVector3Shifted();
+            Vector3 pos = leapLanding.ToVector3Shifted() + RootOffset;
             pos.y = AltitudeLayer.Pawn.AltitudeFor() + 0.01f;
-            float scale = Mathf.Lerp(3.2f, 4.0f, prog);
-            pos.z += GraphicOffsetZ * scale / 4f;
+            float scale = Mathf.Lerp(3.2f, BodyDrawSize, prog);
+            pos.z += RootToCenter * scale / BodyDrawSize;
             int idx = Rotation == Rot4.South ? 0 : (Rotation == Rot4.East ? 1 : (Rotation == Rot4.West ? 1 : 2));
             Matrix4x4 m = default(Matrix4x4);
             m.SetTRS(pos, Quaternion.AngleAxis(0f, Vector3.up), new Vector3(scale, 1f, scale));
