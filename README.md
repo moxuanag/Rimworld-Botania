@@ -6,7 +6,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/RimWorld-1.7-blue" alt="RimWorld 1.7">
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT">
-  <img src="https://img.shields.io/badge/version-0.12.0-informational" alt="0.12.0">
+  <img src="https://img.shields.io/badge/version-0.12.1-informational" alt="0.12.1">
 </p>
 
 ## 这是什么
@@ -58,7 +58,7 @@
 
 放置和选中远古陨击花时，内圈标出 20 格射击死区。外圈半径为 500 格，通常落在地图外。爆萼花的射程为 70 格，内圈为 10 格。荆棘钟花的射程为 30 格。
 
-## 0.12.0 测试版画面调整
+## 画面与位置
 
 - 三位 Boss 与沙袋人偶的贴图下移 0.5 格，脚底对齐所在格的下边缘。武器、施法部件和伤害数字随身体移动，命中判定和地面预警位置不变。
 - 统一花朵和四种秘药的画风。药剂菜单显示单瓶，地上按 1 瓶、2 至 74 瓶、75 瓶分别显示一瓶、两瓶、三瓶图案。
