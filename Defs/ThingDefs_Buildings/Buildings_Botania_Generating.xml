@@ -65,7 +65,7 @@
     <researchPrerequisites>
       <li>Botania_PassiveGenerating</li>
     </researchPrerequisites>
-    <uiOrder>3200</uiOrder>
+    <uiOrder>3320</uiOrder>
   </ThingDef>
 
   <ThingDef ParentName="BuildingBase">
@@ -126,7 +126,7 @@
     <researchPrerequisites>
       <li>Botania_NightshadeStudy</li>
     </researchPrerequisites>
-    <uiOrder>3201</uiOrder>
+    <uiOrder>3321</uiOrder>
   </ThingDef>
 
 </Defs>

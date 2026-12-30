@@ -17,7 +17,7 @@
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_MatterFlower</defName>
     <uiIconPath>Things/Building/Botania/MatterFlower_MenuIcon</uiIconPath>
-    <designatorDropdown>Botania_ManaFlowers</designatorDropdown>
+    <designatorDropdown>Botania_FunctionFlowers</designatorDropdown>
     <label>造物花</label>
     <description>一朵只凭魔力造物的花。她原是林间一朵普通的神秘花，看惯了仓库里的东西堆满又搬空，便好奇一件东西到底是由什么做成的。于是她学会了照着摆到面前的东西临摹出形状，再把它完整地交回来。随着对魔法的不断深入，她会一次交回更多。
 
@@ -61,7 +61,7 @@
       <Botania_Livingrock>32</Botania_Livingrock>
     </costList>
     <comps>
-      <!-- M3/M4/M5/M6：材料选择、数量 1~75、魔力 ×80（固定常量，XML 不再暴露） -->
+      <!-- 选材、数量预览和生产扣费共用下方的魔力倍率和数量上限。 -->
       <li Class="Botania.CompProperties_MatterFlower">
         <manaMultiplier>80</manaMultiplier>
         <maxCount>75</maxCount>
@@ -75,7 +75,7 @@
     <researchPrerequisites>
       <li>Botania_MatterFlowerStudy</li>
     </researchPrerequisites>
-    <uiOrder>3210</uiOrder>
+    <uiOrder>3370</uiOrder>
   </ThingDef>
 
 </Defs>

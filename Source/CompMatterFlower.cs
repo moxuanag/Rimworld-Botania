@@ -111,7 +111,10 @@ namespace Botania
         private IntVec3 CenterCell => GenAdj.OccupiedRect(parent).CenterCell;
 
         /// <summary>本次预计消耗魔力（未选材料时为 0）。</summary>
-        private float CurrentCost => matterMaterial == null ? 0f : CostFor(matterMaterial, matterCount);
+        private float CurrentCost => CostFor(matterMaterial, matterCount);
+
+        // 模组材料的市值可能带小数。显示本次总价，保留有效小数，不先把单价取整。
+        private static string FormatCost(float cost) => cost.ToString("0.######");
 
         private static Texture2D CountIcon
         {
@@ -251,7 +254,8 @@ namespace Botania
             {
                 ThingDef captured = def;
                 Texture2D icon = captured.uiIcon != null ? captured.uiIcon : TexCommand.Replant;
-                string label = captured.LabelCap + " · " + captured.BaseMarketValue.ToString("F1");
+                string label = "Botania.Matter.MaterialCost".Translate(
+                    captured.LabelCap, matterCount.ToString(), FormatCost(CostFor(captured, matterCount)));
                 // 第三个参数是本引擎的 shownItemForIcon：列表里直接画出材料图标。
                 options.Add(new FloatMenuOption(label, delegate { matterMaterial = captured; }, captured, icon));
             }
@@ -339,13 +343,21 @@ namespace Botania
                     }
                 }
 
+                // 手填越界时按确认后实际生效的数量预览本次总价。
+                int quantity = int.TryParse(buffer, out int typed) ? Mathf.Clamp(typed, 1, max) : count;
+                if (flower.matterMaterial != null)
+                {
+                    float cost = flower.CostFor(flower.matterMaterial, quantity);
+                    Widgets.Label(new Rect(104f, 96f, inRect.width - 104f, 28f),
+                        "Botania.Matter.InspectCost".Translate(FormatCost(cost)));
+                }
+
                 // M4.3 确认写回 / 取消不改
                 Rect okRect = new Rect(inRect.width - 210f, inRect.height - 36f, 100f, 32f);
                 Rect cancelRect = new Rect(inRect.width - 100f, inRect.height - 36f, 100f, 32f);
                 if (Widgets.ButtonText(okRect, "OK".Translate()))
                 {
-                    // 输入框里的数字优先（可能刚改完还没同步），仍然钳制到 1~75
-                    flower.SetCount(int.TryParse(buffer, out int typed) ? typed : count);
+                    flower.SetCount(quantity);
                     Close(true);
                 }
                 if (Widgets.ButtonText(cancelRect, "Cancel".Translate()))
@@ -391,7 +403,7 @@ namespace Botania
             // M5.2 魔力不够：提示并中止，一分不扣
             if (Core.FindSource(cost) == null)
             {
-                Messages.Message("Botania.Matter.NoMana".Translate(cost.ToString("F0")), MessageTypeDefOf.RejectInput, false);
+                Messages.Message("Botania.Matter.NoMana".Translate(FormatCost(cost)), MessageTypeDefOf.RejectInput, false);
                 return;
             }
 
@@ -404,7 +416,7 @@ namespace Botania
             if (!Core.TryPay(cost))
             {
                 ManaTransmutation.UndoPlacement(placed);
-                Messages.Message("Botania.Matter.NoMana".Translate(cost.ToString("F0")), MessageTypeDefOf.RejectInput, false);
+                Messages.Message("Botania.Matter.NoMana".Translate(FormatCost(cost)), MessageTypeDefOf.RejectInput, false);
             }
         }
 
@@ -420,7 +432,7 @@ namespace Botania
             sb.AppendLine();
             sb.Append("Botania.Matter.InspectCount".Translate(matterCount.ToString()));
             sb.AppendLine();
-            sb.Append("Botania.Matter.InspectCost".Translate(CurrentCost.ToString("F0")));
+            sb.Append("Botania.Matter.InspectCost".Translate(FormatCost(CurrentCost)));
             return sb.ToString();
         }
 
@@ -467,8 +479,8 @@ namespace Botania
                 return "Botania.Matter.NoMaterial".Translate();
             }
             float unit = matterMaterial.BaseMarketValue;
-            return unit.ToString("F2") + " × " + matterCount + " × " + Props.manaMultiplier.ToString("F0")
-                + " = " + CurrentCost.ToString("F0");
+            return unit + " × " + matterCount + " × " + Props.manaMultiplier
+                + " = " + FormatCost(CurrentCost);
         }
 
         // ================= M3/M4/M5 Gizmo =================
@@ -502,7 +514,7 @@ namespace Botania
             float cost = CurrentCost;
             Command_Action produce = new Command_Action
             {
-                defaultLabel = "Botania.Matter.Produce".Translate(cost.ToString("F0")),
+                defaultLabel = "Botania.Matter.Produce".Translate(FormatCost(cost)),
                 defaultDesc = "Botania.Matter.ProduceDesc".Translate(),
                 icon = ProduceIcon,
                 action = TryProduce
@@ -513,7 +525,7 @@ namespace Botania
             }
             else if (Core.FindSource(cost) == null)
             {
-                produce.Disable("Botania.Matter.NoMana".Translate(cost.ToString("F0")));
+                produce.Disable("Botania.Matter.NoMana".Translate(FormatCost(cost)));
             }
             yield return produce;
         }

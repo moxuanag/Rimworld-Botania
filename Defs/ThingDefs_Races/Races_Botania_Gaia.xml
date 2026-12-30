@@ -12,8 +12,8 @@
       · tools 是 **ThingDef 层**字段，不写在 <race> 里
       · 没有 wildness 字段（本引擎 RaceProperties 里不存在）
 
-    数值按 _dev/Botania-docs/盖亚Boss设计文档.md：
-      体型 4 / baseHealthScale 70（全身 1084×70 = 75880 HP）/ 护甲 锐0.60 钝0.45 热0.50 / 移速 2.0
+    体型 4 / baseHealthScale 70（全身 1084×70 = 75880 HP）/ 移速 2.0
+    破盾瘫痪期间仍承受 150% 伤害。三项基础护甲分别比泰拉守望者高 5 个百分点。
   -->
   <ThingDef ParentName="AnimalThingBase">
     <defName>Botania_GaiaWorldSoul</defName>
@@ -64,9 +64,9 @@
     <statBases>
       <Flammability>0.0</Flammability>
       <MoveSpeed>2.0</MoveSpeed>
-      <ArmorRating_Sharp>0.60</ArmorRating_Sharp>
-      <ArmorRating_Blunt>0.45</ArmorRating_Blunt>
-      <ArmorRating_Heat>0.50</ArmorRating_Heat>
+      <ArmorRating_Sharp>0.75</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.65</ArmorRating_Blunt>
+      <ArmorRating_Heat>0.60</ArmorRating_Heat>
       <MarketValue>20000</MarketValue>
       <ComfyTemperatureMin>-200</ComfyTemperatureMin>
       <ComfyTemperatureMax>200</ComfyTemperatureMax>

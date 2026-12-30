@@ -134,7 +134,10 @@ namespace Botania
             public Vector3 to;
             public int startTick;
             public int duration = 30;
+            public IntVec3 startCell;
             public IntVec3 destCell;
+            public Building_Bed bed;
+            public PawnFlyer flyer;
         }
 
         /// <summary>正在播「花托飞向伤员」动画、随后触发 PawnFlyer 的条目。</summary>
@@ -267,7 +270,7 @@ namespace Botania
             // 2) 疗愈光环：有魔力网络时覆盖范围内所有小人
             UpdateAura();
 
-            // 3) 搬运：居住区内倒地且需要包扎的伤员，按派系 + 失血排序飞回花旁
+            // 3) 搬运：按派系和失血排序，优先送床，无床时只接回范围外的伤员。
             TryHaul();
 
             Core.ScheduleNext(anyPaid);
@@ -589,70 +592,36 @@ namespace Botania
             List<Pawn> downed = new List<Pawn>();
             foreach (Pawn pawn in map.mapPawns.SpawnedDownedPawns)
             {
-                // ① 非空、未死、已生成、属于本图（SpawnedDownedPawns 已保证大部分，仍逐条兜底）
-                if (pawn == null || pawn.Dead || !pawn.Spawned || pawn.Map != map)
+                if (CanHaul(pawn) && !HaulPending(pawn, IntVec3.Invalid))
                 {
-                    continue;
+                    downed.Add(pawn);
                 }
-                // 记录跳过原因；null 表示通过全部检查、应当搬运。各分支保持原有互斥短路语义。
-                string skip = null;
-                // ② 倒地（用户需求：只要是倒地的都搬运，不看有没有伤口）
-                //    但「天生倒地」的生命阶段要单独处理：
-                //    LifeStageDef.alwaysDowned = true 的阶段（人类婴儿 HumanlikeBaby、
-                //    部分动物幼崽），Pawn.Downed 恒为 true，与伤情无关。
-                //    所以健康的婴儿也在 SpawnedDownedPawns 里、也满足 !pawn.Downed == false，
-                //    不加判断就会把满地健康的婴儿一趟趟搬回花边（用户报的就是这个）。
-                //    引擎自己所有用到 Downed 的地方都配 LifeStageUtility.AlwaysDowned 排除，
-                //    见 HealthUtility.cs:40、Alert_NeedDoctor.cs:40、Caravan.cs:595 等。
-                //    这里不能一律跳过——真正受伤的婴儿仍然要救，所以只在「确实需要医疗」时才搬。
-                //    判据照 WorkGiver_RescueDowned.HasJobOnThing 对婴儿的处理：
-                //    CanSuckle 的婴儿要先过 HealthAIUtility.ShouldSeekMedicalRest 才肯搬。
-                if (!pawn.Downed)
-                {
-                    skip = "未倒地";
-                }
-                else if (LifeStageUtility.AlwaysDowned(pawn) && !NeedsMedicalHelp(pawn))
-                {
-                    skip = "天生倒地且无需医疗（健康婴儿/幼崽）";
-                }
-                // ③ 位于居住区
-                else if (!map.areaManager.Home[pawn.Position])
-                {
-                    skip = "不在居住区";
-                }
-                // ④ 三个派系开关
-                else if (!AllowedByFaction(pawn))
-                {
-                    skip = "派系不允许";
-                }
-                // ⑤ 已在任意愈伤花医疗范围内（含自己）
-                else if (InAnyHealingRange(pawn))
-                {
-                    skip = "已在医疗范围";
-                }
-                // ⑥ 正在飞行中
-                else if (haulAnims.Exists(a => a.pawn == pawn))
-                {
-                    skip = "飞行中";
-                }
-
-                BotaniaDebug.Log($"[Botania] 愈伤花搬运: {pawn.LabelShort} Downed={pawn.Downed} AlwaysDowned={LifeStageUtility.AlwaysDowned(pawn)} Home={map.areaManager.Home[pawn.Position]} Faction={AllowedByFaction(pawn)} InRange={InAnyHealingRange(pawn)} Flying={haulAnims.Exists(a => a.pawn == pawn)} → {(skip == null ? "搬运" : "跳过:" + skip)}");
-                if (skip != null)
-                {
-                    continue;
-                }
-                downed.Add(pawn);
             }
             if (downed.Count == 0)
             {
                 return;
             }
             SortByPriority(downed);
-            int count = Mathf.Min(Mathf.Min(MaxPawns, 3), downed.Count);
-            for (int i = 0; i < count; i++)
+            int remaining = Mathf.Min(MaxPawns, 3);
+            for (int i = 0; i < downed.Count && remaining > 0; i++)
             {
-                StartHaul(downed[i]);
+                // 没床且已进圈的伤员不占搬运名额。
+                if (TryStartHaul(downed[i]))
+                {
+                    remaining--;
+                }
             }
+        }
+
+        // 出发和花托抵达时都要复核。尊重玩家开关、已经入床和被医生或救援者预订的伤员。
+        private bool CanHaul(Pawn pawn)
+        {
+            Map map = parent.Map;
+            return map != null && pawn != null && pawn.Spawned && pawn.Map == map
+                && !pawn.Dead && pawn.Downed && !pawn.InBed()
+                && map.areaManager.Home[pawn.Position] && AllowedByFaction(pawn)
+                && !map.reservationManager.IsReserved(pawn)
+                && (!LifeStageUtility.AlwaysDowned(pawn) || NeedsMedicalHelp(pawn));
         }
 
         /// <summary>
@@ -682,22 +651,17 @@ namespace Botania
             return HealthAIUtility.ShouldSeekMedicalRest(pawn);
         }
 
-        /// <summary>该伤员是否已在任意一朵愈伤花（含自己）的医疗半径内。含自己在内，避免原地打转。</summary>
-        private bool InAnyHealingRange(Pawn pawn)
+        // 治疗范围只看位置。HasMana 是上一笔付款的结果，缺魔、治疗扣空或读档都不该触发搬运。
+        private bool InAnyHealingRange(IntVec3 cell)
         {
-            Map map = pawn.Map;
-            if (map == null)
+            if (cell.InHorDistOf(parent.Position, Props.radius))
             {
-                return false;
+                return true;
             }
-            foreach (Building b in map.listerBuildings.AllBuildingsColonistOfDef(parent.def))
+            foreach (Thing flower in parent.Map.listerThings.ThingsOfDef(parent.def))
             {
-                CompHealingBloom other = b.TryGetComp<CompHealingBloom>();
-                if (other == null || !other.Core.HasMana)
-                {
-                    continue;   // 没魔力的花不算，它现在治不了人
-                }
-                if (pawn.Position.DistanceTo(b.Position) <= other.Props.radius)
+                CompHealingBloom other = flower.TryGetComp<CompHealingBloom>();
+                if (other != null && cell.InHorDistOf(flower.Position, other.Props.radius))
                 {
                     return true;
                 }
@@ -705,24 +669,60 @@ namespace Botania
             return false;
         }
 
-        private void StartHaul(Pawn pawn)
+        // 花托动画和飞行期间不会产生原版搬运工作，其他花也要避开同一名伤员或同一落点。
+        private bool HaulPending(Pawn pawn, IntVec3 cell)
+        {
+            foreach (Thing flower in parent.Map.listerThings.ThingsOfDef(parent.def))
+            {
+                CompHealingBloom other = flower.TryGetComp<CompHealingBloom>();
+                if (other == null) continue;
+                foreach (HaulAnim pending in other.haulAnims)
+                {
+                    if (pending.pawn == pawn || pending.destCell == cell) return true;
+                }
+            }
+            return false;
+        }
+
+        private static IntVec3 FreeBedSlot(Pawn pawn, Building_Bed bed)
+        {
+            if (bed == null || !bed.Spawned || bed.Map != pawn.Map || !bed.AnyUnoccupiedSleepingSlot)
+                return IntVec3.Invalid;
+            IntVec3 slot = RestUtility.GetBedSleepingSlotPosFor(pawn, bed);
+            return bed.GetCurOccupantAt(slot) == null ? slot : IntVec3.Invalid;
+        }
+
+        private IntVec3 HaulDestination(Pawn pawn, ref Building_Bed bed)
+        {
+            IntVec3 slot = FreeBedSlot(pawn, bed);
+            if (slot.IsValid && !HaulPending(null, slot)) return slot;
+
+            bed = null;
+            if (InAnyHealingRange(pawn.Position)) return IntVec3.Invalid;
+            Map map = parent.Map;
+            IntVec3 ground = CellFinder.StandableCellNear(parent.Position, map, Props.radius,
+                c => JumpUtility.ValidJumpTarget(pawn, map, c) && c.GetFirstPawn(map) == null && !HaulPending(null, c));
+            return ground.IsValid && ground.InBounds(map) && ground != pawn.Position
+                && ground.InHorDistOf(parent.Position, Props.radius) ? ground : IntVec3.Invalid;
+        }
+
+        private bool TryStartHaul(Pawn pawn)
         {
             Map map = parent.Map;
-            if (map == null)
+            // 原版 FindBedFor 会按病人身份、床主、预约和可达性筛床。双人床要对准实际睡位。
+            Building_Bed bed = map.listerThings.ThingsInGroup(ThingRequestGroup.Bed).Count == 0
+                ? null : RestUtility.FindBedFor(pawn, pawn, false, false, pawn.GuestStatus);
+            IntVec3 dest = HaulDestination(pawn, ref bed);
+            if (!dest.IsValid || !JumpUtility.ValidJumpTarget(pawn, map, dest)) return false;
+            if (dest == pawn.Position)
             {
-                return;
-            }
-            IntVec3 dest;
-            Building_Bed bed = RestUtility.FindBedFor(pawn, pawn, false, false, pawn.GuestStatus);
-            if (bed != null && map.reservationManager.CanReserve(pawn, new LocalTargetInfo(bed)))
-            {
-                dest = bed.Position;
-            }
-            else
-            {
-                dest = CellFinder.StandableCellNear(parent.Position, map, Props.radius);
+                if (bed == null) return false;
+                // 例如在飞行中存读档后，伤员已落到可用睡位。直接入床，不能原地起飞。
+                RestUtility.TuckIntoBed(bed, pawn, pawn, false);
+                return true;
             }
 
+            BotaniaDebug.Log($"[Botania] 愈伤花搬运: {pawn.LabelShort} {pawn.Position} → {dest} 入床={bed != null}");
             Vector3 from = parent.Position.ToVector3Shifted() + Vector3.up * 0.5f;
             Vector3 to = pawn.Position.ToVector3Shifted() + Vector3.up * 0.5f;
             haulAnims.Add(new HaulAnim
@@ -732,8 +732,11 @@ namespace Botania
                 from = from,
                 to = to,
                 startTick = Find.TickManager.TicksGame,
+                startCell = pawn.Position,
+                bed = bed,
                 destCell = dest
             });
+            return true;
         }
 
         /// <summary>动画①（花托飞向伤员）逐 tick 插值；走完触发动画② PawnFlyer 飞回落点。</summary>
@@ -747,36 +750,54 @@ namespace Botania
             for (int i = haulAnims.Count - 1; i >= 0; i--)
             {
                 HaulAnim a = haulAnims[i];
+                if (a.flyer != null)
+                {
+                    if (a.flyer.Spawned) continue;
+                    haulAnims.RemoveAt(i);
+                    // PawnFlyer 只把人放回地图，原版入床动作还要单独执行。
+                    if (a.bed != null && a.pawn.Spawned && a.pawn.Map == parent.Map && !a.pawn.Dead
+                        && a.pawn.Downed && !a.pawn.InBed() && a.pawn.Position == a.destCell
+                        && !parent.Map.reservationManager.IsReserved(a.pawn) && BedStillAvailable(a))
+                    {
+                        RestUtility.TuckIntoBed(a.bed, a.pawn, a.pawn, false);
+                    }
+                    continue;
+                }
                 float t = (now - a.startTick) / (float)a.duration;
-                if (a.mote == null || a.mote.Destroyed)
+                if (a.mote != null && !a.mote.Destroyed && t < 1f)
                 {
-                    haulAnims.RemoveAt(i);
-                    CompleteHaul(a);
+                    a.mote.exactPosition = Vector3.Lerp(a.from, a.to, t);
                     continue;
                 }
-                if (t >= 1f)
-                {
-                    a.mote.Destroy();
-                    haulAnims.RemoveAt(i);
-                    CompleteHaul(a);
-                    continue;
-                }
-                a.mote.exactPosition = Vector3.Lerp(a.from, a.to, t);
+                if (a.mote != null && !a.mote.Destroyed) a.mote.Destroy();
+                if (!TryLaunch(a)) haulAnims.RemoveAt(i);
             }
         }
 
-        private static void CompleteHaul(HaulAnim a)
+        private static bool BedStillAvailable(HaulAnim a)
         {
-            if (a.pawn == null || a.pawn.Dead || !a.pawn.Spawned || a.pawn.Map == null)
+            return a.bed.Spawned && a.bed.Map == a.pawn.Map
+                && RestUtility.IsValidBedFor(a.bed, a.pawn, a.pawn, false, guestStatus: a.pawn.GuestStatus)
+                && FreeBedSlot(a.pawn, a.bed) == a.destCell;
+        }
+
+        private bool TryLaunch(HaulAnim a)
+        {
+            Map map = parent.Map;
+            if (!CanHaul(a.pawn) || a.pawn.Position != a.startCell || !JumpUtility.ValidJumpTarget(a.pawn, map, a.destCell))
+                return false;
+            if (a.bed != null)
             {
-                return;
+                if (!BedStillAvailable(a)) return false;
             }
-            Map map = a.pawn.Map;
-            PawnFlyer flyer = PawnFlyer.MakeFlyer(ThingDefOf.PawnFlyer, a.pawn, a.destCell, null, null);
-            if (flyer != null)
+            else if (InAnyHealingRange(a.pawn.Position) || !a.destCell.Standable(map) || a.destCell.GetFirstPawn(map) != null)
             {
-                GenSpawn.Spawn(flyer, a.destCell, map);
+                return false;
             }
+            a.flyer = PawnFlyer.MakeFlyer(ThingDefOf.PawnFlyer, a.pawn, a.destCell, null, null);
+            if (a.flyer == null) return false;
+            GenSpawn.Spawn(a.flyer, a.destCell, map);
+            return true;
         }
 
         // ---------- 派系 / 排序 ----------

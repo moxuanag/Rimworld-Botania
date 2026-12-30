@@ -5,7 +5,7 @@
        功能花（0.9.3 花线扩展）。
 
          丰饶花 FertilityFlower —— 替人播种 / 收割 / 加速成熟的功能花。
-           归「功能花」下拉（Botania_ManaFlowers），研究卡 Botania_FertilityFlowerStudy。
+           归「功能花」下拉（Botania_FunctionFlowers），研究卡 Botania_FertilityFlowerStudy。
            作用范围由 Source/CompFertilityFlower.cs 的 CompProperties_FertilityFlower
            与 CompProperties_RadiusRing 共同决定（两处 radius 必须一致 5，
            否则放置预览环与选中常驻环会和实际工作范围脱节）。
@@ -15,7 +15,7 @@
 
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_FertilityFlower</defName>
-    <designatorDropdown>Botania_ManaFlowers</designatorDropdown>
+    <designatorDropdown>Botania_FunctionFlowers</designatorDropdown>
     <label>丰饶花</label>
     <description>一朵照料土地、而不是吞食土地的花。很久以前，她只是林间一朵普通的绿色神秘花；她喜欢看人因为收成而露出满足的表情，于是自己学会了播种与收获，只为能一直看下去。她将花瓣化作种子；魔法推得更深之后，她会记起更多事——夜里从树梢取来原木，或者让整片作物在同一刻熟透。也许随着对魔法的不断深入，她还会越来越强。
 
@@ -121,7 +121,7 @@
     <researchPrerequisites>
       <li>Botania_FertilityFlowerStudy</li>
     </researchPrerequisites>
-    <uiOrder>3209</uiOrder>
+    <uiOrder>3351</uiOrder>
   </ThingDef>
 
 </Defs>

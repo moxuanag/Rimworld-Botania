@@ -96,10 +96,13 @@ def main(argv):
     if (pwsh and (game / "Assembly-CSharp.dll").is_file()
             and subprocess.run([pwsh, "-NoProfile", "-Command", "exit [int]([Environment]::Version.Major -lt 10)"],
                                capture_output=True, timeout=30).returncode == 0):
-        results.append(("射程与陨石方向", run("射程与陨石方向",
-                                        [pwsh, "-NoProfile", "-File", scripts / "check_starfall.ps1", "-Game", game])))
+        for label, script in (("射程与陨石方向", "check_starfall.ps1"),
+                              ("盖亚与精灵鹿施法", "check_boss_skills.ps1"),
+                              ("愈伤花救援", "check_healing.ps1"),
+                              ("花朵分组与造物费用", "check_flower_ui.ps1")):
+            results.append((label, run(label, [pwsh, "-NoProfile", "-File", scripts / script, "-Game", game])))
     else:
-        print("[!] 射程与陨石检查需要本机 RimWorld 1.7 和运行于 .NET 10 的 PowerShell，已跳过。")
+        print("[!] 游戏程序集检查需要本机 RimWorld 1.7 和运行于 .NET 10 的 PowerShell，已跳过。")
     checks = [
         (name, [py, DEV / (name + ".py")])
         for name in ("validate_mod", "check_comp_fields", "check_xml_fields",

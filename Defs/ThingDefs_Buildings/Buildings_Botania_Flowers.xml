@@ -4,7 +4,7 @@
   <!-- ============================================================
        新增花（0.7 花线）：
          苦丽花   —— 半径内小人完成一件工作，就抽一份劳累换魔力（产能花）
-         明心莲   —— 抵挡心灵干扰（功能花，归「功能花」），吃魔很凶
+         愈伤花   —— 自动包扎、救援和疗愈（功能花）
        ============================================================ -->
 
 <ThingDef ParentName="BuildingBase">
@@ -75,7 +75,7 @@
     <researchPrerequisites>
       <li>Botania_BitterBloomStudy</li>
     </researchPrerequisites>
-    <uiOrder>3207</uiOrder>
+    <uiOrder>3323</uiOrder>
   </ThingDef>
 
   <!-- ============================================================
@@ -83,7 +83,7 @@
        ============================================================ -->
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_HealingBloom</defName>
-    <designatorDropdown>Botania_ManaFlowers</designatorDropdown>
+    <designatorDropdown>Botania_FunctionFlowers</designatorDropdown>
     <label>愈伤花</label>
     <description>很久以前她只是一株普通的白花，最怕看见流血和病痛。她学会了把魔力织成柔和的光，替受伤的人包好伤口，也把倒下的人轻轻送到床边。她喜欢看人重新站起来。随着对魔法的深入，她还会越来越强。
 
@@ -152,7 +152,7 @@
     <researchPrerequisites>
       <li>Botania_HealingBloomStudy</li>
     </researchPrerequisites>
-    <uiOrder>3208</uiOrder>
+    <uiOrder>3352</uiOrder>
   </ThingDef>
 
 <!--

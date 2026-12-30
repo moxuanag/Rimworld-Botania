@@ -2,19 +2,10 @@
 <Defs>
 
   <!-- ============================================================
-       建筑师菜单排序参考（0.9.2：折叠分组从 5 个减到 2 个）
-
-       只剩「产魔花」与「防御花」是下拉分组；建筑 / 生产建筑 / 功能花
-       已平铺进「植物魔法」分类（无 designatorDropdown）。
-
-       显示顺序由 uiOrder 决定：Designator_Build.Order => uiOrder，
-       GizmoGridDrawer 在分类内按 Order 升序稳定排序；下拉按钮的 Order
-       取组内第一个 def 的 uiOrder。当前值：
-         平铺：建筑 2901~2906 -> 生产建筑 3000~3006 -> 功能花 3100
-         折叠：产魔花 3202 起 -> 防御花 3400 起
-
-       本文件按字母序排在 Buildings_Botania*.xml 之前，只用来放几个
-       代表性 def；排序早已不依赖加载顺序，改 uiOrder 即可。
+       建筑师菜单按 uiOrder 排列。魔力地灯（3312）之后连续显示三张花卡。
+       产魔花从 3320 起，功能花从 3350 起，防御花从 3400 起。
+       每组按基础、进阶、终极排序，防御花最后一档为远古。
+       白雏菊在花圃工艺时就能建造，排在基础功能花之前。
        ============================================================ -->
 
 <ThingDef ParentName="BuildingBase">
@@ -89,6 +80,7 @@
   </ThingDef>
 <ThingDef ParentName="BuildingBase">
     <defName>Botania_PureDaisy</defName>
+    <designatorDropdown>Botania_FunctionFlowers</designatorDropdown>
     <label>白雏菊</label>
     <description>她把死掉的材料教活。放在原木或切好的石砖旁边，她就把原木变成活木，把石砖变成活石。脚下的魔力网络供得上魔力，她就干得快些。断了魔力，她也照样干。
 
@@ -161,7 +153,7 @@
       <li>Botania_Garden</li>
     </researchPrerequisites>
     <constructEffect>ConstructWood</constructEffect>
-    <uiOrder>3000</uiOrder>
+    <uiOrder>3350</uiOrder>
   </ThingDef>
 <ThingDef ParentName="BuildingBase">
     <defName>Botania_Endoflame</defName>
@@ -248,7 +240,7 @@
       <li>Botania_EndoflameStudy</li>
     </researchPrerequisites>
     <constructEffect>ConstructWood</constructEffect>
-    <uiOrder>3202</uiOrder>
+    <uiOrder>3322</uiOrder>
   </ThingDef>
 <ThingDef ParentName="BuildingBase">
     <defName>Botania_ThornFlower</defName>
@@ -334,6 +326,7 @@
   </ThingDef>
 <ThingDef ParentName="BuildingBase">
     <defName>Botania_ClearMindLotus</defName>
+    <designatorDropdown>Botania_FunctionFlowers</designatorDropdown>
     <label>明心莲</label>
     <description>她把一支反调压在花瓣底下。只要喂着魔力，范围内的人心里就会安静下来，那些念头被轻轻推出去，别的什么都不变。魔力一断，它们立刻回来。
 
@@ -394,7 +387,7 @@
     <researchPrerequisites>
       <li>Botania_ClearMindLotusStudy</li>
     </researchPrerequisites>
-    <uiOrder>3100</uiOrder>
+    <uiOrder>3361</uiOrder>
   </ThingDef>
 
 </Defs>

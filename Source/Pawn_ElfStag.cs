@@ -312,7 +312,7 @@ namespace Botania
             GroundTelegraph.Add(map, cell, StagRune.WarnTicks,
                 StagRune.RuneTexture, StagRune.DiameterCells,
                 StagRune.StartColor, StagRune.EndColor, 1f,
-                ResolveTelegraph, StagRune.WaterTicks, StagRune.WaterTexture);
+                ResolveTelegraph, StagRune.ImpactTicks, StagRune.ImpactTexture);
             runeWarnUntil = Now + StagRune.WarnTicks;
             BossSkillGeometry.StopPursuit(this);
         }

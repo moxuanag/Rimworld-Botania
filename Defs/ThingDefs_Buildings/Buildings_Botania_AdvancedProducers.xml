@@ -67,7 +67,7 @@
     <researchPrerequisites>
       <li>Botania_TidalFungusStudy</li>
     </researchPrerequisites>
-    <uiOrder>3211</uiOrder>
+    <uiOrder>3331</uiOrder>
   </ThingDef>
 
   <ThingDef ParentName="Botania_AdvancedProducerBase" MayRequire="Ludeon.RimWorld.Biotech">
@@ -95,7 +95,7 @@
     <researchPrerequisites>
       <li>Botania_DeathrestOrchidStudy</li>
     </researchPrerequisites>
-    <uiOrder>3212</uiOrder>
+    <uiOrder>3332</uiOrder>
   </ThingDef>
 
   <ThingDef ParentName="Botania_AdvancedProducerBase" MayRequire="Ludeon.RimWorld.Royalty">
@@ -123,6 +123,6 @@
     <researchPrerequisites>
       <li>Botania_PsyfocusBloomStudy</li>
     </researchPrerequisites>
-    <uiOrder>3213</uiOrder>
+    <uiOrder>3333</uiOrder>
   </ThingDef>
 </Defs>

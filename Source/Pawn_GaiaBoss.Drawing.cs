@@ -28,9 +28,10 @@ namespace Botania
 
         private void AimCast(IntVec3 target)
         {
+            // FromIntVec3 只适用于单位步长。身体按水平角转向，射线和动作保留实际瞄准方向。
             Vector3 aim = (target - Position).ToVector3().Yto0().normalized;
             if (aim.sqrMagnitude < 0.01f) aim = Rotation.FacingCell.ToVector3();
-            else Rotation = Rot4.FromIntVec3(target - Position);
+            else Rotation = Rot4.FromAngleFlat(aim.AngleFlat());
             castDirX = aim.x;
             castDirZ = aim.z;
         }

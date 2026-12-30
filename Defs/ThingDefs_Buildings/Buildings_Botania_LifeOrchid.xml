@@ -78,7 +78,7 @@
     <researchPrerequisites>
       <li>Botania_LifeOrchidStudy</li>
     </researchPrerequisites>
-    <uiOrder>3208</uiOrder>
+    <uiOrder>3341</uiOrder>
   </ThingDef>
 
 </Defs>

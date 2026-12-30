@@ -34,6 +34,18 @@ namespace Botania
             public Material mat;
             public Material fadeMat;
 
+            // 偏移属于轰击贴图本身。读档时施法者可能已经消失，仍可按路径定位。
+            // 预警和引爆回调始终使用原始目标格。
+            internal Vector3 DrawPosition(bool warnDone)
+            {
+                Vector3 pos = cell.ToVector3Shifted();
+                if (warnDone && fadeTexturePath == StagRune.ImpactTexture)
+                {
+                    pos.z += StagRune.ImpactOffsetZ;
+                }
+                return pos;
+            }
+
             public void ExposeData()
             {
                 Scribe_References.Look(ref source, "source");
@@ -197,12 +209,12 @@ namespace Botania
                             ? e.texturePath : e.fadeTexturePath, ShaderDatabase.Transparent);
                     }
 
-                    // 预警期：按倒计时旋转；淡出期：角度固定在爆炸瞬间的值，否则水柱会继续转。
+                    // 预警期按倒计时旋转，轰击时固定方向。
                     float angle = warnDone
                         ? e.spinTurns * 360f
                         : e.spinTurns * 360f * (float)elapsed / e.warnTicks;
 
-                    Vector3 pos = e.cell.ToVector3Shifted();
+                    Vector3 pos = e.DrawPosition(warnDone);
                     pos.y = AltitudeLayer.MoteOverhead.AltitudeFor();
                     block.SetColor(ShaderPropertyIDs.Color, new Color(color.r, color.g, color.b, color.a * alpha));
                     Matrix4x4 m = default(Matrix4x4);

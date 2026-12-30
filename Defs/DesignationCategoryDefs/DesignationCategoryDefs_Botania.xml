@@ -2,8 +2,7 @@
 <Defs>
 
   <!-- 植物魔法建筑分类：紧跟在原版「杂项」(order 250) 后面，所以取 245。
-       分类内的排列由各 ThingDef 的 uiOrder 决定（GizmoGridDrawer 按 Order 升序；
-       Designator_Build.Order => uiOrder，下拉按钮取组内第一个 def 的 uiOrder）。
+       分类内按 uiOrder 升序排列。三张花卡的名称和子项次序见 FlowerDropdown.cs。
 
        specialDesignatorClasses 是「非建筑类」的建造命令，原版每个建造分类都会挂这几个
        （见 Data/Core/Defs/Misc/Designations/DesignationCategories.xml 的 Structure 分类）。
@@ -30,9 +29,7 @@
 
   <!-- ============================================================
        子分组（建筑师菜单里显示为下拉按钮）。
-       0.9.2 起只保留「产魔花」和「防御花」两个折叠组；
-       建筑 / 生产建筑 / 功能花 已平铺，其对应分组 def 仅为兼容保留
-       （DefInjected 里仍有翻译，删掉也不会报错，但没必要动）。
+       产魔花、功能花、防御花各用一张卡。建筑和生产建筑仍平铺，保留原分组定义。
        iconSource=Placed 用建筑贴图做图标；Cost 用材料图标。
        ============================================================ -->
 

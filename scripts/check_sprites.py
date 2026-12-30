@@ -127,6 +127,49 @@ def check_layered_flowers():
     print("PASS layered flower menu icons and rotating muzzle offsets")
 
 
+def check_ritual_art():
+    # The center of the widest white flash is one cell below the 6x6 sprite midpoint.
+    impact, _ = read_sprite(ART / "Mote/Botania/StagWaterColumn768.png", (768, 768))
+    pixels = impact.load()
+    def flash(y):
+        return [x for x in range(768) if min(pixels[x, y]) >= 239]
+
+    row = max(range(768), key=lambda y: len(flash(y)))
+    xs = flash(row)
+    assert len(xs) > 200 and abs(row - 512) <= 2 and abs(min(xs) + max(xs) - 767) <= 5, row
+    print("PASS stag impact anchored at (384, 512) on the 768px canvas")
+
+    art = ART / "Building/Botania"
+    for name in ("TerrasteelCore", "TerrasteelPedestal", "ElfAltar", "TerraAltar"):
+        dim = 256 if name == "TerrasteelPedestal" else 512
+        im, (l, t, r, b) = read_sprite(art / (name + ".png"), (dim, dim))
+        assert abs(l + r - dim) <= 2 and abs(t + b - dim) <= 2, name
+        assert (im.getpixel((dim // 2, dim // 2))[3] == 0) == (name == "ElfAltar"), name
+    beam, _ = read_sprite(art / "AlfheimGateLintel.png", (768, 256))
+    left, _ = read_sprite(art / "AlfheimGatePillarLeft.png", (256, 768))
+    right, _ = read_sprite(art / "AlfheimGatePillarRight.png", (256, 768))
+    assert all(left.getpixel((x, y)) == right.getpixel((255-x, y)) for y in range(768) for x in range(256))
+    # Check the two joins of the assembled 5x3 gate, including the inward quartz strip.
+    assert all(im.getpixel((x, 128))[3] > 200 for im, x in ((left, 255), (beam, 0), (beam, 767), (right, 0)))
+    assert any(g > 200 and b > 210 and b - r > 60 for x in range(175, 256)
+               for r, g, b, _ in [left.getpixel((x, 245))])
+    print("PASS four summoning/crafting pieces and assembled gate seams")
+
+
+def check_resource_stacks():
+    colors = "Black Cyan Green Orange Purple Red White Yellow".split()
+    for name in ["Petal_" + color for color in colors] + ["ManaPowder"]:
+        folder = ART / "Item/Resource/Botania" / name
+        assert {p.stem for p in folder.glob("*.png")} == {name, name + "_a", name + "_b"}, name
+        previous_area = 0
+        for suffix in ("", "_a", "_b"):
+            im, (l, t, r, b) = read_sprite(folder / (name + suffix + ".png"), (128, 128))
+            area = sum(im.getchannel("A").histogram()[128:])
+            assert l > 0 and t > 0 and r < 128 and b < 128 and area > previous_area, (name, suffix)
+            previous_area = area
+    print("PASS eight petal colors and mana powder at all three stack sizes")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run without -O to enable assertions.")
@@ -135,3 +178,5 @@ if __name__ == "__main__":
     check_meteor()
     check_flowers_and_elixirs()
     check_layered_flowers()
+    check_ritual_art()
+    check_resource_stacks()
