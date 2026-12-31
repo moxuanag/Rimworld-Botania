@@ -149,11 +149,19 @@ def check_ritual_art():
     left, _ = read_sprite(art / "AlfheimGatePillarLeft.png", (256, 768))
     right, _ = read_sprite(art / "AlfheimGatePillarRight.png", (256, 768))
     assert all(left.getpixel((x, y)) == right.getpixel((255-x, y)) for y in range(768) for x in range(256))
-    # Check the two joins of the assembled 5x3 gate, including the inward quartz strip.
-    assert all(im.getpixel((x, 128))[3] > 200 for im, x in ((left, 255), (beam, 0), (beam, 767), (right, 0)))
-    assert any(g > 200 and b > 210 and b - r > 60 for x in range(175, 256)
-               for r, g, b, _ in [left.getpixel((x, 245))])
-    print("PASS four summoning/crafting pieces and assembled gate seams")
+    # The 5x3 gate joins only along the top tile. Both leaves and livingwood cross each seam.
+    for post, edge, end in ((left, 255, 0), (right, 0, 767)):
+        pillar_rows = {y for y in range(256) if post.getpixel((edge, y))[3] > 128}
+        canopy_rows = {y for y in range(256) if beam.getpixel((end, y))[3] > 128}
+        assert len(pillar_rows & canopy_rows) > 64, "disconnected canopy"
+        assert len(pillar_rows ^ canopy_rows) <= 4, "misaligned canopy"
+
+    # The quartz grows on the inner half of the trunk. The opposite pillar mirrors it.
+    quartz = [x for y in range(256, 512) for x in range(256)
+              for r, g, b, a in [left.getpixel((x, y))] if a > 215 and g - r > 76 and b - r > 60]
+    assert len(quartz) > 500 and min(quartz) >= 128, "quartz must face the doorway"
+    read_sprite(ROOT / "Textures/UI/Commands/Botania_GateToggle.png", (128, 128))
+    print("PASS ritual buildings, elven gate seams, inward quartz and gate toggle")
 
 
 def check_resource_stacks():

@@ -12,7 +12,7 @@
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_AlfheimGateLintel</defName>
     <label>精灵门上梁</label>
-    <description>精灵门上梁是一道横梁，两端都立起立柱，门才打开。把活木、活石或花瓣留在门洞里，它就从附近的魔力池抽魔，换成这个世界没有的东西。没有魔力或缺柱子，它就不干活。
+    <description>两侧的枝条在门顶相遇，金色鹿角托着一枚碧绿的精灵石英。立好两根柱子，接通魔力网络，再把活木、活石或花瓣留在门洞里，就能换来门那边的东西。
 
 门洞里的空气是凉的，像另一端有风一直吹过来。</description>
     <thingClass>Building</thingClass>
@@ -131,13 +131,13 @@
     <uiOrder>3003</uiOrder>
   </ThingDef>
 
-  <!-- 左柱：内侧（右边）有石英镶边，右柱靠贴图镜像，两根柱子的 Def 不同，不能混用 -->
+  <!-- 左右柱互为镜像。按标注摆放时，两枚精灵石英朝向门洞，枝条与上梁相接。 -->
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_AlfheimGatePillarLeft</defName>
     <label>精灵门立柱（左）</label>
-    <description>精灵门立柱（左）是一根箍着魔力钢带的活木柱，朝门洞的一侧嵌着一条精灵石英。两根柱子加一道上梁才成门，左右不能混用。
+    <description>两股白色活木相绕而生，藤蔓间长出一枚精灵石英。把它立在上梁左侧，让石英朝向门洞。
 
-木纹顺着柱身往上涨，那道石英像被压在里面的水线。</description>
+根边的小白花总比枝头的早开一夜。</description>
     <thingClass>Building</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <graphicData>
@@ -189,7 +189,7 @@
   <ThingDef ParentName="BuildingBase">
     <defName>Botania_AlfheimGatePillarRight</defName>
     <label>精灵门立柱（右）</label>
-    <description>精灵门立柱（右）是左柱的镜像，同样是箍魔力钢带的活木柱，朝门洞一侧嵌着精灵石英。两根加一道上梁才成门，左右不能互换。
+    <description>白色活木从叶丛里伸出，金色的细纹沿着树干一路攀上枝头。把它立在上梁右侧，让精灵石英朝向门洞。
 
 两根柱子对着站久了，中间空出来的地方就自己成了路。</description>
     <thingClass>Building</thingClass>
